@@ -4,7 +4,7 @@ Limites da loja: nome 30 caracteres, descrição curta 80, descrição completa 
 
 ## Português (Brasil)
 
-**Nome:** AQUILA: assistente de voz
+**Nome:** Aquila Technology: assistente
 
 **Descrição curta:** Assistente com IA no celular: abre apps, cria lembretes e responde perguntas.
 
@@ -35,7 +35,7 @@ Software livre sob a licença GPL-3.0.
 
 ## English
 
-**Name:** AQUILA: voice assistant
+**Name:** Aquila Technology: assistant
 
 **Short description:** On-device AI assistant: opens apps, sets reminders and answers questions.
 
