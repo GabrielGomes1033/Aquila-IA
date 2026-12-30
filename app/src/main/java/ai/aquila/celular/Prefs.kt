@@ -2,8 +2,9 @@ package ai.aquila.celular
 
 import android.content.Context
 
-class Prefs(context: Context) {
-    private val store = context.getSharedPreferences("aquila", Context.MODE_PRIVATE)
+/** Preferências, separadas por perfil. */
+class Prefs(context: Context, user: Int = Profiles.active(context)) {
+    private val store = context.getSharedPreferences(Profiles.file("aquila", user), Context.MODE_PRIVATE)
 
     var lang: Lang
         get() = if (store.getString("lang", "PT") == "EN") Lang.EN else Lang.PT
@@ -45,6 +46,16 @@ class Prefs(context: Context) {
     var learn: Boolean
         get() = store.getBoolean("learn", false)
         set(value) = store.edit().putBoolean("learn", value).apply()
+
+    /** O jeito de conversar; null enquanto a pessoa não responde ao questionário. */
+    var style: Style?
+        get() = store.getString("style", null)?.let(Style::parse)
+        set(value) = store.edit().putString("style", value?.json()).apply()
+
+    /** O questionário já foi oferecido. */
+    var quizOffered: Boolean
+        get() = store.getBoolean("quiz", false)
+        set(value) = store.edit().putBoolean("quiz", value).apply()
 
     fun clear() = store.edit().clear().apply()
 }

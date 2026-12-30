@@ -17,6 +17,7 @@ import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
+import android.widget.Button
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
@@ -45,6 +46,24 @@ fun Activity.roundButton(icon: Int, description: Int, tint: Int, background: Int
     imageTintList = ColorStateList.valueOf(tint)
     this.background = ripple(background?.let { shape(it, 24) }, 24)
     setOnClickListener { onClick() }
+}
+
+fun Activity.pill(text: String, onClick: () -> Unit) = Button(this).apply {
+    this.text = text
+    isAllCaps = false
+    textSize = 15f
+    minHeight = dp(48)
+    setTextColor(Color.WHITE)
+    setPadding(dp(18), dp(6), dp(18), dp(6))
+    background = ripple(shape(getColor(R.color.bubble), 24, getColor(R.color.line)), 24)
+    stateListAnimator = null
+    setOnClickListener { onClick() }
+}
+
+/** Volta ao começo: a tela principal decide se é preciso entrar. */
+fun Activity.restart(screen: Class<out Activity> = MainActivity::class.java) {
+    startActivity(Intent(this, screen).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+    finish()
 }
 
 /** Os textos seguem o idioma escolhido na AQUILA, não o do celular. */

@@ -46,6 +46,7 @@ class AppTest {
 
     @Before fun setUp() {
         app = RuntimeEnvironment.getApplication()
+        Session.reset(1)
         install("Spotify", spotify, plays = true)
         install("WhatsApp", "com.whatsapp", plays = false)
         install("YouTube Music", "com.google.android.apps.youtube.music", plays = true)

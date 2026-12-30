@@ -30,6 +30,8 @@ import java.time.LocalDateTime
 class StoreImages {
     private val app = RuntimeEnvironment.getApplication()
 
+    init { Session.reset(1) }
+
     @Test fun screens() {
         Prefs(app).learn = true
         val main = Robolectric.buildActivity(MainActivity::class.java).setup().get().findViewById<ViewGroup>(android.R.id.content)

@@ -8,10 +8,10 @@ enum class MediaKey { PAUSE, RESUME, NEXT, PREVIOUS }
 
 enum class Missing { REMINDER_TIME, REMINDER_TEXT, ALARM_TIME, TIMER_LENGTH }
 
-enum class Courtesy { HELLO, HOW_ARE_YOU, THANKS, BYE }
+enum class Courtesy { HELLO, HOW_ARE_YOU, THANKS, BYE, OK, WHO, JOKE, TIRED, SAD, HAPPY, CRISIS }
 
 sealed interface Command {
-    /** Cumprimento: responde na hora, sem pesquisar "olá" na Wikipédia. */
+    /** Conversa: responde na hora, sem pesquisar "olá" na Wikipédia. */
     data class Greet(val kind: Courtesy) : Command
     data class OpenApp(val name: String) : Command
     data class PlayMusic(val query: String?, val app: String?) : Command
@@ -50,10 +50,17 @@ class CommandParser(private val now: LocalDateTime) {
         val f = fold(text)
         if (f.isEmpty()) return null
         return when {
+            CRISIS.containsMatchIn(f) -> Command.Greet(Courtesy.CRISIS)
             HELLO.matches(f) -> Command.Greet(Courtesy.HELLO)
             HOW_ARE_YOU.matches(f) -> Command.Greet(Courtesy.HOW_ARE_YOU)
             THANKS.matches(f) -> Command.Greet(Courtesy.THANKS)
             BYE.matches(f) -> Command.Greet(Courtesy.BYE)
+            OKAY.matches(f) -> Command.Greet(Courtesy.OK)
+            WHO.matches(f) -> Command.Greet(Courtesy.WHO)
+            JOKE.matches(f) -> Command.Greet(Courtesy.JOKE)
+            TIRED.matches(f) -> Command.Greet(Courtesy.TIRED)
+            SAD.matches(f) -> Command.Greet(Courtesy.SAD)
+            HAPPY.matches(f) -> Command.Greet(Courtesy.HAPPY)
             LIST_REMINDERS.containsMatchIn(f) -> Command.ListReminders
             REMINDER.find(f) != null -> reminder(text.substring(REMINDER.find(f)!!.range.last + 1))
             TIMER.containsMatchIn(f) -> timer(text)
@@ -165,6 +172,19 @@ class CommandParser(private val now: LocalDateTime) {
         val HOW_ARE_YOU = Regex("(?:$HI[\\s,!.]+)*(?:(?:esta )?tudo (?:bem|bom)|como (?:vai(?: voce)?|voce (?:esta|vai))|how are you(?: doing)?|what'?s up)(?: com voce| today)?(?:[\\s,]+aquila)?")
         val THANKS = Regex("(?:muito |ok,? )?(?:obrigad[oa]|brigad[oa]|valeu|thanks|thank you)(?: (?:muito|mesmo|very much|so much|a lot))?(?:[\\s,]+aquila)?")
         val BYE = Regex("(?:tchau(?: tchau)?|ate (?:logo|mais|amanha|breve)|bye(?:[ -]bye)?|goodbye|good night|see you(?: later| tomorrow)?)(?:[\\s,]+aquila)?")
+
+        val OKAY = Regex("(?:ok|okay|beleza|blz|ta (?:bom|certo|ok)|certo|entendi|perfeito|combinado|fechado|show|legal|(?:deixa|deixe) (?:pra|para) la|esquece|nada nao|never ?mind|got it|cool|great|al(?:l )?right)(?:[\\s,]+(?:entao|aquila))?")
+        val WHO = Regex("(?:quem e (?:voce|vc)|(?:qual )?(?:e )?(?:o )?seu nome|como voce se chama|voce e (?:um |uma )?(?:robo|human[oa]|pessoa|gente|ia|inteligencia artificial|real|de verdade)|" +
+            "who are you|what(?:'?s| is) your name|are you (?:an? )?(?:human|robot|person|ai|real))")
+        val JOKE = Regex("(?:me )?(?:conta|conte|contar|fala|diz|diga|manda)(?: ai)?(?: mais)? (?:uma|outra) piada|me (?:faz|faca) rir|tell me (?:a|another) joke|make me laugh")
+        const val AM = "(?:(?:eu )?(?:(?:es)?tou|to|ando|me sinto)|i'?m|i am|i feel)(?: (?:muito|tao|bem|super|meio|um pouco|so|very|really|a bit))?"
+        const val NOW = "(?: (?:hoje|agora|today|now))?(?:[\\s,]+aquila)?"
+        val TIRED = Regex("$AM (?:cansad[oa]|exaust[oa]|esgotad[oa]|com sono|tired|exhausted|sleepy)$NOW")
+        val SAD = Regex("$AM (?:triste|mal|chatead[oa]|desanimad[oa]|(?:pra|para) baixo|ansios[oa]|estressad[oa]|sozinh[oa]|sad|down|anxious|stressed|lonely)$NOW")
+        val HAPPY = Regex("$AM (?:bem|otim[oa]|feliz|animad[oa]|contente|happy|great|fine|good|excited)$NOW")
+        // pedido de ajuda: vale em qualquer parte da frase e vem antes de tudo
+        val CRISIS = Regex("\\b(?:(?:quero|queria|vontade de|prefiro) morrer|me matar|me suicidar|(?:tirar|acabar com) (?:a )?minha (?:propria )?vida|" +
+            "nao (?:quero|aguento) mais viver|(?:pensando|pensei) em suicidio|want to die|kill myself|end my life|i(?:'?m| am) suicidal|don'?t want to (?:live|be alive))\\b")
 
         val LIST_REMINDERS = Regex("^(?:(?:quais|mostr\\w+|list\\w*|ver|veja|me|abr\\w+|apag\\w+|show|what|open|delete|sao|are|os|meus|the|my|todos|all)\\s+)*(?:lembretes|reminders)\\b" +
             "|^(?:apag|cancel|delet|remov|exclu|desmarc)\\w*\\s+(?:(?:o|os|meu|meus|todos|the|my|all)\\s+)*(?:lembrete|reminder)s?\\b")

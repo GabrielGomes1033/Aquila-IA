@@ -46,6 +46,9 @@ class MainActivity : Activity(), Voice.Events {
     private val habits by lazy { Habits(this) }
     private lateinit var phone: PhoneOffline
     private val worker = Executors.newSingleThreadExecutor()
+    /** De quem é a conversa desta tela */
+    private var owner: Int? = null
+    private var locked = false
     private var request = 0
     private var onScreen = false
     private var listenOnResume = false
@@ -73,18 +76,29 @@ class MainActivity : Activity(), Voice.Events {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Session.user == null) {
+            // um perfil só e sem PIN: não há o que perguntar
+            val only = Profiles(this).all().singleOrNull()?.takeIf { !it.hasPin }
+            if (only == null) { login(intent.action == Intent.ACTION_ASSIST); return }
+            Session.enter(this, only)
+        }
+        owner = Session.user
         prefs = Prefs(this)
         reminders = Reminders(this)
         brain = Brain(this, prefs, reminders)
         phone = PhoneOffline(this)
-        answers = Answers(this, Secrets(this)::get, phone = phone, localOnly = prefs::localOnly, keep = { prefs.saveAnswers && !isDestroyed })
-        voice = Voice(this, this, prefs::localOnly)
+        answers = Answers(this, Secrets(this)::get, phone = phone, localOnly = prefs::localOnly, keep = { prefs.saveAnswers && !isDestroyed && owner == Session.user }, style = prefs::style)
+        voice = Voice(this, this, prefs::style, prefs::localOnly)
         setContentView(build())
-        if (savedInstanceState == null) listenOnResume = intent.action == Intent.ACTION_ASSIST else restore(savedInstanceState)
+        if (savedInstanceState == null) listenOnResume = intent.action == Intent.ACTION_ASSIST
+        // a conversa guardada pode ser de outra pessoa
+        else if (savedInstanceState.getInt("owner", owner!!) == owner) restore(savedInstanceState)
     }
 
     override fun onSaveInstanceState(out: Bundle) {
         super.onSaveInstanceState(out)
+        if (!::voice.isInitialized) return
+        owner?.let { out.putInt("owner", it) }
         // o Android limita o tamanho: bastam as últimas mensagens
         out.putParcelableArrayList("messages", ArrayList(shown.takeLast(20).map { m ->
             Bundle().apply {
@@ -123,8 +137,19 @@ class MainActivity : Activity(), Voice.Events {
         if (intent.action == Intent.ACTION_ASSIST) listenOnResume = true
     }
 
+    /** Só segue depois que a pessoa entrar. [assist] mantém o pedido de ouvir. */
+    private fun login(assist: Boolean) {
+        startActivity(Intent(this, LoginActivity::class.java).setAction(if (assist) Intent.ACTION_ASSIST else Intent.ACTION_MAIN))
+        finish()
+    }
+
+    override fun onStart() { super.onStart(); locked = Session.start(this) }
+
+    override fun onStop() { Session.stop(); super.onStop() }
+
     override fun onResume() {
         super.onResume()
+        if (locked) { login(listenOnResume); return }
         onScreen = true
         showSuggestions()
         // um download que terminou com o app fechado começa a ser conferido aqui
@@ -164,6 +189,7 @@ class MainActivity : Activity(), Voice.Events {
 
     override fun onDestroy() {
         onScreen = false
+        if (!::voice.isInitialized) { worker.shutdown(); super.onDestroy(); return }
         dialog?.dismiss()
         stoppedUpTo = Int.MAX_VALUE
         cancelWork()
@@ -176,7 +202,7 @@ class MainActivity : Activity(), Voice.Events {
     /** Com a AQUILA fora da tela, o Android pede a memória do modelo de volta. */
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level >= TRIM_MEMORY_BACKGROUND && !worker.isShutdown) worker.execute(phone::release)
+        if (level >= TRIM_MEMORY_BACKGROUND && ::phone.isInitialized && !worker.isShutdown) worker.execute(phone::release)
     }
 
     private fun cancelWork() = Thread { answers.cancel() }.start()

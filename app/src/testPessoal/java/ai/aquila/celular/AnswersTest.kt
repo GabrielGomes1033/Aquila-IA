@@ -27,7 +27,7 @@ class AnswersTest {
     private var reply = "É **Paris** [1].\nFONTES: 1"
     private var largeCode = 200
 
-    @Before fun setUp() { app = RuntimeEnvironment.getApplication() }
+    @Before fun setUp() { app = RuntimeEnvironment.getApplication(); Session.reset(1) }
 
     private val http = Http { url, bearer, json ->
         calls += Triple(url, bearer, json)

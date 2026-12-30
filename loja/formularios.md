@@ -17,14 +17,16 @@ Você assina estas declarações. Confira cada uma antes de enviar, porque os te
 **Compartilhado:** a Wikipédia e o Open-Meteo recebem os dados por uma ação que a pessoa pede. O formulário tem uma exceção
 para esse caso; leia a definição na tela antes de responder.
 
-Não coletado: nome, e-mail, contatos, fotos, localização do aparelho, identificadores, dados de pagamento e de saúde.
+Nome e e-mail da conta escolhida ficam só no aparelho, e por isso não contam como coletados. Confira a definição na tela.
+
+Não coletado: contatos, fotos, localização do aparelho, identificadores, dados de pagamento e de saúde.
 
 ## Outras declarações
 
 | Pergunta | Resposta |
 | --- | --- |
 | Anúncios | não |
-| Acesso ao app | tudo disponível sem login |
+| Acesso ao app | tudo disponível sem credenciais: use "Continuar sem conta" e qualquer nome. Google, Outlook e PIN são opcionais |
 | Conteúdo gerado por IA | sim. Cada resposta da IA tem "Denunciar resposta", enviada sem sair do app |
 | Público-alvo | 18 anos ou mais. Evita as regras extras para crianças e adolescentes |
 | App de notícias, governo, saúde ou finanças | não |

@@ -18,9 +18,11 @@ O que ela faz:
 • Cria alarmes, timers e lembretes: "me lembra de pagar a conta amanhã às 9"
 • Diz a previsão do tempo da cidade que você informar
 • Responde perguntas com a Wikipédia e mostra a fonte
+• Adapta o jeito de conversar: despojado, neutro ou formal
+• Tem um perfil para cada pessoa, com PIN, Google ou Outlook opcionais
 
 Privacidade:
-• Sem conta, sem anúncios e sem rastreamento
+• Sem cadastro obrigatório, sem anúncios e sem rastreamento
 • O modelo de IA responde no próprio aparelho
 • "Usar só o celular" impede que perguntas e voz saiam dele
 • O menu mostra o que ela aprendeu e apaga tudo quando você quiser
@@ -51,7 +53,7 @@ What it does:
 • Answers questions using Wikipedia and shows the source
 
 Privacy:
-• No account, no ads, no tracking
+• No mandatory sign-up, no ads, no tracking
 • The AI model answers on the device itself
 • "Use only this phone" keeps questions and voice on it
 • The menu shows what it learned and deletes everything whenever you want

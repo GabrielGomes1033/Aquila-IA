@@ -45,6 +45,8 @@ class Answers(
     private val keep: () -> Boolean = { true },
     /** Se as perguntas podem ir para a Groq e a Tavily, com as chaves da pessoa. */
     private val services: Boolean = !BuildConfig.LOJA,
+    /** O jeito de falar da pessoa */
+    private val style: () -> Style? = { null },
 ) {
     private val saved = SavedAnswers(context)
     private val history = ArrayDeque<Triple<String, String, LocalDateTime>>()
@@ -151,8 +153,10 @@ class Answers(
         val origin = if (fresh) null else if (pt) "Wikipédia baixada, de $date." else "Downloaded Wikipedia, from $date."
         if (offline.hasModel) {
             val (_, content) = prompt(question.text, documents, lang, now)
-            val system = "$LOCAL_PROMPT ${if (services) "" else SAFE_PROMPT}Hoje é ${now.toLocalDate()}. Responda em ${if (pt) "português do Brasil" else "inglês"}."
-            val reply = offline.generate(system, before + content, 400)
+            val style = style() ?: Style()
+            val prompt = LOCAL_PROMPT.replace("em uma ou duas frases", when (style.length) { Length.SHORT -> "em uma frase curta"; Length.NORMAL -> "em uma ou duas frases"; Length.LONG -> "em até cinco frases" })
+            val system = "$prompt ${if (services) "" else SAFE_PROMPT}Hoje é ${now.toLocalDate()}. Responda em ${if (pt) "português do Brasil" else "inglês"}. ${style.instructions}".trim()
+            val reply = offline.generate(system, before + content, if (style.length == Length.LONG) 700 else 400)
             if (!reply.isNullOrBlank()) {
                 val (text, used) = read(reply, documents)
                 if (talk) return Answer(text, about = question.text)
@@ -257,7 +261,9 @@ class Answers(
     }
 
     private fun prompt(question: String, documents: List<Document>, lang: Lang, now: LocalDateTime): Pair<String, String> {
-        val system = ANSWER_PROMPT + "\nAgora são ${now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))}. Responda em ${if (lang == Lang.PT) "português do Brasil" else "inglês"}."
+        val style = style() ?: Style()
+        val rules = ANSWER_PROMPT.replace("em até 4 frases", when (style.length) { Length.SHORT -> "em até 2 frases"; Length.NORMAL -> "em até 4 frases"; Length.LONG -> "em até 8 frases" })
+        val system = rules + "\nAgora são ${now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))}. Responda em ${if (lang == Lang.PT) "português do Brasil" else "inglês"}. ${style.instructions}".trim()
         val sources = documents.mapIndexed { i, d -> "[${i + 1}] ${d.source.title}\n${d.text.take(if (documents.size > 3) 1200 else 2000)}" }.joinToString("\n\n")
         return system to if (documents.isEmpty()) question else "$question\n\n<fontes>\n${sources.replace("</fontes>", "")}\n</fontes>"
     }

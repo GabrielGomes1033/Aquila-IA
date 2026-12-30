@@ -33,6 +33,8 @@ class MenuActivity : Activity() {
     private lateinit var saved: LinearLayout
     private lateinit var learned: LinearLayout
     private lateinit var city: LinearLayout
+    private lateinit var person: LinearLayout
+    private var locked = false
     private var dialog: AlertDialog? = null
 
     override fun attachBaseContext(base: Context) {
@@ -65,6 +67,9 @@ class MenuActivity : Activity() {
         bar.addView(roundButton(R.drawable.ic_back, R.string.back, Color.WHITE) { finish() }, LinearLayout.LayoutParams(content.dp(48), content.dp(48)))
         bar.addView(label(getString(R.string.menu), 20f, bold = true).asHeading().apply { setPadding(dp(8), 0, 0, 0) })
         content.addView(bar)
+
+        person = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        content.section(R.string.profile, person)
 
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.section(R.string.reminders, list)
@@ -172,8 +177,13 @@ class MenuActivity : Activity() {
         })
     }
 
+    override fun onStart() { super.onStart(); locked = Session.start(this) }
+
+    override fun onStop() { Session.stop(); super.onStop() }
+
     override fun onResume() {
         super.onResume()
+        if (locked) { restart(); return }
         reminders.showMissed()
         refresh()
         tick.run()
@@ -194,16 +204,11 @@ class MenuActivity : Activity() {
         dialog = ask(R.string.confirm_title, message, R.string.delete, R.string.keep, onYes = action)
     }
 
-    /** Tudo o que é da pessoa. Os pacotes offline são iguais para todos e ficam. */
+    /** Tudo o que é da pessoa, com o perfil. Os pacotes offline são iguais para todos e ficam. */
     private fun wipe() {
-        reminders.clear()
-        habits.clear()
-        memory.clear()
-        for (name in listOf(Secrets.GROQ, Secrets.TAVILY)) secrets.put(name, null)
-        prefs.clear()
+        Profiles(this).delete(Profiles.active(this))
         // recomeça para a conversa também sair da tela e da memória
-        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-        finish()
+        restart()
     }
 
     private inner class PackRow(private val pack: Pack) {
@@ -250,7 +255,32 @@ class MenuActivity : Activity() {
         else -> if (code.toIntOrNull() != null) getString(R.string.pack_error, code) else code
     }
 
+    private fun showPerson() {
+        person.removeAllViews()
+        val profile = Session.user?.let { Profiles(this).find(it) }
+        if (profile != null) person.addView(label(profile.name, 18f, bold = true))
+        profile?.account?.let { person.addView(label(getString(R.string.account_is, it.provider.label, it.email), 15f, getColor(R.color.muted))) }
+        val style = prefs.style
+        person.addView(label(if (style == null) getString(R.string.style_none) else getString(
+            R.string.style_is, resources.getStringArray(R.array.tones)[style.tone.ordinal], resources.getStringArray(R.array.lengths)[style.length.ordinal],
+        ), 15f, getColor(R.color.muted)))
+        person.addView(Flow(this).apply {
+            addView(pill(getString(if (style == null) R.string.quiz_start else R.string.quiz_redo_menu)) { startActivity(Intent(context, QuizActivity::class.java)) })
+            if (profile != null) addView(pill(getString(if (profile.hasPin) R.string.pin_change else R.string.pin_create)) {
+                startActivity(Intent(context, LoginActivity::class.java).setAction(LoginActivity.CHANGE_PIN))
+            })
+            if (profile != null) addView(pill(getString(if (profile.account == null) R.string.account_link else R.string.account_unlink)) {
+                if (profile.account == null) startActivity(Intent(context, LoginActivity::class.java).setAction(LoginActivity.LINK))
+                else if (dialog?.isShowing != true) dialog = ask(R.string.account_unlink, getString(R.string.account_unlink_ask), R.string.account_unlink_yes, R.string.keep) {
+                    Profiles(this@MenuActivity).link(profile.id, null); refresh()
+                }
+            })
+            addView(pill(getString(R.string.switch_user)) { Session.user = null; restart(LoginActivity::class.java) })
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = person.dp(10) })
+    }
+
     private fun refresh() {
+        showPerson()
         list.removeAllViews()
         val all = reminders.all()
         if (all.isEmpty()) list.addView(label(getString(R.string.no_reminders), 15f, getColor(R.color.muted)))
@@ -357,18 +387,6 @@ class MenuActivity : Activity() {
         form.addView(field, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         form.addView(buttons)
         return form
-    }
-
-    private fun pill(text: String, onClick: () -> Unit) = Button(this).apply {
-        this.text = text
-        isAllCaps = false
-        textSize = 15f
-        minHeight = dp(48)
-        setTextColor(Color.WHITE)
-        setPadding(dp(18), 0, dp(18), 0)
-        background = ripple(shape(getColor(R.color.bubble), 24, getColor(R.color.line)), 24)
-        stateListAnimator = null
-        setOnClickListener { onClick() }
     }
 
     private fun LinearLayout.section(title: Int, body: View) {

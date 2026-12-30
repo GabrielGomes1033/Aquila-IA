@@ -20,7 +20,8 @@ data class Reminder(val id: Long, val text: String, val at: LocalDateTime, val d
     fun missed(now: LocalDateTime) = days.isEmpty() && at < now
 }
 
-class Reminders(context: Context) {
+/** Lembretes de um perfil. Eles avisam mesmo quando outra pessoa está usando a AQUILA. */
+class Reminders(context: Context, private val user: Int = Profiles.active(context)) {
     private val context = context.applicationContext
     private val alarms = context.getSystemService(AlarmManager::class.java)
 
@@ -29,7 +30,7 @@ class Reminders(context: Context) {
         return Reminder(id, text, at, days).also(::schedule)
     }
 
-    fun all(): List<Reminder> = Database(context).use { helper ->
+    fun all(): List<Reminder> = Database(context, user).use { helper ->
         helper.readableDatabase.query("reminders", null, null, null, null, null, "at").use { c ->
             buildList {
                 while (c.moveToNext()) {
@@ -75,7 +76,8 @@ class Reminders(context: Context) {
 
     fun clear() {
         all().forEach { delete(it.id) }
-        context.getSystemService(NotificationManager::class.java).cancelAll()
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.activeNotifications.filter { it.id / RANGE == user - 1 }.forEach { manager.cancel(it.id) }
     }
 
     private fun notify(reminder: Reminder): Boolean {
@@ -86,8 +88,10 @@ class Reminders(context: Context) {
         if (!canNotify()) return false
         val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         manager.notify(
-            reminder.id.toInt(),
+            code(reminder.id),
             Notification.Builder(context, CHANNEL)
+                // num celular dividido, diz de quem é
+                .setSubText(Profiles(context).all().takeIf { it.size > 1 }?.find { it.id == user }?.name)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setColor(context.getColor(R.color.primary))
                 .setContentTitle(reminder.text)
@@ -113,10 +117,13 @@ class Reminders(context: Context) {
     }
 
     private fun pending(id: Long): PendingIntent = PendingIntent.getBroadcast(
-        context, id.toInt(),
-        Intent(context, ReminderReceiver::class.java).putExtra("id", id),
+        context, code(id),
+        Intent(context, ReminderReceiver::class.java).putExtra("id", id).putExtra("user", user),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
+
+    /** Cada perfil tem a sua faixa de números; a do perfil 1 é a das versões anteriores. */
+    private fun code(id: Long) = ((user - 1) * RANGE + id % RANGE).toInt()
 
     private fun values(text: String, at: LocalDateTime, days: Set<DayOfWeek>) = ContentValues().apply {
         put("text", text)
@@ -124,19 +131,23 @@ class Reminders(context: Context) {
         put("days", days.map { it.value }.sorted().joinToString(","))
     }
 
-    private fun <T> write(block: SQLiteDatabase.() -> T): T = Database(context).use { it.writableDatabase.block() }
+    private fun <T> write(block: SQLiteDatabase.() -> T): T = Database(context, user).use { it.writableDatabase.block() }
 
-    private companion object { const val CHANNEL = "reminders" }
+    private companion object {
+        const val CHANNEL = "reminders"
+        const val RANGE = 1_000_000
+    }
 }
 
 class ReminderReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) = Reminders(context).fire(intent.getLongExtra("id", -1))
+    override fun onReceive(context: Context, intent: Intent) = Reminders(context, intent.getIntExtra("user", 1)).fire(intent.getLongExtra("id", -1))
 }
 
 /** O Android esquece os alarmes ao reiniciar e ao atualizar o aplicativo. */
 class RescheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action in ACTIONS) Reminders(context).rescheduleAll()
+        if (intent.action !in ACTIONS) return
+        Profiles(context).all().map { it.id }.ifEmpty { listOf(1) }.forEach { Reminders(context, it).rescheduleAll() }
     }
 
     private companion object {

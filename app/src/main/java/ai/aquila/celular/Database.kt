@@ -4,8 +4,12 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
-/** Banco local do aplicativo. */
-class Database(context: Context) : SQLiteOpenHelper(context, "aquila.db", null, 3) {
+/** Banco local, um para cada perfil. */
+class Database(context: Context, user: Int = Profiles.active(context)) : SQLiteOpenHelper(context, file(user), null, 3) {
+    companion object {
+        fun file(user: Int) = Profiles.file("aquila", user) + ".db"
+    }
+
     override fun onCreate(db: SQLiteDatabase) {
         // "at" é a hora local: mudar de fuso não muda a hora do lembrete
         db.execSQL("CREATE TABLE reminders (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT NOT NULL, at TEXT NOT NULL, days TEXT NOT NULL)")

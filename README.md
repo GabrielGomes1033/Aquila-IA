@@ -49,6 +49,17 @@ O botão **PT/EN** escolhe o idioma da tela, da voz e do microfone. Escrevendo, 
 O botão do microfone vira **Parar** durante uma pesquisa ou uma fala. A conversa continua na tela se o Android
 recriar o aplicativo, mas não é guardada depois de fechar.
 
+## Perfis e jeito de conversar
+
+- Cada pessoa tem um perfil com lembretes, preferências, aprendizado e chaves próprios. Os dados de antes dos perfis ficam com o primeiro criado.
+- O PIN de 5 números é opcional. Só um código derivado dele é guardado (PBKDF2). Depois de 5 erros, a espera começa em 30 segundos e dobra.
+- Google e Outlook são opcionais e só identificam a pessoa. Servem para trocar um PIN esquecido sem perder dados. O Google usa a lista de contas
+  do Android; o Outlook, a página da Microsoft no navegador (OAuth com PKCE), se `microsoft.cliente` estiver em `loja.properties`.
+- Com PIN, a AQUILA pede para entrar de novo depois de 5 minutos fora da tela. O PIN separa as pessoas dentro do aplicativo; o banco não tem cifra própria além da do Android.
+- Os lembretes avisam mesmo quando outra pessoa está usando. Com mais de um perfil, o aviso diz de quem é.
+- Um questionário de 8 perguntas define tom, tamanho, explicação, humor, emojis, ritmo da voz e uso do nome. As frases estão em `Style.kt`.
+- O estilo muda a forma, nunca os fatos. O nome não é enviado à IA. Quem fala em se machucar recebe sempre a mesma resposta séria, com o CVV (188).
+
 ## Perguntas
 
 Ordem: resposta salva que ainda vale, depois a internet. Sem internet, usa a resposta salva e avisa a data;

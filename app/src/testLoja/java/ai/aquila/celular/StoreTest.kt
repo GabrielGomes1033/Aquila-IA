@@ -21,6 +21,8 @@ import java.time.LocalDateTime
 @Config(sdk = [36], qualifiers = "pt-rBR-w412dp-h892dp-420dpi")
 class StoreTest {
     private val app = RuntimeEnvironment.getApplication()
+
+    init { Session.reset(1) }
     private val now = LocalDateTime.of(2026, 12, 30, 10, 0)
     private val urls = mutableListOf<String>()
     private var online = true

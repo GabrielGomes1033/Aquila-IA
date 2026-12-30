@@ -57,6 +57,22 @@
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
 
+        <activity
+            android:name=".LoginActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize" />
+        <!-- volta da página de entrada da Microsoft -->
+        <activity android:name=".ReturnActivity" android:exported="true" android:noHistory="true" android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${applicationId}" android:host="entrar" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".QuizActivity" android:exported="false" android:label="@string/profile" />
         <activity android:name=".MenuActivity" android:exported="false" android:label="@string/menu" />
 
         <receiver android:name=".ReminderReceiver" android:exported="false" />

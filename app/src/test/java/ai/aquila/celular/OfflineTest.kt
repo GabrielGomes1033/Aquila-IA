@@ -37,7 +37,7 @@ class OfflineTest {
     }
     private val phone = Fake()
 
-    @Before fun setUp() { app = RuntimeEnvironment.getApplication() }
+    @Before fun setUp() { app = RuntimeEnvironment.getApplication(); Session.reset(1) }
 
     private fun ask(text: String, localOnly: Boolean = false, city: String? = null) =
         Answers(app, { "chave" }, noInternet, phone, { localOnly }).ask(Question(text, city = city), Lang.PT, now)

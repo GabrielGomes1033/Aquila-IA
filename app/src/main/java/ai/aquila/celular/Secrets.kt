@@ -13,8 +13,10 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /** Chaves dos serviços, cifradas com uma chave que não sai do Android Keystore. */
-class Secrets(context: Context) {
-    private val store = context.getSharedPreferences("secrets", Context.MODE_PRIVATE)
+class Secrets(context: Context, user: Int = Profiles.active(context)) {
+    private val store = context.getSharedPreferences(Profiles.file("secrets", user), Context.MODE_PRIVATE)
+
+    fun clear() = store.edit().clear().apply()
 
     fun has(name: String) = store.contains(name)
 

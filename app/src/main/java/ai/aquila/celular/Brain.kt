@@ -35,6 +35,7 @@ class InstalledApp(val label: String, val packageName: String, val component: Co
 
 /** Decide o que fazer com cada pedido. Só o que a pessoa fala ou escreve no aplicativo chega aqui. */
 class Brain(private val context: Context, private val prefs: Prefs, private val reminders: Reminders, private val habits: Habits = Habits(context)) {
+    private val talker = Talker(prefs::style)
     private var pending: String? = null
     private var pendingWeather: String? = null
     private var lastQuestion: Question? = null
@@ -74,14 +75,14 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
     private fun question(input: String, lang: Lang): Reply {
         val f = fold(input).trimEnd('.', '!', '?', ' ')
         if (AGAIN.matches(f)) {
-            val last = lastQuestion ?: return Reply(if (lang == Lang.PT) "O que devo pesquisar?" else "What should I look up?", lang)
+            val last = lastQuestion ?: return Reply(talker.say(Say.SEARCH_WHAT, lang), lang)
             return ask(Question(last.text, fresh = true, city = last.city), detectLang(last.text, lang))
         }
         if (Weather.matches(input)) {
             val city = Weather.cityIn(input) ?: prefs.city
             if (city == null) {
                 pendingWeather = input
-                return Reply(if (lang == Lang.PT) "De qual cidade?" else "For which city?", lang, asks = true)
+                return Reply(talker.say(Say.WHICH_CITY, lang), lang, asks = true)
             }
             return ask(Question(input, city = city), lang)
         }
@@ -102,12 +103,12 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         fun say(pt: String, en: String) = if (lang == Lang.PT) pt else en
         fun reply(pt: String, en: String) = Reply(say(pt, en), lang)
         return when (command) {
-            is Command.Greet -> greet(command.kind, fold(input), lang)
+            is Command.Greet -> greet(command.kind, fold(input), lang, now)
             is Command.OpenApp -> openApp(command.name, lang)
             is Command.PlayMusic -> play(command, lang)
             Command.PlayFavorite -> {
                 val favorite = habits.suggest(now, 1, HabitKind.MUSIC).firstOrNull()?.let { CommandParser(now).parse(it.phrase) as? Command.PlayMusic }
-                if (favorite == null) reply("Ainda não sei do que você gosta. Peça algumas músicas primeiro.", "I don't know what you like yet. Ask me for some music first.")
+                if (favorite == null) Reply(talker.say(Say.NO_FAVORITE, lang), lang)
                 else play(favorite, lang)
             }
             Command.TellHabits -> {
@@ -123,19 +124,19 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
                 }
             }
             is Command.Media -> {
-                val (code, pt, en) = when (command.key) {
-                    MediaKey.PAUSE -> Triple(KeyEvent.KEYCODE_MEDIA_PAUSE, "Pausei.", "Paused.")
-                    MediaKey.RESUME -> Triple(KeyEvent.KEYCODE_MEDIA_PLAY, "Continuando.", "Resuming.")
-                    MediaKey.NEXT -> Triple(KeyEvent.KEYCODE_MEDIA_NEXT, "Próxima.", "Next one.")
-                    MediaKey.PREVIOUS -> Triple(KeyEvent.KEYCODE_MEDIA_PREVIOUS, "Voltando uma.", "Going back one.")
+                val (code, said) = when (command.key) {
+                    MediaKey.PAUSE -> KeyEvent.KEYCODE_MEDIA_PAUSE to Say.PAUSED
+                    MediaKey.RESUME -> KeyEvent.KEYCODE_MEDIA_PLAY to Say.RESUMED
+                    MediaKey.NEXT -> KeyEvent.KEYCODE_MEDIA_NEXT to Say.NEXT
+                    MediaKey.PREVIOUS -> KeyEvent.KEYCODE_MEDIA_PREVIOUS to Say.PREVIOUS
                 }
                 val audio = context.getSystemService(AudioManager::class.java)
                 audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
                 audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
-                reply(pt, en)
+                Reply(talker.say(said, lang), lang)
             }
             is Command.SetAlarm -> Reply(
-                say("Alarme para ${moment(command.at, command.days, lang, now)}.", "Alarm set for ${moment(command.at, command.days, lang, now)}."),
+                talker.say(Say.ALARM, lang, moment(command.at, command.days, lang, now)),
                 lang,
                 Intent(AlarmClock.ACTION_SET_ALARM)
                     .putExtra(AlarmClock.EXTRA_HOUR, command.at.hour)
@@ -152,7 +153,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
                 },
             )
             is Command.SetTimer -> Reply(
-                say("Timer de ${length(command.seconds, lang)}.", "Timer set for ${length(command.seconds, lang)}."),
+                talker.say(Say.TIMER, lang, length(command.seconds, lang)),
                 lang,
                 Intent(AlarmClock.ACTION_SET_TIMER)
                     .putExtra(AlarmClock.EXTRA_LENGTH, command.seconds)
@@ -163,19 +164,19 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
             is Command.Remind -> {
                 reminders.add(command.text, command.at, command.days)
                 val moment = moment(command.at, command.days, lang, now)
-                Reply(say("Vou lembrar $moment: ${command.text}", "I'll remind you $moment: ${command.text}"), lang, needsNotifications = true)
+                Reply(talker.say(Say.REMIND, lang, moment, command.text), lang, needsNotifications = true)
             }
             is Command.Ask -> {
                 pending = input
                 val question = when (command.missing) {
-                    Missing.REMINDER_TIME -> say("Quando devo lembrar?", "When should I remind you?")
-                    Missing.REMINDER_TEXT -> say("Do que devo lembrar?", "What should I remind you about?")
-                    Missing.ALARM_TIME -> say("Para que horas?", "For what time?")
-                    Missing.TIMER_LENGTH -> say("De quanto tempo?", "For how long?")
+                    Missing.REMINDER_TIME -> Say.WHEN
+                    Missing.REMINDER_TEXT -> Say.WHAT
+                    Missing.ALARM_TIME -> Say.ALARM_TIME
+                    Missing.TIMER_LENGTH -> Say.HOW_LONG
                 }
-                Reply(question, lang, asks = true)
+                Reply(talker.say(question, lang), lang, asks = true)
             }
-            Command.TimeHasPassed -> reply("Esse horário de hoje já passou. Diga outro.", "That time has already passed today. Try another one.")
+            Command.TimeHasPassed -> Reply(talker.say(Say.PASSED, lang), lang)
             Command.AlarmTooFar -> reply(
                 "O relógio do celular só aceita alarme para as próximas 24 horas. Para outro dia, peça um lembrete.",
                 "Your clock app only takes alarms for the next 24 hours. For another day, ask me for a reminder.",
@@ -186,7 +187,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
             )
             Command.ListReminders -> {
                 val all = reminders.all()
-                if (all.isEmpty()) reply("Você não tem lembretes.", "You have no reminders.")
+                if (all.isEmpty()) Reply(talker.say(Say.NO_REMINDERS, lang), lang)
                 else Reply(
                     say("Seus lembretes:", "Your reminders:") +
                         all.joinToString("") { "\n• ${it.text}, ${if (it.missed(now)) say("não avisado: ", "missed: ") else ""}${moment(it.at, it.days, lang, now)}" } +
@@ -194,36 +195,48 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
                     lang,
                 )
             }
-            Command.TellTime -> now.format(HOUR).let { reply("São $it.", "It's $it.") }
+            Command.TellTime -> Reply(talker.say(Say.TIME, lang, now.format(HOUR)), lang)
             Command.TellDate -> {
                 val locale = locale(lang)
                 val day = now.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
                 val month = now.month.getDisplayName(TextStyle.FULL, locale)
                 reply("Hoje é $day, ${now.dayOfMonth} de $month de ${now.year}.", "Today is $day, $month ${now.dayOfMonth}, ${now.year}.")
             }
-            Command.Unsupported -> reply(
-                "Isso eu ainda não faço, e o pedido não saiu do celular. Se era uma pergunta, comece com \"pesquisa\".",
-                "I can't do that yet, and your request didn't leave this phone. If it was a question, start with \"search\".",
-            )
+            Command.Unsupported -> Reply(talker.say(Say.UNSUPPORTED, lang), lang)
             Command.Help -> reply("Eu posso:\n$EXAMPLES_PT", "I can:\n$EXAMPLES_EN")
         }
     }
 
-    private fun greet(kind: Courtesy, f: String, usual: Lang): Reply {
+    private fun greet(kind: Courtesy, f: String, usual: Lang, now: LocalDateTime): Reply {
         val lang = when {
             ENGLISH.containsMatchIn(f) -> Lang.EN
-            f.trim(' ', '.', '!', '?') == "aquila" -> usual
+            f.trim(' ', '.', '!', '?') in setOf("aquila", "ok", "okay") -> usual
             else -> Lang.PT
         }
         val pt = lang == Lang.PT
         return Reply(when (kind) {
             Courtesy.HELLO -> {
-                val time = GREETINGS.entries.firstOrNull { it.key in f }?.value ?: if (pt) "Oi!" else "Hi!"
-                if (pt) "$time Como posso ajudar?" else "$time How can I help?"
+                val start = GREETINGS.entries.firstOrNull { it.key in f }?.value ?: when (prefs.style?.tone) {
+                    Tone.CASUAL -> if (pt) "E aí" else "Hey"
+                    Tone.FORMAL -> when (now.hour) {
+                        in 5..11 -> if (pt) "Bom dia" else "Good morning"
+                        in 12..17 -> if (pt) "Boa tarde" else "Good afternoon"
+                        else -> if (pt) "Boa noite" else "Good evening"
+                    }
+                    else -> if (pt) "Oi" else "Hi"
+                }
+                talker.say(Say.HELLO, lang, start)
             }
-            Courtesy.HOW_ARE_YOU -> if (pt) "Tudo certo por aqui. Como posso ajudar?" else "All good here. How can I help?"
-            Courtesy.THANKS -> if (pt) "De nada!" else "You're welcome!"
-            Courtesy.BYE -> if (pt) "Até logo!" else "See you!"
+            Courtesy.HOW_ARE_YOU -> talker.say(Say.HOW_ARE_YOU, lang)
+            Courtesy.THANKS -> talker.say(Say.THANKS, lang)
+            Courtesy.BYE -> talker.say(Say.BYE, lang)
+            Courtesy.OK -> talker.say(Say.OK, lang)
+            Courtesy.WHO -> talker.say(Say.WHO, lang)
+            Courtesy.TIRED -> talker.say(Say.TIRED, lang)
+            Courtesy.SAD -> talker.say(Say.SAD, lang)
+            Courtesy.HAPPY -> talker.say(Say.HAPPY, lang)
+            Courtesy.JOKE -> talker.joke(lang)
+            Courtesy.CRISIS -> Lines.crisis(lang)
         }, lang)
     }
 
@@ -249,9 +262,9 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         val app = NICKNAMES[fold(name)]?.let { pkg -> apps.find { it.packageName == pkg } }
             ?: bestMatch(name, apps.map { it.label })?.let { apps[it] }
         val pt = lang == Lang.PT
-        return if (app == null) Reply(if (pt) "Não encontrei \"$name\" no celular." else "I couldn't find \"$name\" on this phone.", lang)
+        return if (app == null) Reply(talker.say(Say.NO_APP, lang, name), lang)
         else Reply(
-            if (pt) "Abrindo ${app.label}." else "Opening ${app.label}.", lang, launch(app),
+            talker.say(Say.OPENING, lang, app.label), lang, launch(app),
             if (pt) "Não consegui abrir ${app.label}." else "I couldn't open ${app.label}.",
             habit = Habit(HabitKind.APP, app.label, if (pt) "abre ${app.label}" else "open ${app.label}"),
         )
@@ -282,10 +295,10 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
                 .putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
                 .putExtra(SearchManager.QUERY, command.query.orEmpty())
             command.query != null -> Intent(Intent.ACTION_SEARCH).putExtra(SearchManager.QUERY, command.query)
-            else -> return Reply(if (pt) "Abrindo ${app.label}." else "Opening ${app.label}.", lang, launch(app), failure)
+            else -> return Reply(talker.say(Say.OPENING, lang, app.label), lang, launch(app), failure)
         }.setPackage(app.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         // quem toca é o outro aplicativo: aqui só dá para dizer que o pedido foi feito
-        return Reply(if (pt) "Pedi $what no ${app.label}." else "Asked ${app.label} for $what.", lang, intent, failure, habit = habit)
+        return Reply(talker.say(Say.MUSIC, lang, what, app.label), lang, intent, failure, habit = habit)
     }
 
     companion object {
@@ -298,10 +311,10 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         private val AGAIN = Regex("(?:pesquis[ae]r?|procur[ae]r?|busc[ae]r?|busque|atualiz[ae]r?|search|refresh|look it up)(?: isso| this| it)?(?: de novo| novamente| outra vez| again)?")
         private val SEARCH = Regex("^(?:(?:pesquis[ae]r?|procur[ae]r?|busc[ae]r?|busque)\\s+(?:na internet\\s+)?(?:(?:sobre|por)\\s+)?|(?:search|look up|google)\\s+(?:the web\\s+)?(?:for\\s+)?)(?=\\S)")
 
-        private val ENGLISH = Regex("\\b(?:hey|hi|hello|good|how|what|thanks?|bye|goodbye|see)\\b")
+        private val ENGLISH = Regex("\\b(?:hey|hi|hello|good|how|what|thanks?|bye|goodbye|see|who|are|your?|joke|laugh|i'?m|am|i|never|got|cool|great|al(?:l )?right|die|myself|my|don'?t)\\b")
         private val GREETINGS = mapOf(
-            "bom dia" to "Bom dia!", "boa tarde" to "Boa tarde!", "boa noite" to "Boa noite!",
-            "good morning" to "Good morning!", "good afternoon" to "Good afternoon!", "good evening" to "Good evening!",
+            "bom dia" to "Bom dia", "boa tarde" to "Boa tarde", "boa noite" to "Boa noite",
+            "good morning" to "Good morning", "good afternoon" to "Good afternoon", "good evening" to "Good evening",
         )
 
         private val NICKNAMES = mapOf(

@@ -13,7 +13,7 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 
 /** Reconhecimento e fala do próprio Android. Com [localOnly], só o que funciona dentro do celular. */
-class Voice(private val context: Context, private val events: Events, private val localOnly: () -> Boolean = { false }) {
+class Voice(private val context: Context, private val events: Events, private val style: () -> Style? = { null }, private val localOnly: () -> Boolean = { false }) {
     interface Events {
         fun onPartial(text: String)
         fun onHeard(text: String)
@@ -62,10 +62,13 @@ class Voice(private val context: Context, private val events: Events, private va
 
     fun speak(text: String, lang: Lang) {
         if (!ready) { queued = text to lang; return }
+        val style = style() ?: Style()
+        tts.setSpeechRate(when (style.pace) { Pace.CALM -> 0.88f; Pace.NORMAL -> 1f; Pace.FAST -> 1.18f })
+        tts.setPitch(when (style.tone) { Tone.CASUAL -> 1.05f; Tone.NEUTRAL -> 1f; Tone.FORMAL -> 0.96f })
         val result = tts.setLanguage(Brain.locale(lang))
         if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED ||
             (localOnly() && !useLocalVoice(lang)) ||
-            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "reply") != TextToSpeech.SUCCESS
+            tts.speak(Talker.spoken(text), TextToSpeech.QUEUE_FLUSH, null, "reply") != TextToSpeech.SUCCESS
         ) events.onSpeakEnd()
     }
 

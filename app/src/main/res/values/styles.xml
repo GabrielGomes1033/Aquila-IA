@@ -7,6 +7,8 @@
     <color name="primary">#0057b8</color>
     <color name="light">#75b5ff</color>
     <color name="glow">#0b4a9a</color>
+    <color name="ok">#4ade80</color>
+    <color name="alert">#ff7b7b</color>
     <color name="gold">#e0a93b</color>
     <color name="line">#5484c8</color>
     <color name="muted">#cbd5e1</color>

@@ -17,8 +17,9 @@ android {
         applicationId = "ai.aquila.celular"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "0.7.3"
+        versionCode = 14
+        versionName = "0.9.0"
+        buildConfigField("String", "MICROSOFT", "\"${store("microsoft.cliente")}\"")
         ndk { abiFilters += "arm64-v8a" }
     }
     signingConfigs {
@@ -71,7 +72,8 @@ android {
 
 // a loja exige contato, política, código e denúncia funcionando. -PensaioLoja compila só para testar
 run {
-    val missing = store.stringPropertyNames().filter { store(it).isEmpty() }.sorted()
+    // sem o cadastro na Microsoft, o botão do Outlook só não aparece
+    val missing = store.stringPropertyNames().filter { it != "microsoft.cliente" && store(it).isEmpty() }.sorted()
     val rehearsal = providers.gradleProperty("ensaioLoja").isPresent
     tasks.matching { it.name == "preLojaReleaseBuild" }.configureEach {
         doFirst { if (missing.isNotEmpty() && !rehearsal) throw GradleException("Preencha em loja.properties: ${missing.joinToString()}") }
