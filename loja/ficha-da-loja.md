@@ -19,7 +19,7 @@ O que ela faz:
 • Diz a previsão do tempo da cidade que você informar
 • Responde perguntas com a Wikipédia e mostra a fonte
 • Adapta o jeito de conversar: despojado, neutro ou formal
-• Tem um perfil para cada pessoa, com PIN, Google ou Outlook opcionais
+• Tem um perfil para cada pessoa, com PIN e conta Google opcionais
 
 Privacidade:
 • Sem cadastro obrigatório, sem anúncios e sem rastreamento

@@ -53,8 +53,8 @@ recriar o aplicativo, mas não é guardada depois de fechar.
 
 - Cada pessoa tem um perfil com lembretes, preferências, aprendizado e chaves próprios. Os dados de antes dos perfis ficam com o primeiro criado.
 - O PIN de 5 números é opcional. Só um código derivado dele é guardado (PBKDF2). Depois de 5 erros, a espera começa em 30 segundos e dobra.
-- Google e Outlook são opcionais e só identificam a pessoa. Servem para trocar um PIN esquecido sem perder dados. O Google usa a lista de contas
-  do Android; o Outlook, a página da Microsoft no navegador (OAuth com PKCE), se `microsoft.cliente` estiver em `loja.properties`.
+- A conta Google é opcional e só identifica a pessoa. Serve para trocar um PIN esquecido sem perder dados. O Google usa a lista de contas
+  do Android. A entrada com Outlook está no código, mas desligada: só aparece com `microsoft.cliente` em `loja.properties`.
 - Com PIN, a AQUILA pede para entrar de novo depois de 5 minutos fora da tela. O PIN separa as pessoas dentro do aplicativo; o banco não tem cifra própria além da do Android.
 - Os lembretes avisam mesmo quando outra pessoa está usando. Com mais de um perfil, o aviso diz de quem é.
 - Um questionário de 8 perguntas define tom, tamanho, explicação, humor, emojis, ritmo da voz e uso do nome. As frases estão em `Style.kt`.

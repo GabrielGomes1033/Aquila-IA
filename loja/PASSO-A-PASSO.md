@@ -50,13 +50,15 @@ Confira a pasta e envie ao repositório. A cada versão publicada na loja, publi
 - [ ] O app foi testado em pelo menos mais um celular, de preferência com menos memória.
 - [ ] O Open-Meteo grátis só aceita uso não comercial: sem anúncios nem assinatura.
 
-## Entrada com Outlook (opcional)
+## Entrada com Outlook (adiada)
 
-O botão só aparece depois deste cadastro. É preciso ter uma conta do Azure.
+O botão só aparece depois deste cadastro. É preciso ter uma conta do Azure. A gratuita pede telefone
+e cartão de crédito para verificação.
 
 1. Abra https://entra.microsoft.com e vá em **Entra ID > App registrations > New registration**.
 2. Nome: `AQUILA`. Em **Supported account types**, escolha **Any Entra ID Tenant + Personal Microsoft accounts**. Toque em **Register**.
 3. Em **Authentication > Add Redirect URI**, escolha **Mobile and desktop applications** e coloque `ai.aquila.assistente://entrar`.
    Para a edição pessoal, acrescente `ai.aquila.celular://entrar`.
-4. Se a página oferecer a opção de permitir fluxos de cliente público, ligue. Não crie senha nem segredo.
+4. Deixe **Allow public client flows** desligado: a entrada pelo navegador não usa essa opção. Não crie senha nem segredo.
 5. Em **Overview**, copie o **Application (client) ID** para `microsoft.cliente`, em `loja.properties`, e gere o app de novo.
+6. Antes de publicar, volte a citar o Outlook e a Microsoft em `docs/privacidade.html`, `formularios.md` e `ficha-da-loja.md`.
