@@ -15,9 +15,10 @@ tar -C "$origem" --exclude=./build --exclude=./app/build --exclude=./.gradle --e
 cd "$destino"
 sed -i 's/\r$//' gradlew
 if [ "${3:-pessoal}" = loja ]; then
-    bash ./gradlew --console=plain --continue :app:testLojaDebugUnitTest :app:lintLojaDebug :app:bundleLojaRelease
+    bash ./gradlew --console=plain --continue :app:testLojaDebugUnitTest :app:lintLojaDebug :app:bundleLojaRelease :app:assembleLojaRelease
     cp app/build/outputs/bundle/lojaRelease/app-loja-release.aab "$origem/AQUILA-loja.aab"
-    echo "Pacote da Play Store pronto: AQUILA-loja.aab"
+    cp app/build/outputs/apk/loja/release/app-loja-release.apk "$origem/AQUILA-loja.apk"
+    echo "Pacote da Play Store pronto: AQUILA-loja.aab. Para instalar no celular: AQUILA-loja.apk"
 else
     bash ./gradlew --console=plain --continue :app:testPessoalDebugUnitTest :app:lintPessoalDebug :app:assemblePessoalRelease
     cp app/build/outputs/apk/pessoal/release/app-pessoal-release.apk "$origem/AQUILA-celular.apk"

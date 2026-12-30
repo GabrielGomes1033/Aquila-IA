@@ -11,12 +11,16 @@ Aplicativo Android nativo (Kotlin) que funciona sozinho, sem PC nem servidor.
 | 3 | modo offline: Wikipédia e modelo pequeno | pronta |
 | 4 | aprendizado dos gostos | pronta |
 
-## Compilar e instalar (PowerShell)
+## Compilar e instalar
 
-```powershell
-.\scripts\compilar.ps1   # testes, verificação e AQUILA-celular.apk (usa o Android SDK do WSL)
-.\scripts\instalar.ps1   # celular no cabo, com depuração USB
-```
+Com o celular no cabo e a depuração USB ativada, isto testa, compila e instala a edição da loja por cima da anterior:
+
+- **Windows:** dois cliques em `Instalar no celular.cmd`. Para ter o botão na Área de Trabalho, rode uma vez
+  `powershell -ExecutionPolicy Bypass -File scripts\criar-atalho.ps1`. Compila com o Android SDK do WSL (Ubuntu).
+- **Linux:** `bash scripts/instalar.sh`. Precisa de Java 17 ou mais novo, Android SDK e a chave em `~/.aquila`.
+
+Para a edição pessoal, use `-Pessoal` (Windows) ou `--pessoal` (Linux). Para só instalar o último APK, `-SemCompilar` ou
+`--sem-compilar`. Para só compilar no Windows: `.\scripts\compilar.ps1`, com `-Loja` para a edição da loja.
 
 A chave que assina o aplicativo fica em `%USERPROFILE%\.aquila`, fora do projeto, do Git e do OneDrive. **Guarde uma
 cópia dessa pasta em lugar seguro**: sem ela, uma versão nova só instala apagando os dados da anterior.
