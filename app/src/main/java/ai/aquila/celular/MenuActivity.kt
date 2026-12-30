@@ -258,7 +258,10 @@ class MenuActivity : Activity() {
     private fun showPerson() {
         person.removeAllViews()
         val profile = Session.user?.let { Profiles(this).find(it) }
-        if (profile != null) person.addView(label(profile.name, 18f, bold = true))
+        if (profile != null) {
+            person.addView(label(profile.name, 18f, bold = true))
+            person.addView(label(getString(R.string.handles, profile.nick, profile.code), 15f, getColor(R.color.muted)).apply { setTextIsSelectable(true) })
+        }
         profile?.account?.let { person.addView(label(getString(R.string.account_is, it.provider.label, it.email), 15f, getColor(R.color.muted))) }
         val style = prefs.style
         person.addView(label(if (style == null) getString(R.string.style_none) else getString(
@@ -266,6 +269,7 @@ class MenuActivity : Activity() {
         ), 15f, getColor(R.color.muted)))
         person.addView(Flow(this).apply {
             addView(pill(getString(if (style == null) R.string.quiz_start else R.string.quiz_redo_menu)) { startActivity(Intent(context, QuizActivity::class.java)) })
+            if (profile != null) addView(pill(getString(R.string.rename)) { startActivity(Intent(context, LoginActivity::class.java).setAction(LoginActivity.RENAME)) })
             if (profile != null) addView(pill(getString(if (profile.hasPin) R.string.pin_change else R.string.pin_create)) {
                 startActivity(Intent(context, LoginActivity::class.java).setAction(LoginActivity.CHANGE_PIN))
             })

@@ -11,7 +11,13 @@ import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
 /** Uma pessoa que usa este celular. O PIN nunca é guardado, só o resultado de uma conta que não volta atrás. */
-class Profile(val id: Int, val name: String, val salt: String?, val hash: String?, val account: Account? = null) {
+data class Profile(
+    val id: Int, val name: String, val salt: String?, val hash: String?, val account: Account? = null,
+    /** Escolhido pela pessoa; pode mudar. */
+    val nick: String = "",
+    /** Sorteado na criação; não muda. */
+    val code: String = "",
+) {
     val hasPin get() = hash != null
 }
 
@@ -45,7 +51,10 @@ object Session {
     const val LIMIT = 5 * 60 * 1000L
 }
 
-/** Os perfis deste celular. A conta do Google ou do Outlook, se houver, só identifica: nada é enviado para ela. */
+/**
+ * Os perfis deste celular. Nome, nick, ID e conta levam sempre a um perfil só: nenhum deles se repete entre duas pessoas.
+ * A conta do Google ou do Outlook, se houver, só identifica: nada é enviado para ela.
+ */
 class Profiles(context: Context) {
     private val context = context.applicationContext ?: context
     private val store = context.getSharedPreferences("profiles", Context.MODE_PRIVATE)
@@ -55,32 +64,68 @@ class Profiles(context: Context) {
         get() = store.getInt("last", 1)
         set(value) = store.edit().putInt("last", value).apply()
 
-    fun all(): List<Profile> {
+    fun all(): List<Profile> = synchronized(LOCK) {
+        val list = read()
+        if (list.none { it.nick.isEmpty() || it.code.isEmpty() }) return list
+        // perfis de antes do nick e do ID ganham os dois uma vez só
+        list.indices.fold(list) { now, i ->
+            val rest = now.filterIndexed { n, _ -> n != i }
+            now.toMutableList().also { it[i] = now[i].copy(nick = now[i].nick.ifEmpty { suggest(now[i].name, rest) }, code = now[i].code.ifEmpty { draw(rest) }) }
+        }.also(::save)
+    }
+
+    private fun read(): List<Profile> {
         val json = JSONArray(store.getString("list", "[]"))
         return (0 until json.length()).map { json.getJSONObject(it) }.map { p ->
             Profile(p.getInt("id"), p.getString("name"), p.optString("salt").ifEmpty { null }, p.optString("hash").ifEmpty { null },
-                p.optString("provider").ifEmpty { null }?.let { Account(Provider.valueOf(it), p.getString("account"), p.optString("email")) })
+                p.optString("provider").ifEmpty { null }?.let { Account(Provider.valueOf(it), p.getString("account"), p.optString("email")) },
+                p.optString("nick"), p.optString("code"))
         }
     }
 
     fun find(account: Account) = all().find { it.account?.provider == account.provider && it.account.id == account.id }
 
     /** null desliga a conta. */
-    fun link(id: Int, account: Account?) = save(all().map { if (it.id == id) Profile(id, it.name, it.salt, it.hash, account) else it })
+    fun link(id: Int, account: Account?) = save(all().map { if (it.id == id) it.copy(account = account) else it })
+
+    fun rename(id: Int, name: String, nick: String) = save(all().map { if (it.id == id) it.copy(name = clean(name), nick = nick) else it })
 
     fun find(id: Int) = all().find { it.id == id }
 
+    /** Por nome, nick (com ou sem @) ou ID (com ou sem traço), sem ligar para maiúsculas e acentos. */
+    fun find(text: String) = find(text, all())
+
+    private fun find(text: String, list: List<Profile>): Profile? {
+        val key = key(text)
+        return if (key.isEmpty()) null else list.find { key == key(it.name) || key == it.nick || key == key(it.code) || key == key(it.code).replace("-", "") }
+    }
+
+    /** Já é o nome, o nick ou o ID de outra pessoa? */
+    fun taken(text: String, except: Int?) = find(text, all().filter { it.id != except }) != null
+
+    fun suggest(name: String, except: Int? = null) = suggest(name, all().filter { it.id != except })
+
+    private fun suggest(name: String, others: List<Profile>): String {
+        val base = key(name).substringBefore(' ').filter { it in LETTERS }.take(MAX_NICK - 3).let { if (it.length < MIN_NICK) "aquila$it" else it }
+        return generateSequence(1) { it + 1 }.map { if (it == 1) base else "$base$it" }.first { find(it, others) == null }
+    }
+
+    private fun draw(others: List<Profile>): String {
+        val random = SecureRandom()
+        return generateSequence { "AQ-" + String(CharArray(5) { CODE[random.nextInt(CODE.length)] }) }.first { find(it, others) == null }
+    }
+
     /** Demora quando há PIN: não chamar na linha da tela. */
-    fun create(name: String, pin: String?, account: Account? = null): Profile {
+    fun create(name: String, pin: String?, account: Account? = null, nick: String = suggest(name)): Profile {
         val list = all()
         val (salt, hash) = seal(pin)
-        return Profile((list.maxOfOrNull { it.id } ?: 0) + 1, name.trim().take(MAX_NAME), salt, hash, account).also { save(list + it) }
+        return Profile((list.maxOfOrNull { it.id } ?: 0) + 1, clean(name), salt, hash, account, nick, draw(list)).also { save(list + it) }
     }
 
     /** null tira o PIN. */
     fun setPin(id: Int, pin: String?) {
         val (salt, hash) = seal(pin)
-        save(all().map { if (it.id == id) Profile(id, it.name, salt, hash, it.account) else it })
+        save(all().map { if (it.id == id) it.copy(salt = salt, hash = hash) else it })
         store.edit().remove("fails$id").remove("until$id").apply()
     }
 
@@ -122,7 +167,7 @@ class Profiles(context: Context) {
     }
 
     private fun save(list: List<Profile>) = store.edit().putString("list", JSONArray(list.map {
-        JSONObject().put("id", it.id).put("name", it.name).put("salt", it.salt).put("hash", it.hash)
+        JSONObject().put("id", it.id).put("name", it.name).put("nick", it.nick).put("code", it.code).put("salt", it.salt).put("hash", it.hash)
             .put("provider", it.account?.provider?.name).put("account", it.account?.id).put("email", it.account?.email)
     }).toString()).apply()
 
@@ -141,6 +186,17 @@ class Profiles(context: Context) {
     companion object {
         const val PIN = 5
         const val MAX_NAME = 30
+        const val MIN_NICK = 3
+        const val MAX_NICK = 20
+        private const val LETTERS = "abcdefghijklmnopqrstuvwxyz0123456789._"
+        // sem 0, 1, I, L e O, que se confundem
+        private const val CODE = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
+        private val LOCK = Any()
+
+        private fun clean(name: String) = name.trim().take(MAX_NAME)
+        fun key(text: String) = fold(text.trim().removePrefix("@"))
+        /** O nick pronto para guardar, ou null se tiver tamanho ou sinais que não valem. */
+        fun nick(text: String) = key(text).takeIf { it.length in MIN_NICK..MAX_NICK && it.all(LETTERS::contains) }
         const val FREE_TRIES = 5
         private const val MAX_WAIT = 60 * 60 * 1000L
 

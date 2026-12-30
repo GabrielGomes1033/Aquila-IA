@@ -11,8 +11,10 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.text.Editable
 import android.text.InputFilter
 import android.text.InputType
+import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -35,7 +37,9 @@ class LoginActivity : Activity() {
         /** Google, Outlook ou nenhum dos dois */
         data object Start : Step
         class Name(val account: Account?) : Step
-        class NewPin(val name: String, val account: Account? = null) : Step
+        /** Entrar escrevendo o nome, o nick ou o ID */
+        data object Find : Step
+        class NewPin(val name: String, val nick: String = "", val account: Account? = null) : Step
         class Repeat(val from: NewPin, val pin: String) : Step
     }
 
@@ -44,11 +48,16 @@ class LoginActivity : Activity() {
     private val changing by lazy { if (intent.action == CHANGE_PIN) Session.user?.let(profiles::find) else null }
     /** Perfil que ganha um PIN novo depois de confirmar a conta */
     private var recovering: Profile? = null
+    /** Mudar o nome e o nick de quem já entrou */
+    private val editing by lazy { if (intent.action == RENAME) Session.user?.let(profiles::find) else null }
+    /** Conta que será unida ao perfil em que a pessoa entrar */
+    private var joining: Account? = null
     private var purpose = Purpose.NEW
     private var step: Step = Step.Pick
     private var typed = ""
     private var busy = false
     private var draft = ""
+    private var draftNick = ""
     private var dialog: AlertDialog? = null
     private lateinit var shield: ShieldView
     private lateinit var status: TextView
@@ -62,6 +71,7 @@ class LoginActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (intent.action == CHANGE_PIN && changing == null) { finish(); return }
+        if (intent.action == RENAME) { if (editing == null) finish() else show(Step.Name(null)); return }
         savedInstanceState?.getString("purpose")?.let { purpose = Purpose.valueOf(it) }
         savedInstanceState?.getInt("recovering")?.let { recovering = profiles.find(it) }
         if (intent.action == LINK) {
@@ -141,7 +151,7 @@ class LoginActivity : Activity() {
         }
         when {
             // quem já tem perfil não cria outro; o PIN continua valendo
-            owner == null -> show(Step.Name(account))
+            owner == null -> { forget(); show(Step.Name(account)) }
             owner.hasPin -> show(Step.Enter(owner))
             else -> grant(owner)
         }
@@ -207,6 +217,7 @@ class LoginActivity : Activity() {
             Step.Pick -> pick(body)
             is Step.Enter -> enter(body, next.profile)
             Step.Start -> start(body)
+            Step.Find -> search(body)
             is Step.Name -> name(body, next.account)
             is Step.NewPin -> newPin(body, next)
             is Step.Repeat -> { status.decipher(getString(R.string.login_repeat)); keypad(body) }
@@ -224,23 +235,26 @@ class LoginActivity : Activity() {
     }
 
     private fun pick(body: LinearLayout) {
+        joining = null
         status.decipher(getString(R.string.login_who))
         for (profile in profiles.all()) {
             body.addView(pill(if (profile.hasPin) "🔒  ${profile.name}" else profile.name) {
                 if (profile.hasPin) show(Step.Enter(profile)) else grant(profile)
             }.apply { contentDescription = getString(if (profile.hasPin) R.string.login_as_pin else R.string.login_as, profile.name) }, wide())
         }
+        body.addView(pill(getString(R.string.login_by)) { forget(); show(Step.Find) }, wide(22))
         body.addView(pill(getString(R.string.login_new)) { show(Step.Start) }, wide())
     }
 
     private fun start(body: LinearLayout) {
+        joining = null
         val linking = purpose == Purpose.LINK
         if (!linking) { purpose = Purpose.NEW; recovering = null }
         status.decipher(getString(if (linking) R.string.login_link else R.string.login_start))
         body.addView(note(getString(R.string.login_start_help)))
         body.addView(pill(getString(R.string.login_google)) { if (!busy) google() }, wide())
         if (Microsoft.client.isNotEmpty()) body.addView(pill(getString(R.string.login_outlook)) { if (!busy) outlook() }, wide())
-        if (!linking) body.addView(pill(getString(R.string.login_local)) { if (!busy) show(Step.Name(null)) }, wide())
+        if (!linking) body.addView(pill(getString(R.string.login_local)) { if (!busy) { forget(); show(Step.Name(null)) } }, wide())
         if (linking || profiles.all().isNotEmpty()) body.addView(pill(getString(R.string.cancel)) { if (linking) finish() else show(Step.Pick) }, wide(22))
     }
 
@@ -254,34 +268,91 @@ class LoginActivity : Activity() {
         }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = body.dp(12) })
     }
 
-    private fun name(body: LinearLayout, account: Account?) {
-        status.decipher(getString(R.string.login_name))
-        body.addView(note(if (account == null) getString(R.string.login_name_help) else getString(R.string.login_name_account, account.provider.label, account.email)))
-        val field = EditText(this).apply {
-            hint = getString(R.string.login_name_hint)
-            setHintTextColor(getColor(R.color.hint))
-            setTextColor(getColor(R.color.bg))
-            background = shape(Color.WHITE, 24)
-            setPadding(dp(20), 0, dp(20), 0)
-            textSize = 17f
-            isSingleLine = true
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
-            filters = arrayOf(InputFilter.LengthFilter(Profiles.MAX_NAME))
-            imeOptions = EditorInfo.IME_ACTION_NEXT
-            setText(draft.ifEmpty { account?.name?.substringBefore(' ') }.orEmpty())
-        }
-        fun next() {
-            draft = field.text.toString().trim()
-            if (draft.isEmpty()) { say(R.string.login_name_empty); return }
-            if (profiles.all().any { fold(it.name) == fold(draft) }) { say(R.string.login_name_taken); return }
-            getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(field.windowToken, 0)
-            show(Step.NewPin(draft, account))
-        }
-        field.setOnEditorActionListener { _, action, _ -> (action == EditorInfo.IME_ACTION_NEXT).also { if (it) next() } }
-        body.addView(field, LinearLayout.LayoutParams(MATCH_PARENT, body.dp(52)).apply { topMargin = body.dp(12) })
-        body.addView(pill(getString(R.string.proceed)) { next() }, wide())
-        body.addView(pill(getString(R.string.back)) { draft = ""; show(Step.Start) }, wide())
+    private fun field(hint: Int, text: String, limit: Int, type: Int, last: Boolean, done: () -> Unit) = EditText(this).apply {
+        this.hint = getString(hint)
+        setHintTextColor(getColor(R.color.hint))
+        setTextColor(getColor(R.color.bg))
+        background = shape(Color.WHITE, 24)
+        setPadding(dp(20), 0, dp(20), 0)
+        textSize = 17f
+        isSingleLine = true
+        inputType = InputType.TYPE_CLASS_TEXT or type
+        filters = arrayOf(InputFilter.LengthFilter(limit))
+        imeOptions = if (last) EditorInfo.IME_ACTION_DONE else EditorInfo.IME_ACTION_NEXT
+        if (last) setOnEditorActionListener { _, action, _ -> (action == EditorInfo.IME_ACTION_DONE).also { if (it) done() } }
+        setText(text)
     }
+
+    private fun hideKeyboard() = getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(shield.windowToken, 0)
+
+    /** Quem já tem perfil entra pelo nome, nick ou ID. O PIN continua valendo. */
+    private fun search(body: LinearLayout) {
+        val joining = joining
+        status.decipher(getString(R.string.login_find))
+        body.addView(note(if (joining == null) getString(R.string.login_find_help) else getString(R.string.login_join_help, joining.provider.label, joining.email)))
+        lateinit var box: EditText
+        fun next() {
+            if (busy) return
+            draft = box.text.toString()
+            val owner = profiles.find(draft)
+            if (owner == null) { refuseAccount(R.string.login_find_none); return }
+            if (joining != null && owner.account != null) { refuseAccount(R.string.login_join_taken); return }
+            hideKeyboard()
+            draft = ""
+            if (owner.hasPin) show(Step.Enter(owner)) else grant(owner)
+        }
+        box = field(R.string.login_find_hint, draft, Profiles.MAX_NAME, InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, true, ::next)
+        box.addTextChangedListener { draft = it }
+        body.addView(box, LinearLayout.LayoutParams(MATCH_PARENT, body.dp(52)).apply { topMargin = body.dp(12) })
+        body.addView(pill(getString(R.string.login_enter)) { next() }, wide())
+        body.addView(pill(getString(R.string.back)) { if (!busy) { draft = ""; show(if (joining == null) Step.Pick else Step.Name(joining)) } }, wide())
+    }
+
+    /** Criar um perfil ou, com [editing], mudar o nome e o nick de quem já entrou. */
+    private fun name(body: LinearLayout, account: Account?) {
+        val editing = editing
+        status.decipher(getString(if (editing == null) R.string.login_name else R.string.login_rename))
+        body.addView(note(if (editing != null) getString(R.string.login_rename_help) else if (account == null) getString(R.string.login_name_help) else getString(R.string.login_name_account, account.provider.label, account.email)))
+        if (draft.isEmpty()) draft = editing?.name ?: account?.name?.substringBefore(' ').orEmpty()
+        if (draftNick.isEmpty()) draftNick = editing?.nick ?: if (draft.isEmpty()) "" else profiles.suggest(draft)
+        lateinit var name: EditText
+        lateinit var nick: EditText
+        fun next() {
+            draft = name.text.toString().trim()
+            if (draft.isEmpty()) { say(R.string.login_name_empty); return }
+            if (profiles.taken(draft, editing?.id)) { say(R.string.login_name_taken); return }
+            val chosen = Profiles.nick(nick.text.toString())
+            if (chosen == null) { say(R.string.login_nick_bad); return }
+            if (profiles.taken(chosen, editing?.id)) { say(R.string.login_nick_taken); return }
+            hideKeyboard()
+            if (editing != null) { profiles.rename(editing.id, draft, chosen); finish() } else show(Step.NewPin(draft, chosen, account))
+        }
+        name = field(R.string.login_name_hint, draft, Profiles.MAX_NAME, InputType.TYPE_TEXT_FLAG_CAP_WORDS, false, ::next)
+        nick = field(R.string.login_nick_hint, draftNick, Profiles.MAX_NICK + 1, InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, true, ::next)
+        // o nick acompanha o nome até a pessoa escrever o dela
+        var suggested = if (editing != null) null else draftNick.takeIf { it.isEmpty() || it == profiles.suggest(draft) }
+        name.addTextChangedListener {
+            draft = it
+            if (suggested != null && nick.text.toString() == suggested) {
+                suggested = if (it.isBlank()) "" else profiles.suggest(it)
+                nick.setText(suggested)
+            }
+        }
+        nick.addTextChangedListener { draftNick = it }
+        body.addView(name, LinearLayout.LayoutParams(MATCH_PARENT, body.dp(52)).apply { topMargin = body.dp(12) })
+        body.addView(nick, LinearLayout.LayoutParams(MATCH_PARENT, body.dp(52)).apply { topMargin = body.dp(10) })
+        body.addView(pill(getString(if (editing == null) R.string.proceed else R.string.save)) { next() }, wide())
+        if (account != null && profiles.all().any { it.account == null }) body.addView(pill(getString(R.string.login_join)) { forget(); joining = account; show(Step.Find) }, wide())
+        body.addView(pill(getString(if (editing == null) R.string.back else R.string.cancel)) { if (editing != null) finish() else { forget(); show(Step.Start) } }, wide())
+    }
+
+    private fun forget() { draft = ""; draftNick = "" }
+
+    private fun EditText.addTextChangedListener(changed: (String) -> Unit) = addTextChangedListener(object : TextWatcher {
+        override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) = Unit
+        override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) = Unit
+        override fun afterTextChanged(s: Editable) = changed(s.toString())
+    })
 
     private fun newPin(body: LinearLayout, step: Step.NewPin) {
         status.decipher(getString(R.string.login_new_pin))
@@ -337,7 +408,7 @@ class LoginActivity : Activity() {
     }
 
     private fun progress() {
-        if (!::dots.isInitialized || step is Step.Pick || step is Step.Name || step is Step.Start) return
+        if (!::dots.isInitialized || step is Step.Pick || step is Step.Name || step is Step.Start || step is Step.Find) return
         dots.text = "◆".repeat(typed.length) + "◇".repeat(Profiles.PIN - typed.length)
         dots.contentDescription = getString(R.string.login_typed, typed.length, Profiles.PIN)
         shield.lit = typed.length
@@ -365,7 +436,7 @@ class LoginActivity : Activity() {
 
     private fun save(from: Step.NewPin, pin: String?) {
         val old = changing ?: recovering
-        work(R.string.login_saving, { if (old != null) profiles.setPin(old.id, pin); old ?: profiles.create(from.name, pin, from.account) }) { profile ->
+        work(R.string.login_saving, { if (old != null) profiles.setPin(old.id, pin); old ?: profiles.create(from.name, pin, from.account, from.nick) }) { profile ->
             if (changing != null) finish() else grant(profile)
         }
     }
@@ -383,6 +454,9 @@ class LoginActivity : Activity() {
 
     private fun grant(profile: Profile) {
         busy = true
+        // une só depois do PIN: escolher a conta não basta para ficar com o perfil de outra pessoa
+        joining?.let { if (profile.account == null && profiles.find(it) == null) profiles.link(profile.id, it) }
+        joining = null
         Session.enter(this, profile)
         shield.guard = Guard.GRANTED
         tell(getString(R.string.login_granted, profile.name))
@@ -415,6 +489,7 @@ class LoginActivity : Activity() {
     companion object {
         const val CHANGE_PIN = "ai.aquila.celular.CHANGE_PIN"
         const val LINK = "ai.aquila.celular.LINK"
+        const val RENAME = "ai.aquila.celular.RENAME"
         private const val GOOGLE = 1
     }
 }

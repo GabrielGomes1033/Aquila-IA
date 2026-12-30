@@ -53,6 +53,7 @@ recriar o aplicativo, mas não é guardada depois de fechar.
 
 - Cada pessoa tem um perfil com lembretes, preferências, aprendizado e chaves próprios. Os dados de antes dos perfis ficam com o primeiro criado.
 - O PIN de 5 números é opcional. Só um código derivado dele é guardado (PBKDF2). Depois de 5 erros, a espera começa em 30 segundos e dobra.
+- Nome, nick, ID e conta Google levam ao mesmo perfil, e nenhum se repete entre duas pessoas do mesmo celular. Não há servidor: o nick só é único no aparelho.
 - A conta Google é opcional e só identifica a pessoa. Serve para trocar um PIN esquecido sem perder dados. O Google usa a lista de contas
   do Android. A entrada com Outlook está no código, mas desligada: só aparece com `microsoft.cliente` em `loja.properties`.
 - Com PIN, a AQUILA pede para entrar de novo depois de 5 minutos fora da tela. O PIN separa as pessoas dentro do aplicativo; o banco não tem cifra própria além da do Android.

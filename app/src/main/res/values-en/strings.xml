@@ -84,7 +84,7 @@
     <string name="saved_help">I keep answers from the internet to repeat them instantly and use them offline. They leave on their own within 90 days, and forecasts within 2.</string>
     <string name="save_answers">Save answers</string>
     <string name="privacy">Your data</string>
-    <string name="privacy_text">Leaves the phone:\n• Your voice: Android\'s voice service, which may send it to Google or Samsung.\n• Questions and up to two previous exchanges: Groq. It says it doesn\'t keep them by default, but may keep them for up to 30 days to investigate failures.\n• Search terms: Wikipedia and, with a key, Tavily.\n• Forecast city: Open-Meteo.\n• Downloads: Hugging Face and Kiwix, with nothing of yours besides your internet address.\n\nStays on the phone: your profile (name, chosen account, scrambled PIN and way of talking), reminders, keys, saved answers, city and what I learned (up to 180 days).</string>
+    <string name="privacy_text">Leaves the phone:\n• Your voice: Android\'s voice service, which may send it to Google or Samsung.\n• Questions and up to two previous exchanges: Groq. It says it doesn\'t keep them by default, but may keep them for up to 30 days to investigate failures.\n• Search terms: Wikipedia and, with a key, Tavily.\n• Forecast city: Open-Meteo.\n• Downloads: Hugging Face and Kiwix, with nothing of yours besides your internet address.\n\nStays on the phone: your profile (name, nickname, ID, chosen account, scrambled PIN and way of talking), reminders, keys, saved answers, city and what I learned (up to 180 days).</string>
     <string name="wipe">Delete all my data</string>
     <string name="wipe_ask">Reminders, keys, answers, city, preferences and everything I learned will be deleted from this phone, along with your profile. Offline packs stay. This can\'t be undone.</string>
     <string name="welcome_title">Hi, I\'m AQUILA</string>
@@ -152,7 +152,7 @@
     <string name="login_forgot_ask">The PIN can\'t be recovered. To continue, the profile %1$s and all its data will be deleted: reminders, preferences and what I learned. Downloaded packs stay.</string>
     <string name="login_name">CREATE A PROFILE</string>
     <string name="login_name_help">Each person has their own reminders, preferences and way of talking. It stays on this phone.</string>
-    <string name="login_name_hint">Your name or nickname</string>
+    <string name="login_name_hint">Your name</string>
     <string name="login_name_empty">TYPE A NAME</string>
     <string name="login_name_taken">THAT NAME ALREADY EXISTS</string>
     <string name="login_new_pin">CREATE A 5-DIGIT PIN</string>
@@ -188,7 +188,7 @@
     <string name="login_start_help">The account only identifies you and helps if you forget the PIN. I don\'t read your email or files, and your data stays on this phone.</string>
     <string name="login_google">Sign in with Google</string>
     <string name="login_outlook">Sign in with Outlook</string>
-    <string name="login_local">Continue without an account</string>
+    <string name="login_local">Create a profile with a nickname</string>
     <string name="login_name_account">%1$s account: %2$s\nWhat should this profile be called?</string>
     <string name="login_account_failed">I COULDN\'T SIGN IN WITH THAT ACCOUNT</string>
     <string name="login_account_other">THAT IS NOT THIS PROFILE\'S ACCOUNT</string>
@@ -202,4 +202,21 @@
     <string name="account_unlink">Unlink the account</string>
     <string name="account_unlink_yes">Unlink</string>
     <string name="account_unlink_ask">The profile and its data stay. Without the account, a forgotten PIN can\'t be replaced.</string>
+    <string name="login_by">Sign in with name, nickname or ID</string>
+    <string name="login_find">OPEN YOUR PROFILE</string>
+    <string name="login_find_help">Works for the profiles on this phone.</string>
+    <string name="login_find_hint">Name, nickname or ID</string>
+    <string name="login_find_none">PROFILE NOT FOUND</string>
+    <string name="login_enter">Sign in</string>
+    <string name="login_join">I have a profile: join it to this account</string>
+    <string name="login_join_help">Open your profile to join it to the %1$s account: %2$s</string>
+    <string name="login_join_taken">THAT PROFILE HAS ANOTHER ACCOUNT</string>
+    <string name="login_nick_hint">Your nickname</string>
+    <string name="login_nick_bad">NICKNAME: 3 TO 20 LETTERS A–Z, NUMBERS, DOT OR _</string>
+    <string name="login_nick_taken">THAT NICKNAME IS IN USE</string>
+    <string name="login_rename">CHANGE NAME AND NICKNAME</string>
+    <string name="login_rename_help">Your ID does not change, and your data stays in the profile.</string>
+    <string name="rename">Change name and nickname</string>
+    <string name="handles">Nickname: \@%1$s\nID: %2$s</string>
+    <string name="save">Save</string>
 </resources>

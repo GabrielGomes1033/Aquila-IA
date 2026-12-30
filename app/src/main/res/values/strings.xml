@@ -90,7 +90,7 @@
     <string name="saved_help">Guardo respostas da internet para repetir na hora e usar sem conexão. Saem sozinhas em até 90 dias, e as previsões em 2.</string>
     <string name="save_answers">Guardar respostas</string>
     <string name="privacy">Seus dados</string>
-    <string name="privacy_text">Sai do celular:\n• Sua voz: serviço de voz do Android, que pode enviar ao Google ou à Samsung.\n• Perguntas e até duas trocas anteriores: Groq. Ela diz que não guarda por padrão, mas pode guardar por até 30 dias para investigar falhas.\n• Termos de busca: Wikipédia e, com a chave, Tavily.\n• Cidade da previsão: Open-Meteo.\n• Downloads: Hugging Face e Kiwix, sem nada seu além do endereço de internet.\n\nFica só no celular: seu perfil (nome, conta escolhida, PIN em código e jeito de conversar), lembretes, chaves, respostas salvas, cidade e o que aprendi (até 180 dias).</string>
+    <string name="privacy_text">Sai do celular:\n• Sua voz: serviço de voz do Android, que pode enviar ao Google ou à Samsung.\n• Perguntas e até duas trocas anteriores: Groq. Ela diz que não guarda por padrão, mas pode guardar por até 30 dias para investigar falhas.\n• Termos de busca: Wikipédia e, com a chave, Tavily.\n• Cidade da previsão: Open-Meteo.\n• Downloads: Hugging Face e Kiwix, sem nada seu além do endereço de internet.\n\nFica só no celular: seu perfil (nome, nick, ID, conta escolhida, PIN em código e jeito de conversar), lembretes, chaves, respostas salvas, cidade e o que aprendi (até 180 dias).</string>
     <string name="wipe">Apagar todos os meus dados</string>
     <string name="wipe_ask">Lembretes, chaves, respostas, cidade, preferências e tudo o que aprendi serão apagados deste celular, junto com o seu perfil. Os pacotes offline ficam. Não dá para desfazer.</string>
     <string name="welcome_title">Oi, eu sou a AQUILA</string>
@@ -154,7 +154,7 @@
     <string name="login_forgot_ask">Não dá para recuperar o PIN. Para continuar, o perfil %1$s e todos os dados dele serão apagados: lembretes, preferências e o que aprendi. Os pacotes baixados ficam.</string>
     <string name="login_name">CRIAR PERFIL</string>
     <string name="login_name_help">Cada pessoa tem seus lembretes, suas preferências e seu jeito de conversar. Fica só neste celular.</string>
-    <string name="login_name_hint">Seu nome ou apelido</string>
+    <string name="login_name_hint">Seu nome</string>
     <string name="login_name_empty">ESCREVA UM NOME</string>
     <string name="login_name_taken">ESSE NOME JÁ EXISTE</string>
     <string name="login_new_pin">CRIE UM PIN DE 5 NÚMEROS</string>
@@ -190,7 +190,7 @@
     <string name="login_start_help">A conta só identifica você e ajuda se esquecer o PIN. Não leio seus e-mails nem arquivos, e seus dados continuam neste celular.</string>
     <string name="login_google">Entrar com Google</string>
     <string name="login_outlook">Entrar com Outlook</string>
-    <string name="login_local">Continuar sem conta</string>
+    <string name="login_local">Criar perfil com nick</string>
     <string name="login_name_account">Conta %1$s: %2$s\nComo quer que este perfil se chame?</string>
     <string name="login_account_failed">NÃO CONSEGUI ENTRAR COM ESSA CONTA</string>
     <string name="login_account_other">ESSA NÃO É A CONTA DESTE PERFIL</string>
@@ -204,4 +204,21 @@
     <string name="account_unlink">Desligar a conta</string>
     <string name="account_unlink_yes">Desligar</string>
     <string name="account_unlink_ask">O perfil e os dados ficam. Sem a conta, um PIN esquecido não pode ser trocado.</string>
+    <string name="login_by">Entrar com nome, nick ou ID</string>
+    <string name="login_find">ENTRAR NO SEU PERFIL</string>
+    <string name="login_find_help">Vale para os perfis deste celular.</string>
+    <string name="login_find_hint">Nome, nick ou ID</string>
+    <string name="login_find_none">PERFIL NÃO ENCONTRADO</string>
+    <string name="login_enter">Entrar</string>
+    <string name="login_join">Já tenho perfil: unir a esta conta</string>
+    <string name="login_join_help">Entre no seu perfil para unir a ele a conta %1$s: %2$s</string>
+    <string name="login_join_taken">ESSE PERFIL JÁ TEM OUTRA CONTA</string>
+    <string name="login_nick_hint">Seu nick</string>
+    <string name="login_nick_bad">NICK: DE 3 A 20 LETRAS, NÚMEROS, PONTO OU _</string>
+    <string name="login_nick_taken">ESSE NICK JÁ ESTÁ EM USO</string>
+    <string name="login_rename">MUDAR NOME E NICK</string>
+    <string name="login_rename_help">Seu ID não muda, e seus dados continuam no perfil.</string>
+    <string name="rename">Mudar nome e nick</string>
+    <string name="handles">Nick: \@%1$s\nID: %2$s</string>
+    <string name="save">Salvar</string>
 </resources>

@@ -52,7 +52,7 @@ class ProfileTest {
         login.tap("Entrar com Google")
         login.google("Ana@gmail.com")
         assertTrue(login.says("Conta Google: Ana@gmail.com\nComo quer que este perfil se chame?"))
-        login.all().filterIsInstance<EditText>().single().setText("Ana")
+        login.all().filterIsInstance<EditText>().first().setText("Ana")
         login.tap("Continuar"); login.pin("12345"); login.pin("12345")
         until { login.isFinishing }
         assertEquals(Account(Provider.GOOGLE, "ana@gmail.com", "Ana@gmail.com"), Profiles(app).all().single().account)
@@ -71,7 +71,7 @@ class ProfileTest {
         profiles.create("Ana", null, Account(Provider.GOOGLE, "ana@gmail.com", "ana@gmail.com")); val bia = profiles.create("Bia", "12345")
         Session.enter(app, bia)
         val login = login(LoginActivity.LINK)
-        assertFalse(login.says("Continuar sem conta"))
+        assertFalse(login.says("Criar perfil com nick"))
         login.tap("Entrar com Google"); login.google("ana@gmail.com")
         assertTrue(login.says("ESSA CONTA JÁ TEM OUTRO PERFIL"))
         login.tap("Entrar com Google"); login.google("bia@gmail.com")
@@ -80,6 +80,77 @@ class ProfileTest {
         assertTrue("ligar não mexe no PIN", profiles.check(bia.id, "12345"))
         profiles.setPin(bia.id, "54321")
         assertEquals("mudar o PIN não desliga a conta", "bia@gmail.com", profiles.find(bia.id)!!.account!!.email)
+    }
+
+    @Test fun nameNickAndIdOpenTheSameProfile() {
+        val profiles = Profiles(app)
+        val ana = profiles.create("Ana Lúcia", null, nick = "aninha"); val bia = profiles.create("Bia", null)
+        for (text in listOf("ana lucia", " ANA LÚCIA ", "@Aninha", "aninha", ana.code, ana.code.lowercase().replace("-", ""))) assertEquals(text, ana.id, profiles.find(text)?.id)
+        assertNull(profiles.find("ana")); assertNull(profiles.find(" ")); assertNull(profiles.find("@"))
+        assertTrue(Regex("AQ-[2-9A-Z]{5}").matches(ana.code)); assertNotEquals(ana.code, bia.code)
+        // nome, nick e ID de uma pessoa não servem para outra
+        for (text in listOf("aninha", "Ana Lucia", ana.code)) { assertTrue(text, profiles.taken(text, bia.id)); assertFalse(text, profiles.taken(text, ana.id)) }
+        assertEquals("bia2", profiles.create("Bia Reis", null).nick)
+        assertEquals("ze.1_", Profiles.nick("@Zé.1_"))
+        for (bad in listOf("ab", "a b c", "a-b-c", "😀😀😀", "a".repeat(21), "")) assertNull(bad, Profiles.nick(bad))
+        profiles.rename(ana.id, "Lu", "lulu")
+        assertNull(profiles.find("aninha"))
+        assertEquals("o ID não muda", ana.id, profiles.find(ana.code)!!.id)
+    }
+
+    @Test fun olderProfilesGetNickAndIdOnce() {
+        app.getSharedPreferences("profiles", 0).edit().putString("list", """[{"id":1,"name":"Ana Lima"},{"id":2,"name":"Ana"},{"id":3,"name":"李"}]""").commit()
+        val first = Profiles(app).all()
+        assertEquals(3, first.map { it.nick }.toSet().size)
+        assertEquals("ana2", first[0].nick); assertEquals("ana", first[1].nick)
+        assertTrue(first.all { it.code.isNotEmpty() && Profiles.nick(it.nick) == it.nick })
+        assertEquals(first, Profiles(app).all())
+    }
+
+    @Test fun signInByNickAndRename() {
+        val profiles = Profiles(app)
+        profiles.create("Ana", "12345", nick = "aninha"); profiles.create("Bia", null)
+        val login = login()
+        login.tap("Entrar com nome, nick ou ID")
+        fun type(text: String) { login.all().filterIsInstance<EditText>().first().setText(text); login.tap("Entrar") }
+        type("ninguem"); assertTrue(login.says("PERFIL NÃO ENCONTRADO"))
+        picture(login.findViewById(android.R.id.content), "entrada-nick")
+        type("@aninha"); assertTrue(login.says("Ana, DIGITE SEU PIN")); assertNull(Session.user)
+        login.pin("12345"); until { login.isFinishing }
+        val edit = login(LoginActivity.RENAME)
+        val (name, nick) = edit.all().filterIsInstance<EditText>()
+        assertEquals("Ana" to "aninha", name.text.toString() to nick.text.toString())
+        nick.setText("bia"); edit.tap("Salvar"); assertTrue(edit.says("ESSE NICK JÁ ESTÁ EM USO"))
+        nick.setText("x"); edit.tap("Salvar"); assertTrue(edit.says("NICK: DE 3 A 20 LETRAS, NÚMEROS, PONTO OU _"))
+        name.setText("Ana Lima"); assertEquals("mudar o nome não troca o nick escolhido", "x", nick.text.toString())
+        nick.setText("Ana.Lima"); edit.tap("Salvar")
+        assertTrue(edit.isFinishing)
+        assertEquals("Ana Lima", profiles.find("ana.lima")!!.name)
+        assertTrue(profiles.check(1, "12345"))
+    }
+
+    @Test fun googleJoinsTheExistingProfileOnlyAfterThePin() {
+        val profiles = Profiles(app)
+        val ana = profiles.create("Ana", "12345")
+        val login = login()
+        login.tap("Outro perfil"); login.tap("+ Novo perfil"); login.tap("Entrar com Google"); login.google("ana@gmail.com")
+        picture(login.findViewById(android.R.id.content), "entrada-unir")
+        login.tap("Já tenho perfil: unir a esta conta")
+        login.all().filterIsInstance<EditText>().first().setText("ana"); login.tap("Entrar")
+        login.pin("00000"); until { login.says("PIN INCORRETO") }
+        assertNull("sem o PIN certo não une", profiles.find(ana.id)!!.account)
+        login.pin("12345"); until { login.isFinishing }
+        assertEquals("ana@gmail.com", profiles.all().single().account!!.email)
+    }
+
+    @Test fun givingUpOnJoiningLinksNothing() {
+        val profiles = Profiles(app)
+        profiles.create("Ana", null); profiles.create("Bia", null)
+        val login = login()
+        login.tap("+ Novo perfil"); login.tap("Entrar com Google"); login.google("x@gmail.com")
+        login.tap("Já tenho perfil: unir a esta conta"); login.tap("Voltar"); login.tap("Voltar"); login.tap("Cancelar")
+        login.tap("Entrar como Bia"); until { login.isFinishing }
+        assertTrue(profiles.all().all { it.account == null })
     }
 
     private fun token(vararg claims: Pair<String, Any>) = "x." + android.util.Base64.encodeToString(org.json.JSONObject(mapOf(*claims)).toString().toByteArray(), android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP or android.util.Base64.NO_PADDING) + ".y"
@@ -213,10 +284,10 @@ class ProfileTest {
         val login = Robolectric.buildActivity(LoginActivity::class.java, Intent(Intent.ACTION_MAIN)).setup().get()
         picture(login.findViewById(android.R.id.content), "entrada-inicio")
         assertFalse("sem cadastro na Microsoft não há botão", login.says("Entrar com Outlook"))
-        login.tap("Continuar sem conta")
+        login.tap("Criar perfil com nick")
         picture(login.findViewById(android.R.id.content), "entrada-nome")
         login.tap("Continuar"); assertTrue(login.says("ESCREVA UM NOME"))
-        login.all().filterIsInstance<EditText>().single().setText(" Gabi ")
+        login.all().filterIsInstance<EditText>().first().setText(" Gabi ")
         login.tap("Continuar")
         login.pin("13"); picture(login.findViewById(android.R.id.content), "entrada-pin-novo"); login.pin("579")
         login.pin("13570"); assertTrue(login.says("OS PINS NÃO SÃO IGUAIS"))
