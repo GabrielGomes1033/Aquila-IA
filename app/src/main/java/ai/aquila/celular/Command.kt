@@ -1,0 +1,228 @@
+package ai.aquila.celular
+
+import java.time.DayOfWeek
+import java.time.LocalDateTime
+import java.time.LocalTime
+
+enum class MediaKey { PAUSE, RESUME, NEXT, PREVIOUS }
+
+enum class Missing { REMINDER_TIME, REMINDER_TEXT, ALARM_TIME, TIMER_LENGTH }
+
+enum class Courtesy { HELLO, HOW_ARE_YOU, THANKS, BYE }
+
+sealed interface Command {
+    /** Cumprimento: responde na hora, sem pesquisar "olá" na Wikipédia. */
+    data class Greet(val kind: Courtesy) : Command
+    data class OpenApp(val name: String) : Command
+    data class PlayMusic(val query: String?, val app: String?) : Command
+    data class Media(val key: MediaKey) : Command
+    data class SetAlarm(val at: LocalDateTime, val days: Set<DayOfWeek>) : Command
+    data class SetTimer(val seconds: Int) : Command
+    data class Remind(val text: String, val at: LocalDateTime, val days: Set<DayOfWeek>) : Command
+    /** Falta um dado: a próxima frase completa este pedido. */
+    data class Ask(val missing: Missing) : Command
+    data object TimeHasPassed : Command
+    /** O relógio do Android só aceita alarme para as próximas 24 horas. */
+    data object AlarmTooFar : Command
+    data object TimerTooLong : Command
+    /** "toca algo que eu gosto" */
+    data object PlayFavorite : Command
+    data object TellHabits : Command
+    data object ListReminders : Command
+    data object TellTime : Command
+    data object TellDate : Command
+    data object Help : Command
+    /** Ordem que a AQUILA ainda não cumpre: não pode virar pergunta e sair do celular. */
+    data object Unsupported : Command
+}
+
+/** Próxima data e hora, depois de [after], que cai em um dos [days]. */
+fun nextOccurrence(time: LocalTime, days: Set<DayOfWeek>, after: LocalDateTime): LocalDateTime =
+    generateSequence(after.toLocalDate()) { it.plusDays(1) }
+        .map { it.atTime(time) }
+        .first { it > after && it.dayOfWeek in days }
+
+/** Transforma uma frase em uma ação, só com regras. Devolve null quando não é um pedido conhecido. */
+class CommandParser(private val now: LocalDateTime) {
+
+    fun parse(input: String): Command? {
+        val text = clean(input)
+        val f = fold(text)
+        if (f.isEmpty()) return null
+        return when {
+            HELLO.matches(f) -> Command.Greet(Courtesy.HELLO)
+            HOW_ARE_YOU.matches(f) -> Command.Greet(Courtesy.HOW_ARE_YOU)
+            THANKS.matches(f) -> Command.Greet(Courtesy.THANKS)
+            BYE.matches(f) -> Command.Greet(Courtesy.BYE)
+            LIST_REMINDERS.containsMatchIn(f) -> Command.ListReminders
+            REMINDER.find(f) != null -> reminder(text.substring(REMINDER.find(f)!!.range.last + 1))
+            TIMER.containsMatchIn(f) -> timer(text)
+            ALARM.find(f) != null -> alarm(text.substring(ALARM.find(f)!!.range.last + 1))
+            TIME.matches(f) -> Command.TellTime
+            DATE.matches(f) -> Command.TellDate
+            HELP.matches(f) -> Command.Help
+            HABITS.matches(f) -> Command.TellHabits
+            FAVORITE.matches(f) -> Command.PlayFavorite
+            else -> media(f) ?: music(text, f) ?: open(text, f) ?: if (UNSUPPORTED.containsMatchIn(f)) Command.Unsupported else null
+        }
+    }
+
+    private fun clean(input: String): String {
+        var text = java.text.Normalizer.normalize(input, java.text.Normalizer.Form.NFC)
+            .replace(Regex("\\s+"), " ").trim().trimEnd('.', '!', '?', ',', ' ')
+        while (true) {
+            val m = PREFIX.find(fold(text)) ?: break
+            text = text.substring(m.range.last + 1)
+        }
+        SUFFIX.find(fold(text))?.let { text = text.substring(0, it.range.first) }
+        return text.trim()
+    }
+
+    private fun reminder(tail: String): Command {
+        val w = WhenParser(tail, now).parse()
+        var text = w.rest
+        while (true) {
+            val m = LINK_START.find(fold(text)) ?: break
+            text = text.substring(m.range.last + 1)
+        }
+        while (true) {
+            val m = LINK_END.find(fold(text)) ?: break
+            text = text.substring(0, m.range.first)
+        }
+        text = text.trim(' ', ',', ':', '-', '.')
+        val time = w.time ?: w.part?.let { LocalTime.of(it.defaultHour, 0) }
+        val today = now.toLocalDate()
+        val at: LocalDateTime? = when {
+            w.duration != null -> now.plus(w.duration)
+            w.days.isNotEmpty() -> nextOccurrence(time ?: LocalTime.of(9, 0), w.days, now)
+            time == null -> w.date?.takeIf { it != today }?.atTime(9, 0)
+            w.date != null && w.date != today -> w.date.atTime(time)
+            else -> {
+                val options = listOf(today.atTime(time)) + if (w.ambiguous) listOf(today.atTime(time.plusHours(12))) else emptyList()
+                options.firstOrNull { it > now }
+                    ?: if (w.date == null || time.hour == 0) today.plusDays(1).atTime(time) else return Command.TimeHasPassed
+            }
+        }
+        if (at == null) return Command.Ask(if (text.isEmpty()) Missing.REMINDER_TEXT else Missing.REMINDER_TIME)
+        if (text.isEmpty()) return Command.Ask(Missing.REMINDER_TEXT)
+        return Command.Remind(text.replaceFirstChar { it.uppercase() }, at, w.days)
+    }
+
+    private fun timer(text: String): Command {
+        val seconds = WhenParser(text, now).parse(timer = true).duration?.seconds ?: return Command.Ask(Missing.TIMER_LENGTH)
+        return if (seconds > 86400) Command.TimerTooLong else Command.SetTimer(seconds.toInt())
+    }
+
+    private fun alarm(tail: String): Command {
+        val w = WhenParser(tail, now).parse(alarm = true)
+        w.duration?.let { return if (it.toHours() >= 24) Command.AlarmTooFar else Command.SetAlarm(now.plus(it).plusSeconds(59).withSecond(0).withNano(0), emptySet()) }
+        val time = w.time ?: return Command.Ask(Missing.ALARM_TIME)
+        if (w.days.isNotEmpty()) return Command.SetAlarm(nextOccurrence(time, w.days, now), w.days)
+        val next = nextOccurrence(time, DayOfWeek.entries.toSet(), now)
+        if (w.date != null && w.date != next.toLocalDate()) {
+            return if (w.date == now.toLocalDate() && time.hour != 0) Command.TimeHasPassed else Command.AlarmTooFar
+        }
+        return Command.SetAlarm(next, emptySet())
+    }
+
+    private fun media(f: String): Command? = when {
+        PAUSE.matches(f) -> Command.Media(MediaKey.PAUSE)
+        NEXT.matches(f) -> Command.Media(MediaKey.NEXT)
+        PREVIOUS.matches(f) -> Command.Media(MediaKey.PREVIOUS)
+        RESUME.matches(f) -> Command.Media(MediaKey.RESUME)
+        else -> null
+    }
+
+    private fun music(text: String, f: String): Command? {
+        val m = PLAY.find(f) ?: PUT_MUSIC.find(f) ?: return null
+        var query = text.substring(m.range.last + 1)
+        var app: String? = null
+        MUSIC_APP.find(fold(query))?.let {
+            app = it.groupValues[1]
+            query = query.substring(0, it.range.first)
+        }
+        MUSIC_FILLER.find(fold(query))?.let { query = query.substring(it.range.last + 1) }
+        query = query.trim(' ', ',')
+        return Command.PlayMusic(query.ifEmpty { null }, app)
+    }
+
+    private fun open(text: String, f: String): Command? {
+        val m = OPEN.find(f) ?: return null
+        return text.substring(m.range.last + 1).trim().ifEmpty { null }?.let(Command::OpenApp)
+    }
+
+    private companion object {
+        const val VERB = "(?:cri[ae]r?|colocar?|coloque|botar?|bote|poe|ponha|por|ativ[ae]r?|programar?|programe|marcar?|marque|defin[aei]r?|" +
+            "ajust[ae]r?|ligar?|faz|faca|adicion[ae]r?|inici[ae]r?|quero|set|create|add|make|start|i want)"
+        const val ARTICLE = "(?:(?:um|uma|o|a|os|as|meu|minha|the|an|my|novo|new)\\s+)*"
+
+        val PREFIX = Regex("^(?:aquila|ei|hey|oi|ola|ok|por favor|please|(?:voce )?(?:pode|poderia|consegue)(?: me)?(?= \\w+r )|can you|could you|(?:eu )?(?:quero|preciso) que voce)\\b[\\s,]*(?=\\S)")
+        val SUFFIX = Regex("[\\s,]+(?:por favor|please|pra mim|para mim|for me)$")
+
+        // a frase inteira precisa ser cumprimento: "bom dia Vietnã" e "olá mundo" continuam sendo perguntas
+        const val HI = "(?:oi+|ola|opa|e ai|hey|hi|hello|bom dia|boa tarde|boa noite|good (?:morning|afternoon|evening)|aquila)"
+        val HELLO = Regex("$HI(?:[\\s,!.]+$HI)*")
+        val HOW_ARE_YOU = Regex("(?:$HI[\\s,!.]+)*(?:(?:esta )?tudo (?:bem|bom)|como (?:vai(?: voce)?|voce (?:esta|vai))|how are you(?: doing)?|what'?s up)(?: com voce| today)?(?:[\\s,]+aquila)?")
+        val THANKS = Regex("(?:muito |ok,? )?(?:obrigad[oa]|brigad[oa]|valeu|thanks|thank you)(?: (?:muito|mesmo|very much|so much|a lot))?(?:[\\s,]+aquila)?")
+        val BYE = Regex("(?:tchau(?: tchau)?|ate (?:logo|mais|amanha|breve)|bye(?:[ -]bye)?|goodbye|good night|see you(?: later| tomorrow)?)(?:[\\s,]+aquila)?")
+
+        val LIST_REMINDERS = Regex("^(?:(?:quais|mostr\\w+|list\\w*|ver|veja|me|abr\\w+|apag\\w+|show|what|open|delete|sao|are|os|meus|the|my|todos|all)\\s+)*(?:lembretes|reminders)\\b" +
+            "|^(?:apag|cancel|delet|remov|exclu|desmarc)\\w*\\s+(?:(?:o|os|meu|meus|todos|the|my|all)\\s+)*(?:lembrete|reminder)s?\\b")
+        val REMINDER = Regex(
+            "^(?:(?:me\\s+)?(?:re)?lembr[ae]r?(?:[- ]me)?|(?:$VERB\\s+)?(?:me\\s+)?$ARTICLE(?:lembrete|reminder)|remind me|" +
+                "nao me deix[ae] esquecer|don'?t let me forget)\\b",
+        )
+        val TIMER = Regex("^(?:$VERB\\s+)?$ARTICLE(?:timer|temporizador|cronometro)\\b|^$VERB\\b.*\\btimer$")
+        val ALARM = Regex("^(?:(?:$VERB\\s+)?(?:me\\s+)?$ARTICLE(?:alarme|despertador|alarm)|(?:me\\s+)?(?:acord[ae]r?|despert[ae]r?)(?:[- ]me)?|wake me(?: up)?)\\b")
+        val LINK_START = Regex("^(?:[\\s,:-]+|(?:do que|de|do|da|dos|das|que|para|pra|to|that|about|sobre|for)\\b\\s*)")
+        val LINK_END = Regex("(?:[\\s,:-]+|\\s(?:de|para|pra|as|at|on|em|e))$")
+
+        val TIME = Regex("(?:me )?(?:diz |diga |fala )?(?:que horas (?:sao|e)(?: agora)?|que horas|as horas|what time is it(?: now)?|what(?:'?s| is) the time)")
+        val DATE = Regex("(?:que dia (?:da semana )?e hoje|hoje e que dia|qual (?:e )?a data(?: de hoje)?|what day is (?:it|today)(?: today)?|what(?:'?s| is) (?:the|today'?s) date(?: today)?)")
+        val HELP = Regex("(?:ajuda|help|o que (?:voce )?(?:sabe|pode|consegue)(?: fazer)?|what can you do)")
+
+        val HABITS = Regex("(?:o que|que) (?:voce )?(?:sabe|aprendeu|anotou) (?:sobre|de) mim|(?:quais (?:sao )?)?(?:os )?meus gostos|what (?:do you know|have you learned) about me")
+        val FAVORITE = Regex("(?:toca|toque|tocar|bota|coloca|poe|play|quero ouvir)(?: (?:alguma coisa|algo|uma musica|musica|musicas|something|music|songs?))?" +
+            " (?:(?:de )?que eu (?:gosto|gosta|curto|costumo ouvir)|(?:that )?i (?:like|love)|do meu gosto)")
+
+        /** Só ordens claras, com verbo no começo. "Pesquisa ..." continua sendo o caminho para perguntar. */
+        val UNSUPPORTED = Regex(
+            listOf(
+                // ligar para alguém, ligar ou desligar algo
+                "(?:lig(?:a|ue|ar)|telefon(?:a|e|ar))\\s+(?:para|pra|pro|o|a|os|as|ao|aos|meu|minha)\\b",
+                "(?:desliga|desligue|desligar|acende|acenda|acender|desativa|desative|desativar|ativa|ative|ativar|aumenta|aumente|aumentar|diminui|diminua|diminuir|abaixa|abaixe|abaixar)\\s+(?:o|a|os|as|meu|minha)\\b",
+                "(?:coloc|bot)\\w*\\s+(?:o|meu)\\s+(?:celular|telefone)\\b",
+                // mensagens
+                "(?:manda|mande|envia|envie)\\b",
+                "(?:mandar|enviar)\\s+.*\\b(?:mensagem|mensagens|msg|e-?mail|audio|foto|zap|whatsapp|sms)\\b",
+                // apagar ou parar o que é de outro aplicativo
+                "(?:apag|cancel|delet|remov|exclu|desmarc|stop|par[ae]r?)\\w*\\s+(?:(?:o|a|os|as|todos|todas|meu|minha|meus|minhas|the|my|all)\\s+)*(?:alarme|despertador|timer|temporizador|alarm|mensagem|mensagens|messages?|fotos?|photos?|evento|reuniao)s?\\b",
+                // dinheiro, compras, agenda, câmera
+                "(?:faz|faca|fazer|manda)\\s+(?:um|o)\\s+pix\\b",
+                "(?:transfere|transfira|pague|paga|compre|compra|chame|chama|agende|agenda|marque|marca)\\s+(?:o|a|um|uma|meu|minha)\\b",
+                "(?:tira|tire|tirar)\\s+(?:uma?\\s+)?(?:foto|selfie|print)\\b",
+                // inglês
+                "(?:call|phone)\\s+(?!of\\b|cent)",
+                "(?:text|message)\\s+(?:my|mom|dad)\\b",
+                "send\\s+(?:an?|the|my|him|her|them)\\b",
+                "(?:turn|switch)\\s+(?:on|off|up|down)\\b",
+                "take\\s+a\\s+(?:photo|picture|selfie|screenshot)\\b",
+            ).joinToString("|", "^(?:", ")"),
+        )
+
+        const val SONG = "(?: (?:a|o|de|the|esta|essa|this))*(?: (?:musicas?|som|faixa|cancao|music|songs?|track))?"
+        val PAUSE = Regex("(?:paus[ae]r?|par[ae]r?|pare|stop|pause)$SONG")
+        val NEXT = Regex("(?:(?:toca|toque|tocar|vai para|pula para|play|go to)? ?(?:a |the )?(?:proxima|next)|pula|pular|pule|avanca|avancar|skip)$SONG")
+        val PREVIOUS = Regex("(?:(?:toca|toque|volta para|play|go to)? ?(?:a |the )?(?:musica |faixa )?(?:anterior|previous))$SONG")
+        val RESUME = Regex("(?:continu[ae]r?|retom[ae]r?|despaus[ae]r?|resume|unpause)(?: (?:a tocar|playing))?$SONG")
+
+        val PLAY = Regex("^(?:toca|toque|tocar|play|(?:eu )?(?:quero |queria )?(?:ouvir|escutar)|i want to (?:hear|listen to)|listen to)\\b\\s*(?:ai )?")
+        val PUT_MUSIC = Regex("^(?:colocar?|coloque|botar?|bote|poe|ponha|put on)\\s+(?=.*\\b(?:musicas?|som|playlist|album|tocar|music|song)\\b)(?:(?:para|pra) tocar\\s+)?")
+        val MUSIC_APP = Regex("(?:^|\\s+)(?:no|na|on|in|pelo|pela|usando|with|using)\\s+(?:o |the |app )?(spotify|youtube music|youtube|deezer|amazon music|apple music|tidal|soundcloud|samsung music)$")
+        val MUSIC_FILLER = Regex(
+            "^(?:(?:um pouco de|uma?s?|a|o|as|os|some|the|any)\\s+)?(?:musicas?|som|cancao|music|songs?)\\b\\s*(?:(?:do|da|de|dos|das|by|from|of|chamada|called)\\b\\s*)?" +
+                "|^(?:alguma coisa|qualquer coisa|something|anything)$",
+        )
+        val OPEN = Regex("^(?:abr[aei]r?|open|launch|inici[ae]r?|start)\\s+(?:(?:o|a|os|as|the|(?:app|aplicativo)(?: d[aeo])?|meu|my|up)\\s+)*")
+    }
+}

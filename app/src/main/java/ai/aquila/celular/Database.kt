@@ -1,0 +1,30 @@
+package ai.aquila.celular
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+
+/** Banco local do aplicativo. */
+class Database(context: Context) : SQLiteOpenHelper(context, "aquila.db", null, 3) {
+    override fun onCreate(db: SQLiteDatabase) {
+        // "at" é a hora local: mudar de fuso não muda a hora do lembrete
+        db.execSQL("CREATE TABLE reminders (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT NOT NULL, at TEXT NOT NULL, days TEXT NOT NULL)")
+        createAnswers(db)
+        createHabits(db)
+    }
+
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) createAnswers(db)
+        if (oldVersion < 3) createHabits(db)
+    }
+
+    private fun createHabits(db: SQLiteDatabase) = db.execSQL(
+        "CREATE TABLE habits (id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL, kind TEXT NOT NULL, label TEXT NOT NULL, " +
+            "phrase TEXT NOT NULL, at TEXT NOT NULL)",
+    )
+
+    private fun createAnswers(db: SQLiteDatabase) = db.execSQL(
+        "CREATE TABLE answers (id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL UNIQUE, question TEXT NOT NULL, " +
+            "text TEXT NOT NULL, sources TEXT NOT NULL, created INTEGER NOT NULL, expires INTEGER NOT NULL)",
+    )
+}

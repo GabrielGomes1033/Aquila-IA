@@ -1,0 +1,109 @@
+# AQUILA para celular
+
+Aplicativo Android nativo (Kotlin) que funciona sozinho, sem PC nem servidor.
+
+**Estado: as 4 etapas estão prontas.**
+
+| Etapa | Conteúdo | Situação |
+| --- | --- | --- |
+| 1 | voz, abrir aplicativos, música, alarmes, timers e lembretes | pronta |
+| 2 | banco local e pesquisa na internet | pronta |
+| 3 | modo offline: Wikipédia e modelo pequeno | pronta |
+| 4 | aprendizado dos gostos | pronta |
+
+## Compilar e instalar (PowerShell)
+
+```powershell
+.\scripts\compilar.ps1   # testes, verificação e AQUILA-celular.apk (usa o Android SDK do WSL)
+.\scripts\instalar.ps1   # celular no cabo, com depuração USB
+```
+
+A chave que assina o aplicativo fica em `%USERPROFILE%\.aquila`, fora do projeto, do Git e do OneDrive. **Guarde uma
+cópia dessa pasta em lugar seguro**: sem ela, uma versão nova só instala apagando os dados da anterior.
+
+Há duas edições no mesmo código: a **pessoal**, com as chaves da Groq e da Tavily, e a **loja**, para a Play Store, que usa só o
+modelo do celular com a Wikipédia e tem denúncia de respostas, política e licenças. O caminho da publicação está em
+[loja/PASSO-A-PASSO.md](loja/PASSO-A-PASSO.md).
+
+O código é livre sob a [GPL-3.0](LICENSE), exigida pela `libkiwix`.
+
+## O que dizer
+
+| Português | Inglês |
+| --- | --- |
+| abre o WhatsApp | open WhatsApp |
+| toca Djavan no Spotify, pausa, próxima | play Adele on Spotify, pause, next |
+| me acorda às 6 e meia de segunda a sexta | wake me up at 7:30 |
+| timer de 10 minutos | set a 10 minute timer |
+| me lembra de pagar a conta amanhã às 9 | remind me to call mom at 5 pm |
+| quais são meus lembretes | show my reminders |
+| quem inventou o telefone?, pesquisa de novo | who invented the telephone?, search again |
+| vai chover amanhã em Curitiba? | will it rain tomorrow in London? |
+
+O botão **PT/EN** escolhe o idioma da tela, da voz e do microfone. Escrevendo, os dois funcionam sempre.
+
+O botão do microfone vira **Parar** durante uma pesquisa ou uma fala. A conversa continua na tela se o Android
+recriar o aplicativo, mas não é guardada depois de fechar.
+
+## Perguntas
+
+Ordem: resposta salva que ainda vale, depois a internet. Sem internet, usa a resposta salva e avisa a data;
+se não houver, usa o modo offline.
+
+| Serviço | Para quê | Chave |
+| --- | --- | --- |
+| Groq (`gpt-oss-20b` planeja, `gpt-oss-120b` responde) | IA | grátis, sem cartão: https://console.groq.com/keys |
+| Wikipédia | fatos | não precisa |
+| Open-Meteo | tempo, sem IA | não precisa |
+| Tavily | notícias, preços | opcional, 1.000 buscas/mês: https://app.tavily.com |
+
+- As chaves são coladas no menu, testadas no próprio serviço e cifradas pelo Android Keystore.
+- Validade: tempo 1 hora; notícias e preços 3 horas; o resto 30 dias. "Pesquisa de novo" ignora o que está salvo.
+- Só respostas com fonte são salvas. Elas saem sozinhas em até 90 dias (previsões, em 2). O menu apaga ou desliga isso.
+- O texto das páginas e da IA nunca executa ações.
+- As perguntas e até duas trocas anteriores vão para a Groq; as buscas, para a Wikipédia e, com chave, a Tavily.
+- Ordens que a AQUILA ainda não cumpre ("liga para a mãe", "manda mensagem") não viram pergunta e não saem do celular.
+  Para pesquisar algo assim, comece com "pesquisa".
+
+## Modo offline
+
+No menu, baixe por Wi-Fi o modelo (Gemma 4 E2B, 2,5 GB) e uma Wikipédia em português: só introduções
+(1,6 GB) ou textos completos (6,6 GB). Se as duas estiverem no celular, vale a completa.
+
+- O download continua com o app fechado. Cada arquivo só é usado depois de conferido por SHA-256.
+- O modelo sugere o artigo, a AQUILA lê os trechos e o modelo responde. Sem o modelo, ela mostra o começo do artigo.
+- Respostas offline não são salvas, porque com internet elas seriam melhores.
+- **Usar só o celular** mantém perguntas e voz no aparelho, mesmo com internet. A voz só funciona se o Android
+  tiver reconhecimento no aparelho e o idioma baixado; a previsão do tempo para.
+- A placa gráfica é tentada primeiro; se falhar, vale o processador.
+
+## O que ela aprende
+
+- Só depois do seu sim, perguntado uma vez.
+- Anota aplicativos abertos, músicas, alarmes, timers e previsões do tempo pedidos. Perguntas não são anotadas aqui
+  (as respostas ficam em **Respostas salvas**).
+- Com dois ou mais usos, vira um botão de sugestão acima do campo de texto. Pesam mais o horário, o tipo de dia e o que é recente.
+- "Toca algo que eu gosto" escolhe entre as suas músicas; "o que você sabe sobre mim" mostra o resumo.
+- Fica só no celular, por até 180 dias. O menu mostra tudo, apaga um a um ou tudo, e desliga o aprendizado.
+- Não é treino de modelo: é uma contagem no banco local.
+
+## Limites
+
+- O relógio do Android só aceita alarmes para as próximas 24 horas, ou repetidos por dia da semana.
+- Tocar música é um pedido a outro aplicativo: ele decide o que toca.
+- O microfone só funciona com a AQUILA na tela. Não há escuta contínua.
+- O reconhecimento de voz é o do Android, que pode enviar o áudio ao Google ou à Samsung. Para usar
+  sem internet, baixe o idioma nas configurações de voz do celular.
+- Sem notificações, o menu avisa e o lembrete perdido fica na lista até poder ser mostrado.
+- **Seus dados**, no fim do menu, diz o que sai do celular e apaga tudo de uma vez.
+- O APK é a versão final assinada, para uso próprio.
+
+## Código
+
+Em `app/src/main/java/ai/aquila/celular`: `Command.kt` e `WhenParser.kt` entendem a frase, `Brain.kt` decide a
+ação, `Reminders.kt` guarda e dispara os lembretes, `Voice.kt` ouve e fala, `Answers.kt` pesquisa e responde,
+`Weather.kt` faz a previsão, `SavedAnswers.kt` guarda as respostas, `Secrets.kt` cifra as chaves. `Habits.kt` anota e sugere, `Packs.kt` baixa os pacotes,
+`PhoneOffline.kt` usa a Wikipédia e o modelo locais, `Article.kt` tira o texto dos artigos.
+
+Bibliotecas: `libkiwix` (GPL-3.0) e `litertlm-android` (Apache-2.0). Para uso próprio não muda nada; para distribuir o
+aplicativo, a GPL-3.0 exige oferecer também o código-fonte.

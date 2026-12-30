@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#071d36</color>
+    <color name="panel">#06182d</color>
+    <color name="card">#0a2547</color>
+    <color name="bubble">#0e3564</color>
+    <color name="primary">#0057b8</color>
+    <color name="light">#75b5ff</color>
+    <color name="glow">#0b4a9a</color>
+    <color name="gold">#e0a93b</color>
+    <color name="line">#5484c8</color>
+    <color name="muted">#cbd5e1</color>
+    <color name="hint">#55657d</color>
+    <color name="icon_bg">#05070b</color>
+    <style name="Aquila" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">@color/primary</item>
+        <item name="android:colorAccent">@color/light</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>
