@@ -6,13 +6,14 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.text.InputType
+import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -34,6 +35,7 @@ class MenuActivity : Activity() {
     private lateinit var learned: LinearLayout
     private lateinit var city: LinearLayout
     private lateinit var person: LinearLayout
+    private lateinit var ownVoice: Switch
     private var locked = false
     private var dialog: AlertDialog? = null
 
@@ -58,6 +60,7 @@ class MenuActivity : Activity() {
     private val reminders by lazy { Reminders(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val begin = SystemClock.uptimeMillis()
         super.onCreate(savedInstanceState)
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -79,7 +82,7 @@ class MenuActivity : Activity() {
 
         val offline = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         offline.addView(label(getString(R.string.offline_help), 15f, getColor(R.color.muted)))
-        packRows = Packs.ALL.map { pack -> PackRow(pack).also { offline.addView(it.view) } }
+        packRows = Packs.OFFLINE.map { pack -> PackRow(pack).also { offline.addView(it.view) } }
         offline.addView(Switch(this).apply {
             text = getString(R.string.local_only)
             textSize = 16f
@@ -119,9 +122,8 @@ class MenuActivity : Activity() {
         learning.addView(learned)
         content.section(R.string.learned, learning)
 
-        val apps = Brain(this, prefs, reminders).musicApps()
         val group = RadioGroup(this)
-        (listOf<Pair<String?, String>>(null to getString(R.string.music_auto)) + apps.map { it.packageName to it.label }).forEach { (pkg, name) ->
+        fun choice(pkg: String?, name: String) {
             val button = RadioButton(this).apply {
                 id = View.generateViewId()
                 text = name
@@ -132,15 +134,33 @@ class MenuActivity : Activity() {
             group.addView(button, RadioGroup.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             if (pkg == prefs.musicApp) group.check(button.id)
         }
+        choice(null, getString(R.string.music_auto))
+        // ler os aplicativos instalados demora: a tela abre antes
+        Thread {
+            val apps = Brain(this, prefs, reminders).musicApps()
+            runOnUiThread { if (!isDestroyed) for (app in apps) choice(app.packageName, app.label) }
+        }.start()
         content.section(R.string.music, group)
 
-        content.section(R.string.voice, Switch(this).apply {
+        val speech = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        speech.addView(Switch(this).apply {
             text = getString(R.string.voice_replies)
             textSize = 16f
             minHeight = dp(48)
             isChecked = prefs.voiceReplies
             setOnCheckedChangeListener { _, on -> prefs.voiceReplies = on }
-        })
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        speech.addView(label(getString(R.string.own_voice_help), 15f, getColor(R.color.muted)))
+        ownVoice = Switch(this).apply {
+            text = getString(R.string.own_voice_use)
+            textSize = 16f
+            minHeight = dp(48)
+            isChecked = prefs.ownVoice
+            setOnCheckedChangeListener { _, on -> prefs.ownVoice = on }
+        }
+        speech.addView(ownVoice, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        speech.addView(voicePicker())
+        content.section(R.string.voice, speech)
 
         val assistant = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         assistant.addView(label(getString(R.string.assistant_help), 15f, getColor(R.color.muted)))
@@ -175,6 +195,7 @@ class MenuActivity : Activity() {
             padForSystemBars()
             addView(content)
         })
+        Log.i("AquilaMenu", "montado em ${SystemClock.uptimeMillis() - begin} ms")
     }
 
     override fun onStart() { super.onStart(); locked = Session.start(this) }
@@ -194,7 +215,55 @@ class MenuActivity : Activity() {
         super.onPause()
     }
 
+    /** Escolhe entre as vozes do celular e ajusta o tom, sempre tocando uma amostra. */
+    private fun voicePicker(): View {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val status = label(getString(R.string.voice_pick_help), 15f, getColor(R.color.muted)).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
+        fun sample() = voice().speak(getString(R.string.voice_sample), prefs.lang)
+        val buttons = Flow(this)
+        buttons.addView(pill(getString(R.string.voice_next)) {
+            val all = voice().voices(prefs.lang)
+            if (all.isEmpty()) status.text = getString(R.string.voice_loading)
+            else {
+                val next = (all.indexOf(prefs.voiceName(prefs.lang)) + 1) % all.size
+                prefs.setVoiceName(prefs.lang, all[next])
+                // para ouvir a voz do Android, a da AQUILA precisa sair
+                ownVoice.isChecked = false
+                status.text = getString(R.string.voice_chosen, next + 1, all.size)
+                sample()
+            }
+        })
+        buttons.addView(pill(getString(R.string.voice_listen)) { sample() })
+        buttons.addView(pill(getString(R.string.voice_slower)) { prefs.voiceSpeed -= 0.1f; sample() })
+        buttons.addView(pill(getString(R.string.voice_faster)) { prefs.voiceSpeed += 0.1f; sample() })
+        buttons.addView(pill(getString(R.string.voice_lower)) { prefs.voicePitch -= 0.1f; sample() })
+        buttons.addView(pill(getString(R.string.voice_higher)) { prefs.voicePitch += 0.1f; sample() })
+        buttons.addView(pill(getString(R.string.voice_default)) {
+            prefs.setVoiceName(prefs.lang, null)
+            prefs.voicePitch = 1f
+            prefs.voiceSpeed = 1f
+            ownVoice.isChecked = true
+            status.text = getString(R.string.voice_pick_help)
+            sample()
+        })
+        box.addView(status, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = box.dp(8) })
+        box.addView(buttons, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = box.dp(10) })
+        // prepara a fala já, para o primeiro toque responder
+        voice()
+        return box
+    }
+
+    private var sampler: Voice? = null
+
+    private fun voice(): Voice = sampler ?: Voice(this, object : Voice.Events {
+        override fun onPartial(text: String) = Unit
+        override fun onHeard(text: String) = Unit
+        override fun onListenEnd(message: String?) = Unit
+        override fun onSpeakEnd() = Unit
+    }, prefs::style, prefs, prefs::localOnly).also { sampler = it }
+
     override fun onDestroy() {
+        sampler?.close()
         dialog?.dismiss()
         super.onDestroy()
     }
@@ -235,7 +304,9 @@ class MenuActivity : Activity() {
             status.text = when (state) {
                 PackState.None -> getString(R.string.pack_none)
                 PackState.Starting -> getString(R.string.pack_starting)
-                PackState.Waiting -> getString(R.string.pack_waiting)
+                is PackState.Waiting -> getString(when (state.reason) {
+                    Hold.WIFI -> R.string.pack_waiting; Hold.HOT -> R.string.pack_hot; Hold.RETRY -> R.string.pack_retry; Hold.QUEUE -> R.string.pack_queue
+                })
                 is PackState.Downloading -> getString(R.string.pack_downloading, state.percent)
                 PackState.Checking -> getString(R.string.pack_checking)
                 is PackState.Failed -> getString(R.string.pack_failed, reason(state.reason))
@@ -295,15 +366,16 @@ class MenuActivity : Activity() {
             }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = list.dp(8) })
         }
         if (all.isNotEmpty() && !reminders.onTime() && Build.VERSION.SDK_INT >= 31) {
-            list.addView(label(getString(R.string.exact_off), 15f, getColor(R.color.muted)))
+            list.addView(label(getString(R.string.exact_off), 15f, getColor(R.color.gold)))
             list.addView(pill(getString(R.string.exact_open)) {
-                startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.fromParts("package", packageName, null)))
+                startActivity(reminders.onTimeSettings())
             }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = list.dp(8) })
         }
         val now = LocalDateTime.now()
-        for (item in all) {
-            val moment = Brain.moment(item.at, item.days, prefs.lang, now)
-            list.row(item.text, if (item.missed(now)) getString(R.string.missed, moment) else moment, getString(R.string.reminder_delete_ask, item.text)) { reminders.delete(item.id) }
+        for (same in Reminders.together(all)) {
+            val item = same[0]
+            val moment = Brain.moment(item.at, item.days, prefs.lang, now, same.map { it.at.toLocalTime() })
+            list.row(item.text, if (item.missed(now)) getString(R.string.missed, moment) else moment, getString(R.string.reminder_delete_ask, item.text)) { same.forEach { reminders.delete(it.id) } }
         }
         city.removeAllViews()
         val place = prefs.city

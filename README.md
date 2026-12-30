@@ -49,6 +49,25 @@ O botão **PT/EN** escolhe o idioma da tela, da voz e do microfone. Escrevendo, 
 O botão do microfone vira **Parar** durante uma pesquisa ou uma fala. A conversa continua na tela se o Android
 recriar o aplicativo, mas não é guardada depois de fechar.
 
+## Conversa ou pesquisa
+
+Cada frase segue um de três caminhos (`Talk.kt`):
+
+- **Cumprimento** ("bom dia, tudo bem com você?", "como foi seu dia?"): resposta pronta, na hora.
+- **Conversa** ("hoje foi um dia difícil", "você gosta de música?"): a IA responde sem pesquisar e sem salvar. Usa a Groq ou o modelo do celular; sem nenhum dos dois, ela só diz que está ouvindo.
+- **Conta** ("quanto é 25 vezes 4", "10% de 250"): feita no celular, sem internet (`Calc.kt`).
+- **Pergunta** (o resto): pesquisa. Na dúvida, é pergunta. Um cumprimento na frente é ignorado: "bom dia, quem inventou o telefone?".
+
+## Voz da AQUILA
+
+A voz da AQUILA já vem no aplicativo. Ela é feminina, animada, só fala português e é gerada dentro do celular, sem
+internet (`OwnVoice.kt`). Em inglês ou se algo falhar, quem fala é a voz do Android. Em **Menu > Voz** se ajustam o ritmo e o tom, e se troca a voz do Android.
+
+- **Modelo:** Canora Portuguese, voz `beatriz` (Apache-2.0), um ajuste do Kokoro-82M. É uma voz sintética, não a de uma pessoa.
+- **Arquivo:** 163 MB, grande demais para o Git. O `scripts/compilar.sh` baixa o modelo completo uma vez no computador, prepara com `scripts/voz.py`, confere e põe no aplicativo. O modelo de 16 bits pronto não serve: no celular a voz sai rouca e algumas frases saem mudas. Compilado de outro jeito, o aplicativo usa a voz do Android.
+- **Expressão:** `assets/voz.bin` é a `beatriz` com a metade da entonação afastada da média das vozes femininas do Kokoro, e o ritmo padrão é 1,32.
+- **Texto:** `Spoken.kt` escreve números, datas, valores e siglas por extenso; `Phonemes.kt` usa o espeak-ng 1.52.0 (GPL-3.0, código em `app/src/main/cpp`) para achar os sons.
+
 ## Perfis e jeito de conversar
 
 - Cada pessoa tem um perfil com lembretes, preferências, aprendizado e chaves próprios. Os dados de antes dos perfis ficam com o primeiro criado.
@@ -117,9 +136,9 @@ No menu, baixe por Wi-Fi o modelo (Gemma 4 E2B, 2,5 GB) e uma Wikipédia em port
 ## Código
 
 Em `app/src/main/java/ai/aquila/celular`: `Command.kt` e `WhenParser.kt` entendem a frase, `Brain.kt` decide a
-ação, `Reminders.kt` guarda e dispara os lembretes, `Voice.kt` ouve e fala, `Answers.kt` pesquisa e responde,
+ação, `Reminders.kt` guarda e dispara os lembretes, `Voice.kt` ouve e fala, `OwnVoice.kt` gera a voz da AQUILA, `Answers.kt` pesquisa e responde,
 `Weather.kt` faz a previsão, `SavedAnswers.kt` guarda as respostas, `Secrets.kt` cifra as chaves. `Habits.kt` anota e sugere, `Packs.kt` baixa os pacotes,
 `PhoneOffline.kt` usa a Wikipédia e o modelo locais, `Article.kt` tira o texto dos artigos.
 
-Bibliotecas: `libkiwix` (GPL-3.0) e `litertlm-android` (Apache-2.0). Para uso próprio não muda nada; para distribuir o
+Bibliotecas: `libkiwix` (GPL-3.0), `espeak-ng` (GPL-3.0), `onnxruntime-android` (MIT) e `litertlm-android` (Apache-2.0). Para uso próprio não muda nada; para distribuir o
 aplicativo, a GPL-3.0 exige oferecer também o código-fonte.

@@ -2,6 +2,7 @@ package ai.aquila.celular
 
 import android.content.Context
 import android.os.SystemClock
+import android.provider.Settings
 import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
@@ -88,7 +89,12 @@ class Profiles(context: Context) {
     /** null desliga a conta. */
     fun link(id: Int, account: Account?) = save(all().map { if (it.id == id) it.copy(account = account) else it })
 
-    fun rename(id: Int, name: String, nick: String) = save(all().map { if (it.id == id) it.copy(name = clean(name), nick = nick) else it })
+    fun rename(id: Int, name: String, nick: String) {
+        save(all().map { if (it.id == id) it.copy(name = clean(name), nick = nick) else it })
+        // quem não quer ser chamado pelo nome continua sem ele
+        val prefs = Prefs(context, id)
+        prefs.style?.takeIf { it.name != null }?.let { prefs.style = it.copy(name = clean(name)) }
+    }
 
     fun find(id: Int) = all().find { it.id == id }
 
@@ -126,28 +132,34 @@ class Profiles(context: Context) {
     fun setPin(id: Int, pin: String?) {
         val (salt, hash) = seal(pin)
         save(all().map { if (it.id == id) it.copy(salt = salt, hash = hash) else it })
-        store.edit().remove("fails$id").remove("until$id").apply()
+        forgive(id).apply()
     }
 
-    /** Segundos de espera depois de errar muito. */
-    fun wait(id: Int, now: Long = System.currentTimeMillis()): Int {
-        // o limite evita uma espera sem fim se o relógio do celular voltar
-        val left = (store.getLong("until$id", 0) - now).coerceAtMost(MAX_WAIT)
+    private fun forgive(id: Int) = store.edit().apply { for (key in listOf("fails", "until", "hold", "since", "boot")) remove("$key$id") }
+
+    /** Quantas vezes o celular ligou. */
+    private fun boot() = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0)
+
+    /** Segundos de espera depois de errar muito. [now] é o tempo desde que o celular ligou: mudar a data não encurta a espera. */
+    fun wait(id: Int, now: Long = SystemClock.elapsedRealtime()): Int {
+        // depois de religar, a espera recomeça
+        val since = if (store.getInt("boot$id", 0) == boot()) store.getLong("since$id", 0) else 0
+        val left = (store.getLong("hold$id", 0) - (now - since)).coerceAtMost(MAX_WAIT)
         return if (left <= 0) 0 else ((left + 999) / 1000).toInt()
     }
 
     /** Demora de propósito, para dificultar tentativas em série. */
-    fun check(id: Int, pin: String, now: Long = System.currentTimeMillis()): Boolean {
+    fun check(id: Int, pin: String, now: Long = SystemClock.elapsedRealtime()): Boolean {
         val profile = find(id) ?: return false
         if (profile.hash == null) return true
         if (wait(id, now) > 0) return false
         val good = MessageDigest.isEqual(derive(pin, decode(profile.salt!!)), decode(profile.hash))
-        if (good) store.edit().remove("fails$id").remove("until$id").apply()
+        if (good) forgive(id).apply()
         else {
             val fails = store.getInt("fails$id", 0) + 1
             val edit = store.edit().putInt("fails$id", fails)
             // a cada erro depois do quinto, a espera dobra: 30 segundos, 1 minuto, 2...
-            if (fails >= FREE_TRIES) edit.putLong("until$id", now + (30_000L shl (fails - FREE_TRIES).coerceAtMost(7)).coerceAtMost(MAX_WAIT))
+            if (fails >= FREE_TRIES) edit.putLong("hold$id", (30_000L shl (fails - FREE_TRIES).coerceAtMost(7)).coerceAtMost(MAX_WAIT)).putLong("since$id", now).putInt("boot$id", boot())
             edit.commit()
         }
         return good
@@ -161,7 +173,7 @@ class Profiles(context: Context) {
         Secrets(context, id).clear()
         val rest = all().filter { it.id != id }
         save(rest)
-        store.edit().remove("fails$id").remove("until$id").apply()
+        forgive(id).apply()
         if (last == id) last = rest.firstOrNull()?.id ?: 1
         if (Session.user == id) Session.user = null
     }

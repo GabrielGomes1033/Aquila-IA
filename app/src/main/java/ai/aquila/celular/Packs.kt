@@ -2,7 +2,11 @@ package ai.aquila.celular
 
 import android.app.DownloadManager
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
+import android.os.Build
+import android.os.PowerManager
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
@@ -10,12 +14,15 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 
 /** [url] e [sha256] fixos, ou [kiwix] para pegar a versão mais nova. */
-class Pack(val id: String, val title: Int, val gigabytes: Double, val url: String? = null, val sha256: String? = null, val kiwix: String? = null)
+class Pack(val id: String, val title: Int, val gigabytes: Double, val url: String? = null, val sha256: String? = null, val kiwix: String? = null, val ending: String = ".zim")
+
+/** O que segura um download que ainda não começou, ou parou no meio. */
+enum class Hold { WIFI, HOT, RETRY, QUEUE }
 
 sealed interface PackState {
     data object None : PackState
     data object Starting : PackState
-    data object Waiting : PackState
+    data class Waiting(val reason: Hold) : PackState
     data class Downloading(val percent: Int) : PackState
     data object Checking : PackState
     /** [reason] é um código: a tela traduz. */
@@ -50,10 +57,20 @@ class Packs(context: Context, private val http: Http = WebHttp()) {
                     val total = number(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)
                     PackState.Downloading(if (total <= 0) 0 else (number(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR) * 100 / total).toInt())
                 }
-                else -> PackState.Waiting
+                else -> PackState.Waiting(hold(number(DownloadManager.COLUMN_REASON).toInt(), onWifi(), isHot()))
             }
         }
     }
+
+    /** Rede com internet e sem limite de dados, como os downloads pedem. */
+    private fun onWifi(): Boolean {
+        val network = context.getSystemService(ConnectivityManager::class.java)
+        val now = network.getNetworkCapabilities(network.activeNetwork) ?: return false
+        return now.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) && now.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }
+
+    /** A partir daqui o Android segura os downloads até o celular esfriar. */
+    private fun isHot() = Build.VERSION.SDK_INT >= 29 && context.getSystemService(PowerManager::class.java).currentThermalStatus >= PowerManager.THERMAL_STATUS_MODERATE
 
     fun download(pack: Pack) {
         delete(pack)
@@ -86,6 +103,9 @@ class Packs(context: Context, private val http: Http = WebHttp()) {
         store.edit().apply { for (key in listOf("file", "download", "sha", "date", "error")) remove("${pack.id}.$key") }.commit()
     }
 
+    /** Até a 0.11.2 a voz era baixada; agora vem no aplicativo, e a cópia só ocupa espaço. */
+    fun dropOldVoice() { if (store.contains("voice.file") || store.contains("voice.download")) delete(Pack("voice", 0, 0.0)) }
+
     private fun newest(name: String): Triple<String, String, String> {
         val list = http.send(KIWIX, null, null)
         if (list.code != 200) throw IOException()
@@ -102,7 +122,7 @@ class Packs(context: Context, private val http: Http = WebHttp()) {
                 val part = part(pack)
                 val good = part.exists() && sha256(part) == store.getString("${pack.id}.sha", null)
                 if (working[pack.id] != PackState.Checking) return@execute // apagado durante a conferência
-                val name = pack.id + if (pack.kiwix == null) ".litertlm" else ".zim"
+                val name = pack.id + pack.ending
                 // renomear antes de esquecer o download: assim o Android não apaga o arquivo depois
                 if (good && part.renameTo(File(folder(), name))) store.edit().putString("${pack.id}.file", name).remove("${pack.id}.download").commit()
                 else { part.delete(); fail(pack, BROKEN) }
@@ -123,6 +143,14 @@ class Packs(context: Context, private val http: Http = WebHttp()) {
     private fun part(pack: Pack) = File(folder(), "${pack.id}.part")
 
     companion object {
+        /** O Android costuma dizer só "pendente": o motivo sai do estado do celular. */
+        fun hold(reason: Int, onWifi: Boolean, hot: Boolean) = when {
+            !onWifi -> Hold.WIFI
+            hot -> Hold.HOT
+            reason == DownloadManager.PAUSED_WAITING_TO_RETRY -> Hold.RETRY
+            else -> Hold.QUEUE
+        }
+
         const val CANCELLED = "cancelled"
         const val NO_SPACE = "space"
         const val NO_SITE = "site"
@@ -136,10 +164,11 @@ class Packs(context: Context, private val http: Http = WebHttp()) {
             "model", R.string.model_name, 2.5,
             "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/c6a1202a829ddd234650c1adaebfa7215c935c8b/gemma-4-E2B-it.litertlm",
             "3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415",
+            ending = ".litertlm",
         )
         val WIKI_FULL = Pack("wiki_full", R.string.wiki_full, 6.6, kiwix = "wikipedia_pt_all_nopic")
         val WIKI_MINI = Pack("wiki_mini", R.string.wiki_mini, 1.6, kiwix = "wikipedia_pt_all_mini")
-        val ALL = listOf(MODEL, WIKI_MINI, WIKI_FULL)
+        val OFFLINE = listOf(MODEL, WIKI_MINI, WIKI_FULL)
 
         fun sha256(file: File): String {
             val digest = MessageDigest.getInstance("SHA-256")

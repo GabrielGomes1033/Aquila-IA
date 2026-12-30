@@ -87,6 +87,8 @@ class PhoneOffline(context: Context) : Offline {
 
     override fun generate(system: String, user: String, limit: Int): String? {
         val file = packs.file(Packs.MODEL) ?: return null
+        // mais que isto não cabe no modelo, e ele falharia
+        val user = user.take(MAX_INPUT)
         val started = System.nanoTime()
         stopped = false
         return try {
@@ -96,9 +98,11 @@ class PhoneOffline(context: Context) : Offline {
             if (stopped) return null
             Log.w(TAG, "modelo falhou", e)
             release()
-            if (store.getString(GPU, null) == "no") null
-            else try { // a placa gráfica não serviu: tenta só com o processador
-                store.edit().putString(GPU, "no").commit()
+            val state = store.getString(GPU, null)
+            val fails = store.getInt(FAILS, 0) + 1
+            if (state == "no") null
+            else try { // se a placa gráfica não serviu, tenta só com o processador
+                store.edit().putString(GPU, afterFailure(state, fails)).putInt(FAILS, fails).commit()
                 run(file, system, user, limit)
             } catch (e: Exception) {
                 if (stopped) return null
@@ -121,7 +125,10 @@ class PhoneOffline(context: Context) : Offline {
             val watchdog = timer.schedule({ cancel() }, 90, TimeUnit.SECONDS)
             this.talk = talk
             try { if (stopped) "" else talk.sendMessage(user).toString() } finally { this.talk = null; watchdog.cancel(false) }
-        }.also { if (store.getString(GPU, null) == "trying") store.edit().putString(GPU, "ok").commit() }
+        }.also {
+            if (store.getString(GPU, null) == "trying") store.edit().putString(GPU, "ok").commit()
+            if (store.getInt(FAILS, 0) > 0) store.edit().remove(FAILS).apply()
+        }
     }
 
     private fun load(file: File): Engine {
@@ -144,10 +151,15 @@ class PhoneOffline(context: Context) : Offline {
         engine = null
     }
 
-    private companion object {
-        const val TAG = "AquilaOffline"
-        const val GPU = "gpu"
-        val QUESTION_WORDS = setOf("quem", "quando", "onde", "como", "quanto", "quantos", "quantas", "porque", "who", "when", "where", "how", "why", "many")
-        val timer = Executors.newSingleThreadScheduledExecutor { Thread(it).apply { isDaemon = true } }
+    companion object {
+        /** Uma placa gráfica que já funcionou só é deixada de lado depois de três falhas seguidas. */
+        fun afterFailure(state: String?, fails: Int) = if (state == "ok" && fails < 3) "ok" else "no"
+
+        private const val TAG = "AquilaOffline"
+        private const val GPU = "gpu"
+        private const val FAILS = "gpu_fails"
+        private const val MAX_INPUT = 8000
+        private val QUESTION_WORDS = setOf("quem", "quando", "onde", "como", "quanto", "quantos", "quantas", "porque", "who", "when", "where", "how", "why", "many")
+        private val timer = Executors.newSingleThreadScheduledExecutor { Thread(it).apply { isDaemon = true } }
     }
 }

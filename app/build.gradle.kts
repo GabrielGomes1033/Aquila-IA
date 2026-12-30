@@ -13,12 +13,15 @@ fun store(name: String) = store.getProperty(name, "").trim()
 android {
     namespace = "ai.aquila.celular"
     compileSdk = 36
+    // compila o espeak-ng, em src/main/cpp
+    ndkVersion = "28.2.13676358"
+    externalNativeBuild { ndkBuild { path = file("src/main/cpp/Android.mk") } }
     defaultConfig {
         applicationId = "ai.aquila.celular"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "0.10.0"
+        versionCode = 21
+        versionName = "0.12.2"
         buildConfigField("String", "MICROSOFT", "\"${store("microsoft.cliente")}\"")
         ndk { abiFilters += "arm64-v8a" }
     }
@@ -32,6 +35,8 @@ android {
         }
     }
     buildFeatures { buildConfig = true }
+    // a voz é lida direto do aplicativo instalado
+    androidResources { noCompress += "onnx" }
     flavorDimensions += "edicao"
     productFlavors {
         // para uso próprio: chaves da Groq e da Tavily coladas pela pessoa
@@ -85,6 +90,8 @@ dependencies {
     implementation("org.kiwix:libkiwix:2.7.0")
     // roda o modelo no celular (Apache-2.0)
     implementation("com.google.ai.edge.litertlm:litertlm-android:0.21.0")
+    // roda a voz da AQUILA no celular (MIT)
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
     constraints {
         // a versão que vem com o litertlm tem a falha GHSA-xxph-c9ww-hj94
         implementation("com.google.guava:guava:33.7.2-android")

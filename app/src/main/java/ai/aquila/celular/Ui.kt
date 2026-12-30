@@ -21,6 +21,8 @@ import android.widget.Button
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 
 fun View.dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
@@ -64,6 +66,21 @@ fun Activity.pill(text: String, onClick: () -> Unit) = Button(this).apply {
 fun Activity.restart(screen: Class<out Activity> = MainActivity::class.java) {
     startActivity(Intent(this, screen).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
     finish()
+}
+
+/** O botão Voltar do Android volta um passo dentro da tela enquanto houver [action]; sem ela, sai da tela. */
+class BackStep(private val activity: Activity) {
+    private val callback: Any? = if (Build.VERSION.SDK_INT >= 33) OnBackInvokedCallback { action?.invoke() } else null
+    private var registered = false
+    var action: (() -> Unit)? = null
+        set(value) {
+            field = value
+            if (Build.VERSION.SDK_INT < 33 || registered == (value != null)) return
+            registered = value != null
+            val dispatcher = activity.onBackInvokedDispatcher
+            if (registered) dispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback as OnBackInvokedCallback)
+            else dispatcher.unregisterOnBackInvokedCallback(callback as OnBackInvokedCallback)
+        }
 }
 
 /** Os textos seguem o idioma escolhido na AQUILA, não o do celular. */

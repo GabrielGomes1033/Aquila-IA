@@ -1,5 +1,6 @@
 package ai.aquila.celular
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
@@ -59,6 +60,7 @@ class LoginActivity : Activity() {
     private var draft = ""
     private var draftNick = ""
     private var dialog: AlertDialog? = null
+    private val back = BackStep(this)
     private lateinit var shield: ShieldView
     private lateinit var status: TextView
     private lateinit var dots: TextView
@@ -190,8 +192,28 @@ class LoginActivity : Activity() {
         super.onDestroy()
     }
 
+    // até o Android 15 o Voltar chega por aqui
+    @Deprecated("Deprecated in Java")
+    @SuppressLint("GestureBackNavigation")
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() { back.action?.invoke() ?: super.onBackPressed() }
+
+    /** O passo anterior, ou null quando voltar é sair. */
+    private fun before(now: Step): (() -> Unit)? = when (now) {
+        Step.Pick -> null
+        is Step.Enter -> if (changing == null && profiles.all().size > 1) ({ show(Step.Pick) }) else null
+        Step.Start -> if (purpose != Purpose.LINK && profiles.all().isNotEmpty()) ({ show(Step.Pick) }) else null
+        is Step.Name -> if (editing == null) ({ forget(); show(Step.Start) }) else null
+        Step.Find -> ({ draft = ""; show(joining?.let { Step.Name(it) } ?: Step.Pick) })
+        is Step.NewPin -> recovering.let { owner ->
+            if (changing != null) null else if (owner != null) ({ recovering = null; purpose = Purpose.NEW; show(Step.Enter(owner)) }) else ({ show(Step.Name(now.account)) })
+        }
+        is Step.Repeat -> ({ show(now.from) })
+    }
+
     private fun show(next: Step) {
         step = next
+        back.action = before(next)?.let { go -> { if (!busy) go() } }
         typed = ""
         busy = false
         val screen = resources.configuration

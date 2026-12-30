@@ -47,6 +47,8 @@ class Answers(
     private val services: Boolean = !BuildConfig.LOJA,
     /** O jeito de falar da pessoa */
     private val style: () -> Style? = { null },
+    /** A cidade que a pessoa acabou de dizer existe. */
+    private val onCity: (String) -> Unit = {},
 ) {
     private val saved = SavedAnswers(context)
     private val history = ArrayDeque<Triple<String, String, LocalDateTime>>()
@@ -93,13 +95,21 @@ class Answers(
 
     private fun find(question: Question, lang: Lang, now: LocalDateTime): Answer {
         val pt = lang == Lang.PT
+        if (question.city != null && Weather.timeCity(question.text) != null) return clock(question.city, lang, now)
         // o dia da pergunta entra na chave: o texto salvo diz "amanhã", e à meia-noite isso muda de sentido
         val key = if (question.city != null) "tempo|${fold(question.city)}|${now.toLocalDate()}|${Weather.day(question.text, now)}|$lang" else "$lang|${keywords(question.text)}"
-        val old = saved.find(key)
-        if (old != null && !question.fresh && old.expires > millis(now)) return fromSaved(old, lang, null)
+        val old = if (question.chat) null else saved.find(key)
+        if (old != null && !question.fresh && old.expires > millis(now)) {
+            if (question.newCity) onCity(question.city!!)
+            return fromSaved(old, lang, null)
+        }
         synchronized(history) { history.removeAll { it.third < now.minusMinutes(10) } }
+        if (question.chat) return chat(question.text, lang, now)
         if (!services && question.city == null) return local(question, if (localOnly()) (if (pt) "Só com o celular." else "On this phone only.") else null, lang, now, online = !localOnly())
-            ?: Answer((if (pt) "Não encontrei isso na Wikipédia." else "I couldn't find that on Wikipedia.") +
+            ?: if (localOnly() && offline?.hasWiki != true && offline?.hasModel != true) Answer(
+                if (pt) "Com \"Usar só o celular\" ligado, preciso de uma Wikipédia ou do modelo de IA para responder. Baixe no menu, ou desligue essa opção."
+                else "With \"Use only this phone\" on, I need a downloaded Wikipedia or the AI model to answer. Download one in the menu, or turn that option off.",
+            ) else Answer((if (pt) "Não encontrei isso na Wikipédia." else "I couldn't find that on Wikipedia.") +
                 if (offline?.hasModel == true) "" else if (pt) " Para respostas mais completas, baixe o modelo no menu." else " For fuller answers, download the model from the menu.")
         val problem = if (localOnly()) (if (pt) "Só com o celular." else "On this phone only.") else try {
             return if (question.city != null) weather(question, key, lang, now) else research(question.text, key, lang, now)
@@ -120,6 +130,28 @@ class Answers(
         return local(question, problem, lang, now) ?: Answer(
             problem + if (offline == null || offline.hasModel || offline.hasWiki) "" else if (pt) " Para responder sem ela, baixe o modo offline no menu." else " To answer without it, download offline mode in the menu.",
         )
+    }
+
+    /** Conversa: vai direto para a IA, sem Wikipédia nem busca na internet, e não é salva. */
+    private fun chat(text: String, lang: Lang, now: LocalDateTime): Answer {
+        val pt = lang == Lang.PT
+        val style = style() ?: Style()
+        val system = "$CHAT_PROMPT ${if (services) "" else SAFE_PROMPT}Agora são ${now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))}. " +
+            "Responda em ${if (pt) "português do Brasil" else "inglês"}. ${style.instructions}".trim()
+        if (services && !localOnly()) {
+            try {
+                val reply = chat(SMALL, system, conversation() + message("user", text), 600).replace(Regex("\\*\\*"), "").trim()
+                if (reply.isNotEmpty()) return Answer(reply)
+            } catch (_: IOException) {
+                // sem internet: tenta o modelo do celular
+            } catch (_: JSONException) {
+            } catch (_: ServiceError) {
+            }
+        }
+        val before = history.lastOrNull()?.let { "Conversa anterior: ${it.first} ${it.second.take(300)}\n\n" }.orEmpty()
+        val reply = offline?.takeIf { it.hasModel }?.generate(system, before + text, 300)?.trim()
+        if (reply.isNullOrEmpty()) return Answer(Lines.chat(lang))
+        return Answer(reply, note = byAi(pt).takeIf { !services }, about = text)
     }
 
     /** Wikipédia baixada e modelo do celular. Não é salvo: com internet a resposta seria melhor. */
@@ -164,7 +196,10 @@ class Answers(
                 if (text.isNotEmpty()) return Answer(text, used.map { it.source }, listOfNotNull(problem, byAi(pt).takeIf { !services }, note).joinToString(" "), question.text)
             }
         }
-        val first = documents.firstOrNull() ?: return null
+        // sem o modelo ninguém confere o que a busca trouxe: só vale o que fala do assunto
+        val first = documents.firstOrNull { offline.hasModel || about(words, it) }
+            // a pesquisa nem chegou a ser feita
+            ?: return if (problem == reason) null else Answer(problem + if (offline.hasModel || offline.hasWiki) "" else if (pt) " Para responder sem ela, baixe o modo offline no menu." else " To answer without it, download offline mode in the menu.")
         val excerpt = first.text.take(500).let { if (it.length < 500) it else it.substringBeforeLast('.', it) + "." }
         return Answer(excerpt, listOf(first.source), listOfNotNull(problem, origin).joinToString(" ").ifEmpty { if (pt) "Trecho da Wikipédia." else "Excerpt from Wikipedia." })
     }
@@ -180,10 +215,24 @@ class Answers(
     private fun fromSaved(item: SavedAnswer, lang: Lang, problem: String?) =
         Answer(item.text, item.sources, listOfNotNull(problem, savedOn(item.created, lang)).joinToString(" "))
 
+    private fun clock(city: String, lang: Lang, now: LocalDateTime): Answer {
+        val pt = lang == Lang.PT
+        val problem = if (localOnly()) (if (pt) "Só com o celular." else "On this phone only.") else try {
+            return Weather(http).timeIn(city, lang, now)?.let { Answer(it, listOf(Weather.SOURCE)) }
+                ?: Answer(if (pt) "Não encontrei o lugar \"$city\"." else "I couldn't find the place \"$city\".")
+        } catch (_: IOException) {
+            if (pt) "Não consegui acessar a internet agora." else "I couldn't reach the internet right now."
+        } catch (_: JSONException) {
+            if (pt) "O serviço respondeu de um jeito que não entendi. Tente de novo." else "The service sent a reply I couldn't read. Try again."
+        }
+        return Answer(if (pt) "$problem A hora de outro lugar precisa da internet." else "$problem The time somewhere else needs the internet.")
+    }
+
     private fun weather(question: Question, key: String, lang: Lang, now: LocalDateTime): Answer {
         val city = question.city!!
         val text = Weather(http).report(question.text, city, lang, now)
-            ?: return Answer(if (lang == Lang.PT) "Não encontrei a cidade \"$city\"." else "I couldn't find the city \"$city\".")
+            ?: return Answer(if (lang == Lang.PT) "Não encontrei a cidade \"$city\". Peça com o nome dela, por exemplo \"vai chover em Recife?\"." else "I couldn't find the city \"$city\". Ask with its name, for example \"will it rain in Recife?\".")
+        if (question.newCity) onCity(city)
         val sources = listOf(Weather.SOURCE)
         if (keep()) saved.save(key, question.text, text, sources, millis(now), millis(now.plusHours(1)))
         return Answer(text, sources)
@@ -286,7 +335,7 @@ class Answers(
         val tag = SOURCES_TAG.find(raw)
         val reply = if (tag == null) raw else raw.replace(SOURCES_TAG, "").trim().let { if (SOURCES.containsMatchIn(it)) it else "$it\nFONTES: ${tag.groupValues[1]}" }
         val mark = SOURCES.findAll(reply).lastOrNull()
-        val used = mark?.groupValues?.get(1)?.let { Regex("\\d+").findAll(it).mapNotNull { n -> documents.getOrNull(n.value.toInt() - 1) }.distinct().toList() }.orEmpty()
+        val used = mark?.groupValues?.get(1)?.let { Regex("\\d+").findAll(it).mapNotNull { n -> n.value.toIntOrNull()?.let { i -> documents.getOrNull(i - 1) } }.distinct().toList() }.orEmpty()
         val text = (if (mark == null) reply else reply.substring(0, mark.range.first))
             .replace(Regex("【[^】]*】|\\*\\*|(?m)^#+ | ?\\[\\d+(?:, ?\\d+)*]"), "").trim()
         return text to used
@@ -328,6 +377,11 @@ class Answers(
             "Se as fontes não trazem a resposta, responda com o que você sabe. Se não souber, diga que não sabe. Você não executa ações no celular. " +
             "Termine com uma linha FONTES: e só os números das fontes que trazem a resposta, ou FONTES: nenhuma."
 
+        private const val CHAT_PROMPT = "Você é a AQUILA, assistente pessoal no celular, e agora a pessoa está só conversando com você. " +
+            "Responda como numa conversa falada: com calor, em uma ou duas frases, sem listas, sem markdown e sem dar uma aula. " +
+            "Comente o que ela disse e, se fizer sentido, faça uma pergunta curta. Não invente fatos nem uma vida de pessoa: você é uma inteligência artificial. " +
+            "Você não executa ações."
+
         private const val SAFE_PROMPT = "Recuse com educação pedidos perigosos, ilegais, sexuais ou de ódio. Em saúde, direito e dinheiro, sugira um profissional. "
         private fun byAi(pt: Boolean) = if (pt) "Escrito por IA, pode errar." else "Written by AI, may be wrong."
 
@@ -354,6 +408,18 @@ class Answers(
         fun keywords(text: String): String {
             val words = fold(text).split(Regex("[^\\p{L}\\p{N}+%.,-]+")).map { it.trim('.', ',', '-') }.filter { it.isNotEmpty() }
             return words.filter { it !in STOP }.ifEmpty { words }.joinToString(" ")
+        }
+
+        private val ASKING = "quem quando onde como porque quanto quantos quanta quantas who when where how why many much did does".split(" ").toSet()
+
+        /** O título tem uma palavra da pergunta, ou o texto tem metade delas. */
+        fun about(words: String, document: Document): Boolean {
+            val terms = words.split(' ').filter { it !in ASKING && (it.length > 2 || it.all(Char::isDigit)) }
+            if (terms.isEmpty()) return true
+            // o começo da palavra basta: "inventou" e "inventor"
+            fun has(text: String, term: String) = Regex("(?<![\\p{L}\\p{N}])" + Regex.escape(term.take(5))).containsMatchIn(text)
+            val title = fold(document.source.title.removePrefix("Wikipédia: ")); val body = fold(document.text)
+            return terms.any { has(title, it) } || terms.count { has(body, it) } * 2 >= terms.size
         }
 
         private fun millis(time: LocalDateTime) = time.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()

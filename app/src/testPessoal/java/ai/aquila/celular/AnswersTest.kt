@@ -180,7 +180,9 @@ class AnswersTest {
         val weather = brain.answer("em Curitiba", now).question!!
         assertEquals("Curitiba", weather.city)
         assertEquals("vai chover amanhã?", weather.text)
-        assertEquals("Curitiba", brain.answer("como está o tempo?", now).question!!.city)
+        // a cidade só fica guardada depois que a previsão a encontra
+        assertTrue(weather.newCity)
+        assertNull(Prefs(app).city)
         assertNull(brain.answer("que horas são", now).question)
     }
 

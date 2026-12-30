@@ -1,5 +1,6 @@
 package ai.aquila.celular
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -21,6 +22,7 @@ class QuizActivity : Activity() {
     private val items by lazy { Quiz.items(name) }
     private val answers = ArrayList<Int>()
     private var locked = false
+    private val back = BackStep(this)
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
@@ -42,7 +44,16 @@ class QuizActivity : Activity() {
         out.putIntegerArrayList("answers", answers)
     }
 
+    // até o Android 15 o Voltar chega por aqui
+    @Deprecated("Deprecated in Java")
+    @SuppressLint("GestureBackNavigation")
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() { back.action?.invoke() ?: super.onBackPressed() }
+
+    private fun previous() { answers.removeAt(answers.lastIndex); show() }
+
     private fun show() {
+        back.action = if (answers.isEmpty()) null else ::previous
         val pt = prefs.lang == Lang.PT
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -76,7 +87,7 @@ class QuizActivity : Activity() {
             items[answers.size].options.forEachIndexed { i, option ->
                 content.addView(pill(if (pt) option.first else option.second) { answers.add(i); show() }, wide(if (i == 0) 16 else 10))
             }
-            if (answers.isNotEmpty()) content.addView(pill(getString(R.string.back)) { answers.removeAt(answers.lastIndex); show() }, wide(22))
+            if (answers.isNotEmpty()) content.addView(pill(getString(R.string.back)) { previous() }, wide(22))
             content.addView(pill(getString(if (first) R.string.quiz_skip else R.string.cancel)) { leave() }, wide(if (answers.isEmpty()) 22 else 10))
         }
         setContentView(ScrollView(this).apply {

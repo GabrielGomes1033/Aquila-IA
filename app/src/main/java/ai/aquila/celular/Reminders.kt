@@ -1,5 +1,6 @@
 package ai.aquila.celular
 
+import android.annotation.TargetApi
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -10,7 +11,9 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.database.sqlite.SQLiteDatabase
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -104,8 +107,12 @@ class Reminders(context: Context, private val user: Int = Profiles.active(contex
         return true
     }
 
-    /** Sem a permissão do Android, o aviso pode atrasar alguns minutos. */
+    /** Sem a permissão do Android, o aviso pode atrasar até uma hora. */
     fun onTime() = Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()
+
+    /** A tela do Android que dá essa permissão. */
+    @TargetApi(31)
+    fun onTimeSettings() = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.fromParts("package", context.packageName, null))
 
     private fun schedule(reminder: Reminder) {
         val millis = reminder.at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
@@ -133,9 +140,12 @@ class Reminders(context: Context, private val user: Int = Profiles.active(contex
 
     private fun <T> write(block: SQLiteDatabase.() -> T): T = Database(context, user).use { it.writableDatabase.block() }
 
-    private companion object {
-        const val CHANNEL = "reminders"
-        const val RANGE = 1_000_000
+    companion object {
+        private const val CHANNEL = "reminders"
+        private const val RANGE = 1_000_000
+
+        /** "A cada 8 horas" são três horários guardados à parte, mas para a pessoa é um lembrete só. */
+        fun together(all: List<Reminder>): List<List<Reminder>> = all.groupBy { if (it.days.isEmpty()) it.id else it.text to it.days }.values.toList()
     }
 }
 

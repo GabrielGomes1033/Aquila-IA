@@ -12,8 +12,9 @@ import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 
-/** Reconhecimento e fala do próprio Android. Com [localOnly], só o que funciona dentro do celular. */
-class Voice(private val context: Context, private val events: Events, private val style: () -> Style? = { null }, private val localOnly: () -> Boolean = { false }) {
+/** Reconhecimento do Android, e fala com a voz da AQUILA ([OwnVoice]) ou a do Android. Com [localOnly], só o que funciona dentro do celular. */
+class Voice(private val context: Context, private val events: Events, private val style: () -> Style? = { null }, private val prefs: Prefs? = null,
+    private val localOnly: () -> Boolean = { false }) {
     interface Events {
         fun onPartial(text: String)
         fun onHeard(text: String)
@@ -25,6 +26,8 @@ class Voice(private val context: Context, private val events: Events, private va
     private val main = Handler(Looper.getMainLooper())
     private var recognizer: SpeechRecognizer? = null
     private var ready = false
+    /** Este celular não tem motor de fala, ou ele não abriu. */
+    private var broken = false
     private var queued: Pair<String, Lang>? = null
     private val tts: TextToSpeech = TextToSpeech(context) { status -> main.post { onTtsReady(status) } }
     var listening = false
@@ -32,6 +35,8 @@ class Voice(private val context: Context, private val events: Events, private va
 
     fun listen(lang: Lang) {
         stopSpeaking()
+        // carrega enquanto a pessoa fala
+        if (usesOwn(lang)) OwnVoice.prepare(context)
         val local = localOnly()
         if (local && !(Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(context))) {
             events.onListenEnd(context.getString(R.string.voice_no_local))
@@ -60,17 +65,46 @@ class Voice(private val context: Context, private val events: Events, private va
         release()
     }
 
+    /** Só fala português, e a pessoa pode preferir a voz do Android. */
+    private fun usesOwn(lang: Lang) = lang == Lang.PT && prefs?.ownVoice == true && OwnVoice.isHere(context)
+
     fun speak(text: String, lang: Lang) {
+        if (!usesOwn(lang)) return speakWithAndroid(text, lang)
+        stopSpeaking()
+        val pace = when (style()?.pace) { Pace.CALM -> 0.9f; Pace.FAST -> 1.1f; else -> 1f }
+        ownSpeaking = true
+        OwnVoice.speak(context, Talker.spoken(text), prefs!!.voiceSpeed * pace, prefs.voicePitch) { missing ->
+            ownSpeaking = false
+            // se algo falhar, a voz do Android termina a frase
+            if (missing == null) events.onSpeakEnd() else speakWithAndroid(missing, lang)
+        }
+    }
+
+    private var ownSpeaking = false
+
+    private fun speakWithAndroid(text: String, lang: Lang) {
+        if (broken) { events.onSpeakEnd(); return }
         if (!ready) { queued = text to lang; return }
         val style = style() ?: Style()
-        tts.setSpeechRate(when (style.pace) { Pace.CALM -> 0.88f; Pace.NORMAL -> 1f; Pace.FAST -> 1.18f })
-        tts.setPitch(when (style.tone) { Tone.CASUAL -> 1.05f; Tone.NEUTRAL -> 1f; Tone.FORMAL -> 0.96f })
+        tts.setSpeechRate((prefs?.voiceSpeed ?: 1f) * when (style.pace) { Pace.CALM -> 0.88f; Pace.NORMAL -> 1f; Pace.FAST -> 1.18f })
+        tts.setPitch((prefs?.voicePitch ?: 1f) * when (style.tone) { Tone.CASUAL -> 1.05f; Tone.NEUTRAL -> 1f; Tone.FORMAL -> 0.96f })
         val result = tts.setLanguage(Brain.locale(lang))
+        prefs?.voiceName(lang)?.let { name -> installed(lang).find { it.name == name }?.let { tts.voice = it } }
         if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED ||
             (localOnly() && !useLocalVoice(lang)) ||
             tts.speak(Talker.spoken(text), TextToSpeech.QUEUE_FLUSH, null, "reply") != TextToSpeech.SUCCESS
         ) events.onSpeakEnd()
     }
+
+    private fun installed(lang: Lang) = tts.voices.orEmpty().filter {
+        it.locale.language == Brain.locale(lang).language && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features &&
+            !(localOnly() && it.isNetworkConnectionRequired)
+    }
+
+    /** Nomes das vozes que o celular tem para o idioma, as do país primeiro. Vazio enquanto a fala não está pronta. */
+    fun voices(lang: Lang): List<String> =
+        if (!ready) emptyList()
+        else installed(lang).sortedWith(compareBy({ it.locale.country != Brain.locale(lang).country }, { it.name })).map { it.name }
 
     /** Algumas vozes do Android são geradas num servidor. */
     private fun useLocalVoice(lang: Lang): Boolean {
@@ -85,18 +119,21 @@ class Voice(private val context: Context, private val events: Events, private va
 
     fun stopSpeaking() {
         queued = null
+        // o motor é de todas as telas: só para a fala que começou aqui
+        if (ownSpeaking) { ownSpeaking = false; OwnVoice.stop() }
         if (ready) tts.stop()
     }
 
     fun close() {
         cancelListening()
+        stopSpeaking()
         tts.shutdown()
     }
 
     private fun onTtsReady(status: Int) {
         val waiting = queued
         queued = null
-        if (status != TextToSpeech.SUCCESS) { if (waiting != null) events.onSpeakEnd(); return }
+        if (status != TextToSpeech.SUCCESS) { broken = true; if (waiting != null) events.onSpeakEnd(); return }
         ready = true
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(id: String?) = Unit

@@ -87,8 +87,9 @@ class MainActivity : Activity(), Voice.Events {
         reminders = Reminders(this)
         brain = Brain(this, prefs, reminders)
         phone = PhoneOffline(this)
-        answers = Answers(this, Secrets(this)::get, phone = phone, localOnly = prefs::localOnly, keep = { prefs.saveAnswers && !isDestroyed && owner == Session.user }, style = prefs::style)
-        voice = Voice(this, this, prefs::style, prefs::localOnly)
+        answers = Answers(this, Secrets(this)::get, phone = phone, localOnly = prefs::localOnly, keep = { prefs.saveAnswers && !isDestroyed && owner == Session.user }, style = prefs::style,
+            onCity = { prefs.city = it })
+        voice = Voice(this, this, prefs::style, prefs, prefs::localOnly)
         setContentView(build())
         if (savedInstanceState == null) listenOnResume = intent.action == Intent.ACTION_ASSIST
         // a conversa guardada pode ser de outra pessoa
@@ -113,6 +114,8 @@ class MainActivity : Activity(), Voice.Events {
         asking?.let { (question, lang) ->
             out.putStringArray("asking", arrayOf(question.text, question.city, lang.name))
             out.putBoolean("fresh", question.fresh)
+            out.putBoolean("chat", question.chat)
+            out.putBoolean("newCity", question.newCity)
         }
     }
 
@@ -129,7 +132,7 @@ class MainActivity : Activity(), Voice.Events {
         state.getStringArrayList("recent")?.let { answers.recent = it }
         idle()
         // a pesquisa que estava em andamento recomeça
-        state.getStringArray("asking")?.let { (text, city, lang) -> research(Question(text!!, state.getBoolean("fresh"), city), Lang.valueOf(lang!!), false) }
+        state.getStringArray("asking")?.let { (text, city, lang) -> research(Question(text!!, state.getBoolean("fresh"), city, state.getBoolean("chat"), state.getBoolean("newCity")), Lang.valueOf(lang!!), false) }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -153,7 +156,7 @@ class MainActivity : Activity(), Voice.Events {
         onScreen = true
         showSuggestions()
         // um download que terminou com o app fechado começa a ser conferido aqui
-        Packs(this).let { packs -> Packs.ALL.forEach(packs::state) }
+        Packs(this).let { packs -> packs.dropOldVoice(); Packs.OFFLINE.forEach(packs::state) }
         reminders.showMissed()
         worker.execute { SavedAnswers(this).prune(System.currentTimeMillis()) }
         if (listenOnResume) { listenOnResume = false; listen() } else welcome()
@@ -202,6 +205,7 @@ class MainActivity : Activity(), Voice.Events {
     /** Com a AQUILA fora da tela, o Android pede a memória do modelo de volta. */
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_BACKGROUND) OwnVoice.release()
         if (level >= TRIM_MEMORY_BACKGROUND && ::phone.isInitialized && !worker.isShutdown) worker.execute(phone::release)
     }
 
@@ -254,7 +258,16 @@ class MainActivity : Activity(), Voice.Events {
             code == MICROPHONE && granted -> listen()
             code == MICROPHONE -> tell(getString(R.string.mic_denied))
             code == NOTIFICATIONS && !granted -> warnNotifications()
-            code == NOTIFICATIONS -> reminders.showMissed()
+            code == NOTIFICATIONS -> { reminders.showMissed(); askOnTime() }
+        }
+    }
+
+    /** Uma vez só; depois, o menu continua avisando. */
+    private fun askOnTime() {
+        if (Build.VERSION.SDK_INT < 31 || prefs.onTimeAsked || reminders.onTime() || dialog?.isShowing == true) return
+        prefs.onTimeAsked = true
+        dialog = ask(R.string.exact_title, getString(R.string.exact_ask), R.string.exact_open, R.string.not_now) {
+            try { startActivity(reminders.onTimeSettings()) } catch (_: ActivityNotFoundException) { tell(getString(R.string.exact_off)) }
         }
     }
 
@@ -283,7 +296,7 @@ class MainActivity : Activity(), Voice.Events {
         }
         bubble(said, false)
         if (said == reply.text) learn(reply.habit)
-        if (reply.needsNotifications && !reminders.canNotify()) askNotifications()
+        if (reply.needsNotifications) { if (reminders.canNotify()) askOnTime() else askNotifications() }
         finish(said, reply.lang, spoken, reply.asks)
     }
 
@@ -359,7 +372,7 @@ class MainActivity : Activity(), Voice.Events {
         val mine = request
         val job = question to lang
         asking = job
-        show(Mode.BUSY, getString(R.string.searching))
+        show(Mode.BUSY, getString(if (question.chat) R.string.processing else R.string.searching))
         worker.execute {
             val answer = try { answers.ask(question, lang, stop = { mine <= stoppedUpTo }) } catch (_: CancellationException) { return@execute }
             runOnUiThread {

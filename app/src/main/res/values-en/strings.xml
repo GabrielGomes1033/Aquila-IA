@@ -48,6 +48,9 @@
     <string name="pack_none">Not downloaded.</string>
     <string name="pack_starting">Preparing…</string>
     <string name="pack_waiting">Waiting for Wi-Fi…</string>
+    <string name="pack_hot">The phone is hot. The download will start by itself once it cools down.</string>
+    <string name="pack_retry">The connection failed. Android will try again by itself.</string>
+    <string name="pack_queue">In Android\'s queue. It will start by itself shortly.</string>
     <string name="pack_downloading">Downloading: %1$d%%</string>
     <string name="pack_checking">Checking the file…</string>
     <string name="pack_ready">Ready to use.</string>
@@ -84,7 +87,7 @@
     <string name="saved_help">I keep answers from the internet to repeat them instantly and use them offline. They leave on their own within 90 days, and forecasts within 2.</string>
     <string name="save_answers">Save answers</string>
     <string name="privacy">Your data</string>
-    <string name="privacy_text">Leaves the phone:\n• Your voice: Android\'s voice service, which may send it to Google or Samsung.\n• Questions and up to two previous exchanges: Groq. It says it doesn\'t keep them by default, but may keep them for up to 30 days to investigate failures.\n• Search terms: Wikipedia and, with a key, Tavily.\n• Forecast city: Open-Meteo.\n• Downloads: Hugging Face and Kiwix, with nothing of yours besides your internet address.\n\nStays on the phone: your profile (name, nickname, ID, chosen account, scrambled PIN and way of talking), reminders, keys, saved answers, city and what I learned (up to 180 days).</string>
+    <string name="privacy_text">Leaves the phone:\n• Your voice: Android\'s voice service, which may send it to Google or Samsung.\n• Questions and up to two previous exchanges: Groq. It says it doesn\'t keep them by default, but may keep them for up to 30 days to investigate failures.\n• Search terms: Wikipedia and, with a key, Tavily.\n• Forecast or time city: Open-Meteo.\n• Downloads: Hugging Face and Kiwix, with nothing of yours besides your internet address.\n\nStays on the phone: your profile (name, nickname, ID, chosen account, scrambled PIN and way of talking), reminders, keys, saved answers, city and what I learned (up to 180 days).</string>
     <string name="wipe">Delete all my data</string>
     <string name="wipe_ask">Reminders, keys, answers, city, preferences and everything I learned will be deleted from this phone, along with your profile. Offline packs stay. This can\'t be undone.</string>
     <string name="welcome_title">Hi, I\'m AQUILA</string>
@@ -121,11 +124,13 @@
         <item quantity="one">%1$d time, last on %2$s</item>
         <item quantity="other">%1$d times, last on %2$s</item>
     </plurals>
-    <string name="exact_off">Reminders may be a few minutes late. To be alerted right on time, allow exact alarms.</string>
+    <string name="exact_off">Reminders may be up to an hour late. To be alerted right on time, allow exact alarms.</string>
+    <string name="exact_title">Alert you right on time?</string>
+    <string name="exact_ask">Without the exact alarms permission, Android may delay your reminders by up to an hour.\n\nOn the next screen, turn it on for AQUILA and come back.</string>
     <string name="exact_open">Allow exact alarms</string>
     <string name="policy">Privacy policy</string>
     <string name="about">About</string>
-    <string name="about_text">AQUILA %1$s, free software under the GPL-3.0 license, with no warranty.\n\nThird-party texts, data and programs:\nWikipedia: CC BY-SA 4.0 · Open-Meteo: CC BY 4.0 · Gemma 4: Apache 2.0\nlibkiwix, libzim: GPL-3.0 · LiteRT-LM, Kotlin, AndroidX, Guava, Gson: Apache 2.0</string>
+    <string name="about_text">AQUILA %1$s, free software under the GPL-3.0 license, with no warranty.\n\nThird-party texts, data and programs:\nWikipedia: CC BY-SA 4.0 · Open-Meteo: CC BY 4.0 · Gemma 4: Apache 2.0\nlibkiwix, libzim: GPL-3.0 · espeak-ng: GPL-3.0 · Voice: Canora Portuguese, Kokoro-82M: Apache 2.0 · ONNX Runtime: MIT\nLiteRT-LM, Kotlin, AndroidX, Guava, Gson: Apache 2.0</string>
     <string name="about_contact">\nContact: %1$s</string>
     <string name="source_code">Source code</string>
     <string name="report">⚑ Report answer</string>
@@ -219,4 +224,17 @@
     <string name="rename">Change name and nickname</string>
     <string name="handles">Nickname: \@%1$s\nID: %2$s</string>
     <string name="save">Save</string>
+    <string name="voice_pick_help">Tap to hear a sample, then adjust the pace and pitch.</string>
+    <string name="voice_next">Change Android voice</string>
+    <string name="voice_lower">Deeper</string>
+    <string name="voice_higher">Higher</string>
+    <string name="voice_default">Default voice</string>
+    <string name="voice_chosen">Voice %1$d of %2$d</string>
+    <string name="voice_loading">Speech isn\'t ready yet. Try again in a moment.</string>
+    <string name="voice_sample">Hi! I\'m AQUILA. This is how I talk to you.</string>
+    <string name="own_voice_help">A female voice in Portuguese, generated on the phone, offline. In English, I use Android\'s voice.</string>
+    <string name="own_voice_use">Use AQUILA\'s voice</string>
+    <string name="voice_listen">Listen</string>
+    <string name="voice_slower">Slower</string>
+    <string name="voice_faster">Faster</string>
 </resources>

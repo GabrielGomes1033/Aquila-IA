@@ -165,6 +165,16 @@ class AppTest {
         assertTrue(Reminders(app).all().isEmpty())
     }
 
+    @Test fun menuListsMusicAppsAfterOpening() {
+        Prefs(app).musicApp = spotify
+        val root = Robolectric.buildActivity(MenuActivity::class.java).setup().get().findViewById<ViewGroup>(android.R.id.content)
+        fun choices() = views(root).filterIsInstance<android.widget.RadioButton>()
+        val end = System.currentTimeMillis() + 5000
+        while (choices().size < 2 && System.currentTimeMillis() < end) { Thread.sleep(20); shadowOf(Looper.getMainLooper()).idle() }
+        assertEquals("Automático", choices().first().text)
+        assertEquals("Spotify", choices().single { it.isChecked }.text)
+    }
+
     private fun repeat(brain: Brain, text: String, vararg at: LocalDateTime) = at.forEach { Habits(app).record(brain.answer(text, it).habit!!, it) }
 
     @Test fun suggestsByTimeOfDay() {
@@ -276,6 +286,9 @@ class AppTest {
         assertEquals("De nada!", say("obrigado"))
         assertEquals("See you!", say("bye"))
         assertEquals("a ola", brain().answer("pesquisa a ola", now).question!!.text)
+        assertEquals(true, brain().answer("hoje foi um dia difícil", now).question!!.chat)
+        assertEquals(false, brain().answer("bom dia, quem inventou o telefone?", now).question!!.chat)
+        assertEquals("quem inventou o telefone?", brain().answer("bom dia, quem inventou o telefone?", now).question!!.text)
     }
 
     @Test fun missedReminderIsKeptAndShownLater() {

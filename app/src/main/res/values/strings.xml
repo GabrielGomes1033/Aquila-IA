@@ -49,6 +49,9 @@
     <string name="pack_none">Não baixado.</string>
     <string name="pack_starting">Preparando…</string>
     <string name="pack_waiting">Esperando o Wi-Fi…</string>
+    <string name="pack_hot">O celular está quente. O download começa sozinho quando ele esfriar.</string>
+    <string name="pack_retry">A conexão falhou. O Android vai tentar de novo sozinho.</string>
+    <string name="pack_queue">Na fila do Android. Começa sozinho em instantes.</string>
     <string name="pack_downloading">Baixando: %1$d%%</string>
     <string name="pack_checking">Conferindo o arquivo…</string>
     <string name="pack_ready">Pronto para usar.</string>
@@ -90,7 +93,7 @@
     <string name="saved_help">Guardo respostas da internet para repetir na hora e usar sem conexão. Saem sozinhas em até 90 dias, e as previsões em 2.</string>
     <string name="save_answers">Guardar respostas</string>
     <string name="privacy">Seus dados</string>
-    <string name="privacy_text">Sai do celular:\n• Sua voz: serviço de voz do Android, que pode enviar ao Google ou à Samsung.\n• Perguntas e até duas trocas anteriores: Groq. Ela diz que não guarda por padrão, mas pode guardar por até 30 dias para investigar falhas.\n• Termos de busca: Wikipédia e, com a chave, Tavily.\n• Cidade da previsão: Open-Meteo.\n• Downloads: Hugging Face e Kiwix, sem nada seu além do endereço de internet.\n\nFica só no celular: seu perfil (nome, nick, ID, conta escolhida, PIN em código e jeito de conversar), lembretes, chaves, respostas salvas, cidade e o que aprendi (até 180 dias).</string>
+    <string name="privacy_text">Sai do celular:\n• Sua voz: serviço de voz do Android, que pode enviar ao Google ou à Samsung.\n• Perguntas e até duas trocas anteriores: Groq. Ela diz que não guarda por padrão, mas pode guardar por até 30 dias para investigar falhas.\n• Termos de busca: Wikipédia e, com a chave, Tavily.\n• Cidade da previsão ou da hora: Open-Meteo.\n• Downloads: Hugging Face e Kiwix, sem nada seu além do endereço de internet.\n\nFica só no celular: seu perfil (nome, nick, ID, conta escolhida, PIN em código e jeito de conversar), lembretes, chaves, respostas salvas, cidade e o que aprendi (até 180 dias).</string>
     <string name="wipe">Apagar todos os meus dados</string>
     <string name="wipe_ask">Lembretes, chaves, respostas, cidade, preferências e tudo o que aprendi serão apagados deste celular, junto com o seu perfil. Os pacotes offline ficam. Não dá para desfazer.</string>
     <string name="welcome_title">Oi, eu sou a AQUILA</string>
@@ -123,11 +126,13 @@
     <string name="key_untested">Chave salva e cifrada. Não consegui testar com a %1$s agora.</string>
     <string name="key_not_stored">O cofre do celular não conseguiu guardar a chave. Tente de novo.</string>
     <string name="date_time">dd/MM \'às\' HH:mm</string>
-    <string name="exact_off">Os lembretes podem atrasar alguns minutos. Para avisar na hora certa, permita alarmes exatos.</string>
+    <string name="exact_off">Os lembretes podem atrasar até uma hora. Para avisar na hora certa, permita alarmes exatos.</string>
+    <string name="exact_title">Avisar na hora certa?</string>
+    <string name="exact_ask">Sem a permissão de alarmes exatos, o Android pode atrasar seus lembretes em até uma hora.\n\nNa próxima tela, ligue a permissão para a AQUILA e volte.</string>
     <string name="exact_open">Permitir alarmes exatos</string>
     <string name="policy">Política de privacidade</string>
     <string name="about">Sobre</string>
-    <string name="about_text">AQUILA %1$s, software livre sob a licença GPL-3.0, sem garantia.\n\nTextos, dados e programas de terceiros:\nWikipédia: CC BY-SA 4.0 · Open-Meteo: CC BY 4.0 · Gemma 4: Apache 2.0\nlibkiwix, libzim: GPL-3.0 · LiteRT-LM, Kotlin, AndroidX, Guava, Gson: Apache 2.0</string>
+    <string name="about_text">AQUILA %1$s, software livre sob a licença GPL-3.0, sem garantia.\n\nTextos, dados e programas de terceiros:\nWikipédia: CC BY-SA 4.0 · Open-Meteo: CC BY 4.0 · Gemma 4: Apache 2.0\nlibkiwix, libzim: GPL-3.0 · espeak-ng: GPL-3.0 · Voz: Canora Portuguese, Kokoro-82M: Apache 2.0 · ONNX Runtime: MIT\nLiteRT-LM, Kotlin, AndroidX, Guava, Gson: Apache 2.0</string>
     <string name="about_contact">\nContato: %1$s</string>
     <string name="source_code">Código-fonte</string>
     <string name="report">⚑ Denunciar resposta</string>
@@ -221,4 +226,17 @@
     <string name="rename">Mudar nome e nick</string>
     <string name="handles">Nick: \@%1$s\nID: %2$s</string>
     <string name="save">Salvar</string>
+    <string name="voice_pick_help">Toque para ouvir uma amostra e ajuste o ritmo e o tom.</string>
+    <string name="voice_next">Trocar voz do Android</string>
+    <string name="voice_lower">Mais grave</string>
+    <string name="voice_higher">Mais aguda</string>
+    <string name="voice_default">Voz padrão</string>
+    <string name="voice_chosen">Voz %1$d de %2$d</string>
+    <string name="voice_loading">A fala ainda não está pronta. Tente de novo em instantes.</string>
+    <string name="voice_sample">Oi! Eu sou a AQUILA. É assim que eu falo com você.</string>
+    <string name="own_voice_help">Voz feminina em português, gerada dentro do celular, sem internet. Em inglês, uso a voz do Android.</string>
+    <string name="own_voice_use">Usar a voz da AQUILA</string>
+    <string name="voice_listen">Ouvir</string>
+    <string name="voice_slower">Mais devagar</string>
+    <string name="voice_faster">Mais rápida</string>
 </resources>

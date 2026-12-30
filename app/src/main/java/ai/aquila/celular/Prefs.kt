@@ -19,6 +19,26 @@ class Prefs(context: Context, user: Int = Profiles.active(context)) {
         get() = store.getBoolean("voice", true)
         set(value) = store.edit().putBoolean("voice", value).apply()
 
+    /** Voz do Android escolhida para cada idioma; null é a do sistema. */
+    fun voiceName(lang: Lang): String? = store.getString("voice_$lang", null)
+
+    fun setVoiceName(lang: Lang, name: String?) = store.edit().putString("voice_$lang", name).apply()
+
+    /** Falar com a voz da AQUILA, se ela estiver baixada. */
+    var ownVoice: Boolean
+        get() = store.getBoolean("own_voice", true)
+        set(value) = store.edit().putBoolean("own_voice", value).apply()
+
+    /** Multiplica o ritmo da voz. */
+    var voiceSpeed: Float
+        get() = store.getFloat("voice_speed", 1f)
+        set(value) = store.edit().putFloat("voice_speed", value.coerceIn(0.7f, 1.3f)).apply()
+
+    /** Multiplica o tom da voz: menor é mais grave. */
+    var voicePitch: Float
+        get() = store.getFloat("pitch", 1f)
+        set(value) = store.edit().putFloat("pitch", value.coerceIn(0.7f, 1.4f)).apply()
+
     /** Cidade usada na previsão do tempo quando a pergunta não diz outra. */
     var city: String?
         get() = store.getString("city", null)
@@ -38,6 +58,11 @@ class Prefs(context: Context, user: Int = Profiles.active(context)) {
     var welcomed: Boolean
         get() = store.getBoolean("welcomed", false)
         set(value) = store.edit().putBoolean("welcomed", value).apply()
+
+    /** Já foi pedida a permissão para o lembrete chegar na hora certa. */
+    var onTimeAsked: Boolean
+        get() = store.getBoolean("on_time_asked", false)
+        set(value) = store.edit().putBoolean("on_time_asked", value).apply()
 
     /** A pessoa já disse se aceita o aprendizado. */
     val learnAnswered get() = store.contains("learn")

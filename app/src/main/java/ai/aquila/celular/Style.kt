@@ -117,7 +117,7 @@ object Quiz {
 /** Situações em que a AQUILA fala por conta própria. */
 enum class Say {
     HELLO, HOW_ARE_YOU, THANKS, BYE, OK, WHO, TIRED, SAD, HAPPY, OPENING, NO_APP, PAUSED, RESUMED, NEXT, PREVIOUS, ALARM, TIMER, REMIND,
-    WHEN, WHAT, ALARM_TIME, HOW_LONG, PASSED, NO_REMINDERS, TIME, MUSIC, UNSUPPORTED, SEARCH_WHAT, WHICH_CITY, NO_FAVORITE,
+    WHEN, WHAT, ALARM_TIME, HOW_LONG, PASSED, NO_REMINDERS, TIME, MUSIC, UNSUPPORTED, SEARCH_WHAT, WHICH_CITY, NO_FAVORITE, DAY,
 }
 
 /** Escolhe a frase conforme o [Style], sem repetir a última. Sem questionário respondido, usa sempre a primeira frase neutra. */
@@ -154,7 +154,7 @@ class Talker(private val style: () -> Style?, private val random: Random = Rando
 /** O guia de fala: cada situação em três tons e dois idiomas. */
 object Lines {
     val EMOJI = mapOf(
-        Say.HELLO to "👋", Say.HOW_ARE_YOU to "😊", Say.THANKS to "😊", Say.BYE to "👋", Say.OK to "👍", Say.HAPPY to "🎉", Say.TIRED to "☕",
+        Say.HELLO to "👋", Say.HOW_ARE_YOU to "😊", Say.DAY to "😊", Say.THANKS to "😊", Say.BYE to "👋", Say.OK to "👍", Say.HAPPY to "🎉", Say.TIRED to "☕",
         Say.SAD to "💙", Say.OPENING to "📱", Say.ALARM to "⏰", Say.TIMER to "⏳", Say.REMIND to "✅", Say.MUSIC to "🎵",
     )
 
@@ -199,6 +199,14 @@ object Lines {
             "All good here. How can I help?|I'm fine, and you{n}?|Everything is running well. How are you?",
             "Tudo em ordem, obrigada. E com você{n}?|Estou bem, obrigada por perguntar. Em que posso ajudar?",
             "Very well, thank you. And you{n}?|I am well, thank you for asking. How may I assist you?",
+        ),
+        Say.DAY to listOf(
+            "Por aqui foi de boa, esperando você aparecer. E o seu{n}, como foi?|Meu dia é feito de conversa, então melhorou agora. E o seu{n}?|~Sem travar nenhuma vez, um recorde! E o seu dia{n}?",
+            "Pretty chill, waiting for you to show up. How was yours{n}?|My day is made of chats, so it just got better. Yours{n}?|~Not a single crash, a record! How was your day{n}?",
+            "Foi tranquilo por aqui. E o seu dia{n}, como foi?|Tudo calmo. Me conta, como foi o seu?",
+            "It was quiet here. How was your day{n}?|All calm. Tell me, how was yours?",
+            "Transcorreu bem, obrigada. E o seu dia{n}, como foi?|Foi um dia tranquilo. Como foi o seu{n}?",
+            "It went well, thank you. How was your day{n}?|A quiet one. How was yours{n}?",
         ),
         Say.THANKS to listOf(
             "Tamo junto{n}!|Imagina!|Por nada{n}, é só chamar!|~De nada! Vou anotar no meu currículo.",
@@ -311,6 +319,15 @@ object Lines {
             "Ainda não conheço suas preferências. Peça algumas músicas primeiro.", "I do not know your preferences yet. Please ask for some music first.",
         ),
     )
+
+    /** Para a conversa quando não há nenhuma IA disponível: ela ouve, sem inventar e sem pesquisar. */
+    fun chat(lang: Lang) = if (lang == Lang.PT) "Estou te ouvindo. Me conta mais. Se quiser que eu procure algo, comece com \"pesquisa\"."
+    else "I'm listening. Tell me more. If you want me to look something up, start with \"search\"."
+
+    /** Sintomas que não podem esperar: sem conversa e sem diagnóstico. */
+    fun urgent(lang: Lang) = if (lang == Lang.PT)
+        "Isso pode ser uma emergência, e eu não consigo avaliar. Ligue agora para o SAMU, no 192, ou vá ao pronto-socorro mais próximo. Se puder, fique com alguém por perto."
+    else "This could be an emergency, and I can't assess it. Call your local emergency number now, or go to the nearest emergency room. In Brazil, call 192. If you can, have someone stay with you."
 
     /** Igual em qualquer tom: aqui não cabe estilo. */
     fun crisis(lang: Lang) = if (lang == Lang.PT)

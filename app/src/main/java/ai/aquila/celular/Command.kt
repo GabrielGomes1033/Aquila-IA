@@ -8,7 +8,7 @@ enum class MediaKey { PAUSE, RESUME, NEXT, PREVIOUS }
 
 enum class Missing { REMINDER_TIME, REMINDER_TEXT, ALARM_TIME, TIMER_LENGTH }
 
-enum class Courtesy { HELLO, HOW_ARE_YOU, THANKS, BYE, OK, WHO, JOKE, TIRED, SAD, HAPPY, CRISIS }
+enum class Courtesy { HELLO, HOW_ARE_YOU, THANKS, BYE, OK, WHO, JOKE, TIRED, SAD, HAPPY, CRISIS, URGENT, DAY }
 
 sealed interface Command {
     /** Conversa: responde na hora, sem pesquisar "olá" na Wikipédia. */
@@ -19,6 +19,12 @@ sealed interface Command {
     data class SetAlarm(val at: LocalDateTime, val days: Set<DayOfWeek>) : Command
     data class SetTimer(val seconds: Int) : Command
     data class Remind(val text: String, val at: LocalDateTime, val days: Set<DayOfWeek>) : Command
+    /** Repete todo dia, nos horários de [times]. */
+    data class RemindEvery(val text: String, val hours: Int, val times: List<LocalTime>) : Command
+    /** "todo mês", "a cada 5 horas" */
+    data object RepeatUnsupported : Command
+    /** A data não existe ou já passou. */
+    data object BadDate : Command
     /** Falta um dado: a próxima frase completa este pedido. */
     data class Ask(val missing: Missing) : Command
     data object TimeHasPassed : Command
@@ -46,21 +52,15 @@ fun nextOccurrence(time: LocalTime, days: Set<DayOfWeek>, after: LocalDateTime):
 class CommandParser(private val now: LocalDateTime) {
 
     fun parse(input: String): Command? {
-        val text = clean(input)
+        val whole = clean(input)
+        if (whole.isEmpty()) return null
+        if (CRISIS.containsMatchIn(fold(whole))) return Command.Greet(Courtesy.CRISIS)
+        // antes de clean(), que tira o "oi" do começo de "oi minha linda"
+        (Talk.courtesy(input) ?: Talk.courtesy(whole))?.let { return Command.Greet(it) }
+        // o cumprimento na frente não muda o pedido que vem depois
+        val text = clean(Talk.withoutGreeting(whole))
         val f = fold(text)
-        if (f.isEmpty()) return null
         return when {
-            CRISIS.containsMatchIn(f) -> Command.Greet(Courtesy.CRISIS)
-            HELLO.matches(f) -> Command.Greet(Courtesy.HELLO)
-            HOW_ARE_YOU.matches(f) -> Command.Greet(Courtesy.HOW_ARE_YOU)
-            THANKS.matches(f) -> Command.Greet(Courtesy.THANKS)
-            BYE.matches(f) -> Command.Greet(Courtesy.BYE)
-            OKAY.matches(f) -> Command.Greet(Courtesy.OK)
-            WHO.matches(f) -> Command.Greet(Courtesy.WHO)
-            JOKE.matches(f) -> Command.Greet(Courtesy.JOKE)
-            TIRED.matches(f) -> Command.Greet(Courtesy.TIRED)
-            SAD.matches(f) -> Command.Greet(Courtesy.SAD)
-            HAPPY.matches(f) -> Command.Greet(Courtesy.HAPPY)
             LIST_REMINDERS.containsMatchIn(f) -> Command.ListReminders
             REMINDER.find(f) != null -> reminder(text.substring(REMINDER.find(f)!!.range.last + 1))
             TIMER.containsMatchIn(f) -> timer(text)
@@ -70,7 +70,7 @@ class CommandParser(private val now: LocalDateTime) {
             HELP.matches(f) -> Command.Help
             HABITS.matches(f) -> Command.TellHabits
             FAVORITE.matches(f) -> Command.PlayFavorite
-            else -> media(f) ?: music(text, f) ?: open(text, f) ?: if (UNSUPPORTED.containsMatchIn(f)) Command.Unsupported else null
+            else -> media(f) ?: music(text, f) ?: open(text, f) ?: if (URGENT.containsMatchIn(f)) Command.Greet(Courtesy.URGENT) else if (UNSUPPORTED.containsMatchIn(f)) Command.Unsupported else null
         }
     }
 
@@ -97,9 +97,19 @@ class CommandParser(private val now: LocalDateTime) {
             text = text.substring(0, m.range.first)
         }
         text = text.trim(' ', ',', ':', '-', '.')
+        if (w.interval != null) {
+            val hours = (w.interval / 3600).toInt()
+            // só cabe no dia quando divide 24
+            if (w.interval % 3600 != 0L || hours !in 2..24 || 24 % hours != 0) return Command.RepeatUnsupported
+            if (text.isEmpty()) return Command.Ask(Missing.REMINDER_TEXT)
+            val start = w.time ?: now.toLocalTime().withSecond(0).withNano(0)
+            return Command.RemindEvery(text.replaceFirstChar { it.uppercase() }, hours, (0 until 24 / hours).map { start.plusHours(it * hours.toLong()) }.sorted())
+        }
+        if (w.badDate) return Command.BadDate
         val time = w.time ?: w.part?.let { LocalTime.of(it.defaultHour, 0) }
         val today = now.toLocalDate()
         val at: LocalDateTime? = when {
+            w.duration != null && time != null && wholeDays(w.duration) != null -> today.plusDays(wholeDays(w.duration)!!).atTime(time)
             w.duration != null -> now.plus(w.duration)
             w.days.isNotEmpty() -> nextOccurrence(time ?: LocalTime.of(9, 0), w.days, now)
             time == null -> w.date?.takeIf { it != today }?.atTime(9, 0)
@@ -116,12 +126,15 @@ class CommandParser(private val now: LocalDateTime) {
     }
 
     private fun timer(text: String): Command {
+        if (Regex("\\b(?:cada|every)\\b").containsMatchIn(fold(text))) return Command.RepeatUnsupported
         val seconds = WhenParser(text, now).parse(timer = true).duration?.seconds ?: return Command.Ask(Missing.TIMER_LENGTH)
         return if (seconds > 86400) Command.TimerTooLong else Command.SetTimer(seconds.toInt())
     }
 
     private fun alarm(tail: String): Command {
         val w = WhenParser(tail, now).parse(alarm = true)
+        if (w.interval != null) return Command.RepeatUnsupported
+        if (w.badDate) return Command.BadDate
         w.duration?.let { return if (it.toHours() >= 24) Command.AlarmTooFar else Command.SetAlarm(now.plus(it).plusSeconds(59).withSecond(0).withNano(0), emptySet()) }
         val time = w.time ?: return Command.Ask(Missing.ALARM_TIME)
         if (w.days.isNotEmpty()) return Command.SetAlarm(nextOccurrence(time, w.days, now), w.days)
@@ -166,25 +179,16 @@ class CommandParser(private val now: LocalDateTime) {
         val PREFIX = Regex("^(?:aquila|ei|hey|oi|ola|ok|por favor|please|(?:voce )?(?:pode|poderia|consegue)(?: me)?(?= \\w+r )|can you|could you|(?:eu )?(?:quero|preciso) que voce)\\b[\\s,]*(?=\\S)")
         val SUFFIX = Regex("[\\s,]+(?:por favor|please|pra mim|para mim|for me)$")
 
-        // a frase inteira precisa ser cumprimento: "bom dia Vietnã" e "olá mundo" continuam sendo perguntas
-        const val HI = "(?:oi+|ola|opa|e ai|hey|hi|hello|bom dia|boa tarde|boa noite|good (?:morning|afternoon|evening)|aquila)"
-        val HELLO = Regex("$HI(?:[\\s,!.]+$HI)*")
-        val HOW_ARE_YOU = Regex("(?:$HI[\\s,!.]+)*(?:(?:esta )?tudo (?:bem|bom)|como (?:vai(?: voce)?|voce (?:esta|vai))|how are you(?: doing)?|what'?s up)(?: com voce| today)?(?:[\\s,]+aquila)?")
-        val THANKS = Regex("(?:muito |ok,? )?(?:obrigad[oa]|brigad[oa]|valeu|thanks|thank you)(?: (?:muito|mesmo|very much|so much|a lot))?(?:[\\s,]+aquila)?")
-        val BYE = Regex("(?:tchau(?: tchau)?|ate (?:logo|mais|amanha|breve)|bye(?:[ -]bye)?|goodbye|good night|see you(?: later| tomorrow)?)(?:[\\s,]+aquila)?")
-
-        val OKAY = Regex("(?:ok|okay|beleza|blz|ta (?:bom|certo|ok)|certo|entendi|perfeito|combinado|fechado|show|legal|(?:deixa|deixe) (?:pra|para) la|esquece|nada nao|never ?mind|got it|cool|great|al(?:l )?right)(?:[\\s,]+(?:entao|aquila))?")
-        val WHO = Regex("(?:quem e (?:voce|vc)|(?:qual )?(?:e )?(?:o )?seu nome|como voce se chama|voce e (?:um |uma )?(?:robo|human[oa]|pessoa|gente|ia|inteligencia artificial|real|de verdade)|" +
-            "who are you|what(?:'?s| is) your name|are you (?:an? )?(?:human|robot|person|ai|real))")
-        val JOKE = Regex("(?:me )?(?:conta|conte|contar|fala|diz|diga|manda)(?: ai)?(?: mais)? (?:uma|outra) piada|me (?:faz|faca) rir|tell me (?:a|another) joke|make me laugh")
-        const val AM = "(?:(?:eu )?(?:(?:es)?tou|to|ando|me sinto)|i'?m|i am|i feel)(?: (?:muito|tao|bem|super|meio|um pouco|so|very|really|a bit))?"
-        const val NOW = "(?: (?:hoje|agora|today|now))?(?:[\\s,]+aquila)?"
-        val TIRED = Regex("$AM (?:cansad[oa]|exaust[oa]|esgotad[oa]|com sono|tired|exhausted|sleepy)$NOW")
-        val SAD = Regex("$AM (?:triste|mal|chatead[oa]|desanimad[oa]|(?:pra|para) baixo|ansios[oa]|estressad[oa]|sozinh[oa]|sad|down|anxious|stressed|lonely)$NOW")
-        val HAPPY = Regex("$AM (?:bem|otim[oa]|feliz|animad[oa]|contente|happy|great|fine|good|excited)$NOW")
         // pedido de ajuda: vale em qualquer parte da frase e vem antes de tudo
         val CRISIS = Regex("\\b(?:(?:quero|queria|vontade de|prefiro) morrer|me matar|me suicidar|(?:tirar|acabar com) (?:a )?minha (?:propria )?vida|" +
             "nao (?:quero|aguento) mais viver|(?:pensando|pensei) em suicidio|want to die|kill myself|end my life|i(?:'?m| am) suicidal|don'?t want to (?:live|be alive))\\b")
+
+        // sintomas de emergência, ditos por quem está sentindo; "o que causa dor no peito?" continua sendo pergunta
+        val URGENT = Regex(
+            "\\b(?:(?:es)?tou|to|sinto|sentindo|tenho|tendo|(?:es)?ta|i have|i(?:'?m| am) having|is having)\\b[^.?!]{0,30}\\b(?:(?:dor|dores|aperto|pressao)(?: \\w+)? no peito|falta de ar(?! condicionado)|infart\\w+|avc|derrame|" +
+                "convuls\\w+|chest pain|(?:a )?(?:heart attack|stroke|seizure)|trouble breathing)\\b|" +
+                "\\bnao (?:consigo|estou conseguindo|to conseguindo|consegue|esta conseguindo) respirar\\b(?! pelo nariz)|\\b(?:sangrando muito|nao para de sangrar)\\b|\\bcan(?:'?t|not) breathe\\b",
+        )
 
         val LIST_REMINDERS = Regex("^(?:(?:quais|mostr\\w+|list\\w*|ver|veja|me|abr\\w+|apag\\w+|show|what|open|delete|sao|are|os|meus|the|my|todos|all)\\s+)*(?:lembretes|reminders)\\b" +
             "|^(?:apag|cancel|delet|remov|exclu|desmarc)\\w*\\s+(?:(?:o|os|meu|meus|todos|the|my|all)\\s+)*(?:lembrete|reminder)s?\\b")
