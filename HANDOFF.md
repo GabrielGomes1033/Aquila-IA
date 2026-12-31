@@ -30,9 +30,9 @@ Documento de transferência de contexto para qualquer IA ou pessoa que assuma o 
 | Público-alvo | Falantes de português do Brasil; o inglês é atendido em parte. A declaração sugerida para a loja é 18 anos ou mais |
 | Tecnologias | Kotlin, Android Views (sem Compose), SQLite, espeak-ng (C, via NDK), ONNX Runtime, LiteRT-LM, libkiwix |
 | Plataforma | Android 8.0 ou mais novo (minSdk 26, targetSdk 36), só arm64-v8a |
-| Versão atual | 0.14.2 (versionCode 26), testada, instalada no celular e aprovada pelo dono em 2026-12-31 |
-| Branch atual | `fix/conversa-vs-pesquisa`, igual a `main`. O código da 0.14.2 está na tag `v0.14.2` |
-| Repositório público | endereço em `loja.properties`, campo `codigo`. A 0.14.2 é o commit "AQUILA 0.14.2", com a mesma árvore de arquivos da tag `v0.14.2` |
+| Versão atual | 0.14.3 (versionCode 27), testada, instalada no celular e aprovada pelo dono em 2026-12-31 |
+| Branch atual | `fix/conversa-vs-pesquisa`, igual a `main`. O código da 0.14.3 está na tag `v0.14.3` |
+| Repositório público | endereço em `loja.properties`, campo `codigo`. A 0.14.3 é o commit "AQUILA 0.14.3", com a mesma árvore de arquivos da tag `v0.14.3` |
 | Licença | GPL-3.0, exigida pela `libkiwix` |
 | Última auditoria | 2026-12-31 |
 
@@ -115,6 +115,7 @@ O dono definiu quatro etapas (voz e ações; banco e pesquisa; offline; aprendiz
 | F18 | Lista de superlativos e quantidades, também sem internet (0.14.1) | testes; medição real; celular 0.14.1, aprovada pelo dono |
 | F19 | Aviso quando nenhum trecho responde, sem o modelo e em português (0.14.1) | testes; medição real; celular 0.14.1, aprovada pelo dono |
 | F20 | Datas marcantes do Brasil e do mundo, também sem internet (0.14.2) | testes; medição real; celular 0.14.2, aprovada pelo dono |
+| F21 | 33 explicações de "por que" e "como", também sem internet (0.14.3) | testes; medição real; celular 0.14.3, aprovada pelo dono |
 | F17 | Instalador do Windows em um clique | usado no Windows. A versão Linux só foi testada no WSL |
 
 ### 3.2 Funcionalidades em desenvolvimento
@@ -190,6 +191,7 @@ Executados de novo na auditoria, em `b219cbe`, sem reaproveitar resultados anter
 | pessoal | 141 | 141 | 0 | 0 |
 
 - As duas edições compartilham 126 testes. Só da loja: `FactsTest` (4), `StoreTest` (5) e `StoreImages` (2, que geram imagens). Só da pessoal: `AnswersTest` (15).
+- **0.14.3 (2026-12-31):** loja 146 testes, 145 aprovados e 1 ignorado; pessoal 141 aprovados. Lint da loja: 0 erros e 24 avisos.
 - **0.14.2 (2026-12-31):** loja 144 testes, 143 aprovados e 1 ignorado; pessoal 141 aprovados.
 - **0.14.1 (2026-12-31):** loja 143 testes, 142 aprovados e 1 ignorado; pessoal 141 testes, 141 aprovados. A tabela acima é a da auditoria, na 0.14.0. O ignorado é `Medicao`, que só roda por `scripts/medir.sh`. `KnownTest` (5) é só da loja.
 - Lint da loja, no pacote 0.14.0: 0 erros e 24 avisos. Dez são `ApplySharedPref`; nenhum impede o build.
@@ -220,6 +222,7 @@ Executados de novo na auditoria, em `b219cbe`, sem reaproveitar resultados anter
 - Os quatro que sobram em "engana": Cristo Redentor, Tiradentes e Zumbi trazem resposta boa que o padrão esperado não reconhece; "quando foi a independência do Brasil?" mostra um trecho com 1821 e 1825, sem o 7 de setembro.
 - Seis respostas certas da 0.14.0 viraram aviso. Em cinco, o dado estava por acaso num artigo de outro assunto (Mar Morto para "por que o mar é salgado?"). A sexta é "quantos gols fez Pelé?".
 - **0.14.2:** as mesmas 150 dão 123 / 24 / 3, e os três que sobram são respostas boas. As 24 perguntas de datas, escritas antes do código pela mesma pessoa que fez a lista, dão 24 / 0 / 0.
+- **0.14.3:** as mesmas 150 dão 129 / 18 / 3; as 24 de datas, 24 / 0 / 0. As 30 de "por que" e "como", escritas antes do código, dão 28 / 1 / 1; a contada como "engana" (dia e noite) está certa, o padrão esperado é que era estreito. A lista e as perguntas são da mesma autoria.
 - As 50 novas favorecem a lista: metade é de superlativo ou quantidade, e quem as escreveu também escreveu a lista. Dois ajustes (lâmpada, motor elétrico) foram feitos depois de ver o resultado.
 
 **Sem teste automatizado:** interface em aparelho real, reconhecimento de voz, som da voz própria, modelo de IA, leitura de um arquivo real da Wikipédia offline, downloads reais, confirmação da conta Google.
@@ -255,6 +258,7 @@ Não desfaça estas soluções sem um motivo comprovado. Os caminhos curtos são
 - **Resultado:** tabela da seção 3.6. **Validação:** `KnownTest` e medição real; aprovada no celular pelo dono.
 - **Cuidados:** cada fato foi procurado no artigo citado em 2026-12-31. Girafa e polvo ficaram de fora, porque o artigo não confirmava. Não inclua o que muda (cargos, recordes, prédios). O país mais populoso, a maior cidade e o total de membros da ONU são os que mais podem mudar: confira de tempos em tempos.
 - **Datas (0.14.2):** 25 datas marcantes entraram na mesma lista, conferidas do mesmo jeito. "Independência", sozinha, não combina: falta dizer de que país.
+- **Por quês (0.14.3):** 33 explicações curtas, escritas a partir do texto dos artigos, na mesma lista. Onde a ciência não tem acordo (bocejo), a resposta diz isso. "Por que a cebola faz chorar?" ficou de fora: nenhum artigo encontrado confirmava. Evite temas de saúde que peçam conselho.
 - **Limites:** só em português. Com o modelo baixado, quem julga o trecho é ele.
 
 ### A03. Voz própria no aparelho
@@ -308,7 +312,7 @@ O histórico resolvido também está aqui, para que as tentativas ruins não se 
 - **Tentativa que falhou:** escolher automaticamente a frase "mais parecida" do artigo. Ela **erra com confiança** (deu um inventor errado para o telefone). Não use.
 - **Tentativa parcial:** o filtro `about` barra artigos sem relação de palavras, mas não os de mesmo nome.
 - **Solução (0.14.1):** A10. "Por que o céu é azul?" agora recebe o aviso, sem a cidade.
-- **O que falta:** responder de fato a "por que" e "como" sem o modelo. Hoje quase sempre vira aviso.
+- **O que falta:** sem o modelo, "por que" e "como" fora da lista da 0.14.3 quase sempre viram aviso.
 - **Risco de regressão:** apertar demais o filtro esconde trechos bons.
 
 #### P08. Lembrete atrasado: ALTO, PARCIAL
@@ -707,3 +711,4 @@ As versões sem commit próprio entraram no commit da versão seguinte indicada.
 | 2026-12-31 | auditoria | criação deste documento; achados P22, P23 e P24 | `HANDOFF.md` | testes refeitos nas duas edições; nenhum outro arquivo do projeto alterado |
 | 2026-12-31 | 0.14.1, tag `v0.14.1` | lista de fatos conferidos, aviso quando o trecho não responde, P22; medição no repositório; documentos | `Known`, `Direct`, `Answers`, `scripts/medir.sh`, `README.md` | loja 142 aprovados e 1 ignorado; pessoal 141; de 49 para 4 respostas que enganam em 150; aprovada no celular |
 | 2026-12-31 | 0.14.2, tag `v0.14.2` | 25 datas marcantes, sem internet | `Known`, `KnownTest`, `perguntas.txt` | loja 143 aprovados e 1 ignorado; pessoal 141; 24 de 24 perguntas de datas; aprovada no celular |
+| 2026-12-31 | 0.14.3, tag `v0.14.3` | 33 explicações de "por que" e "como", sem internet | `Known`, `KnownTest`, `perguntas.txt` | loja 145 aprovados e 1 ignorado; pessoal 141; aprovada no celular |

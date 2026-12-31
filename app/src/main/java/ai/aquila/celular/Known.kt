@@ -1,7 +1,7 @@
 package ai.aquila.celular
 
 /**
- * Superlativos, quantidades e datas marcantes que não mudam ou quase não mudam, e que a busca da Wikipédia não acha ("qual o maior país do mundo?").
+ * Superlativos, quantidades, datas marcantes e "por quês" que não mudam ou quase não mudam, e que a busca da Wikipédia não acha ("qual o maior país do mundo?").
  * Cada resposta foi conferida no artigo indicado. Não ponha aqui o que muda: cargos, recordes de esporte, prédios, número de luas.
  * A pergunta inteira precisa combinar: "o maior país do mundo em população" não é "o maior país do mundo". Só em português.
  */
@@ -25,6 +25,12 @@ object Known {
     private fun date(event: String, clause: String, text: String, article: String) = Fact(
         "(?:(?:quando|(?:em |de )?que (?:ano|dia|data)|de quando)(?: (?:foi|foram|e|aconteceu|ocorreu|aconteceram))?|(?:qual (?:e |foi )?)?a data)(?: d?[ao]s?)? (?:$event)|" +
             "(?:quando|(?:em )?que (?:ano|dia|data))(?: foi que| e que)? (?:$clause)", text, article)
+
+    private const val WE = "(?:(?:a gente|nos|as pessoas|o ser humano|eu) )?"
+
+    /** [clause]: o que vem depois de "por que" ou "como"; [thing]: o que vem depois de "o que causa", se couber. */
+    private fun why(clause: String, thing: String, text: String, article: String) = Fact(
+        "(?:por ?que|pq|como)(?: e)?(?: que)? (?:$clause)" + if (thing.isEmpty()) "" else "|(?:o que (?:causa|provoca)|qual (?:e )?a causa d?|(?:me )?expli(?:ca|que)(?: por ?que| como)?(?: (?:existem?|acontecem?|funcionam?))?) ?(?:$thing)", text, article)
 
     val FACTS = listOf(
         // o mundo
@@ -140,6 +146,43 @@ object Known {
         date("(?:criacao|fundacao) da (?:onu|organizacao das nacoes unidas)", "a onu (?:foi (?:criada|fundada)|surgiu)|(?:foi )?(?:criada|fundada) a onu|surgiu a onu", "A ONU foi criada em 24 de outubro de 1945.", "Organização das Nações Unidas"),
         date("primeira guerra mundial", "(?:aconteceu|ocorreu) a primeira guerra mundial", "A Primeira Guerra Mundial foi de 1914 a 1918.", "Primeira Guerra Mundial"),
         date("segunda guerra mundial", "(?:aconteceu|ocorreu) a segunda guerra mundial", "A Segunda Guerra Mundial foi de 1939 a 1945.", "Segunda Guerra Mundial"),
+        // por quês e comos: só o que o artigo diz; onde a ciência não tem acordo, a resposta diz isso
+        why("o ceu (?:e|fica|parece) azul(?: de dia| durante o dia)?|a cor do ceu e azul", "", "O ar espalha a luz do Sol em todas as direções, e espalha muito mais a luz azul do que a vermelha. Por isso vemos azul para onde olhamos no céu.", "Dispersão de Rayleigh"),
+        why("(?:o ceu|o sol|o por do sol) (?:e|fica) (?:vermelho|laranja|alaranjado|avermelhado)(?: (?:n?o (?:por do sol|fim da tarde|entardecer|amanhecer|nascer do sol)|de tarde|a tarde|de tardinha))?", "", "No fim da tarde a luz do Sol atravessa mais ar até chegar a nós. No caminho, boa parte do azul se espalha para outros lados, e sobram o amarelo, o laranja e o vermelho.", "Dispersão de Rayleigh"),
+        why("(?:o mar|a agua do mar|o oceano|a agua dos oceanos) (?:e|fica) salgad[oa]|(?:o mar|a agua do mar|o oceano) tem sal|os (?:mares|oceanos) sao salgados", "", "A chuva desgasta as rochas, e os rios levam os sais até o mar. A água evapora, mas o sal fica, e foi se acumulando. Fontes quentes do fundo do oceano também contribuem.", "Água do mar"),
+        why("as (?:folhas|plantas)(?: das (?:plantas|arvores))? sao verdes|a (?:folha|planta|grama) e verde", "", "As folhas têm clorofila, um pigmento que absorve principalmente a luz azul e a vermelha e absorve menos a verde. É esse verde que chega aos nossos olhos.", "Clorofila"),
+        why("(?:o gato|os gatos|um gato|gatos?) (?:ronrona|ronronam|faz ronrom|fazem ronrom)", "", "Os gatos costumam ronronar de satisfação, e o som vem de vibrações ligadas à laringe. Os cientistas ainda discutem como ele é produzido.", "Ronrom"),
+        why("${WE}(?:sonha|sonhamos|sonham|sonho)|existem (?:os )?sonhos", "os sonhos", "Os sonhos acontecem geralmente na fase REM do sono, quando o cérebro está muito ativo. Para alguns cientistas, são um subproduto dessa atividade.", "Sonho"),
+        why("${WE}(?:boceja|bocejamos|bocejam|bocejo)", "o bocejo", "Ainda não há acordo entre os cientistas: já propuseram cerca de vinte razões. O que se sabe é que o bocejo aparece mais com sono, cansaço ou tédio, e que ver alguém bocejar dá vontade de bocejar.", "Bocejo"),
+        why("${WE}(?:soluca|solucamos|solucam|soluco)|${WE}(?:tem|temos|tenho|da|fica com) soluco", "o soluco|solucos", "O soluço é uma contração involuntária do diafragma, o músculo da respiração. O ar entra depressa e a glote, na garganta, se fecha logo depois: é isso que faz o som.", "Soluço"),
+        why("${WE}(?:espirra|espirramos|espirram|espirro)", "o espirro", "O espirro costuma ser uma reação à irritação do nariz, por poeira ou pólen, por exemplo. O ar sai com força para expulsar o que incomoda.", "Espirro"),
+        why("${WE}(?:sua|suamos|suam|suo|transpira|transpiramos|transpiram)", "o suor", "Suamos principalmente para controlar a temperatura. Quando o suor evapora, ele leva calor da pele e o corpo esfria.", "Suor"),
+        why("(?:o sangue|nosso sangue) e vermelho", "", "O sangue é vermelho por causa da hemoglobina, a proteína com ferro que transporta o oxigênio nos glóbulos vermelhos.", "Hemácia"),
+        why("os flamingos (?:sao|ficam) (?:cor de )?(?:rosas?|vermelhos|cor-de-rosa)|o flamingo e (?:cor de )?rosa", "", "A cor dos flamingos vem da comida: algas e camarões têm carotenos, pigmentos que tingem as penas.", "Flamingo"),
+        why("as abelhas (?:fazem|produzem) (?:o )?mel|(?:e|o mel e) (?:feito|produzido) o mel|o mel e (?:feito|produzido)", "", "As abelhas colhem o néctar das flores, processam com suas enzimas e guardam nos favos. O mel serve de alimento para elas.", "Mel"),
+        // o tempo e a Terra
+        why("(?:se forma|se formam|surge|aparece|acontece|nasce) o arco[- ]iris|o arco[- ]iris (?:se forma|aparece|surge|acontece)|existe (?:o )?arco[- ]iris", "o arco[- ]iris", "A luz do Sol entra nas gotas de água do ar, se desvia, reflete dentro delas e sai separada em cores. Para ver, o Sol precisa estar atrás de você.", "Arco-íris"),
+        why("chove|(?:se forma|acontece) a chuva|a chuva (?:se forma|acontece|cai)", "a chuva", "A água evapora e vira vapor no ar. Lá em cima o vapor se condensa em gotículas, que se juntam e crescem até ficarem pesadas o bastante para cair.", "Chuva"),
+        why("(?:se formam|acontecem|caem|existem) (?:os )?(?:raios|relampagos)|(?:os )?(?:raios|relampagos) (?:se formam|acontecem|caem)|se forma um raio", "(?:os )?(?:raios|relampagos)", "Dentro das nuvens de tempestade as cargas elétricas se separam: positivas em cima, negativas no meio. Quando a diferença fica grande demais, acontece a descarga elétrica, que é o raio.", "Raio (meteorologia)"),
+        why("(?:o trovao|os trovoes) (?:faz|fazem) (?:tanto )?barulho|(?:acontece|se forma|existe) o trovao|o trovao (?:acontece|se forma)|troveja", "(?:o trovao|os trovoes|o barulho do trovao)", "O raio aquece o ar no caminho, e esse ar se expande tão depressa que cria uma onda de choque. O trovão é o som dessa onda.", "Trovão"),
+        why("(?:existem|acontecem|ocorrem|temos|ha) (?:as )?(?:quatro )?estacoes(?: do ano)?|as estacoes do ano (?:existem|acontecem|mudam)|(?:existe|faz) (?:o )?(?:verao e (?:o )?inverno|inverno e (?:o )?verao)", "as estacoes(?: do ano)?", "O eixo da Terra é inclinado. Ao longo do ano, cada hemisfério fica mais voltado para o Sol numa época e menos na outra: por isso é verão num deles e inverno no outro.", "Estação do ano"),
+        why("(?:existe|existem|acontece|acontecem|temos|ha|tem) (?:o )?dia e (?:a )?noite|(?:fica de|existe a|existe) noite|anoitece|escurece", "o dia e a noite", "A Terra gira em torno de si mesma. O lado voltado para o Sol tem dia, e o outro tem noite.", "Noite"),
+        why("(?:existem|acontecem|ocorrem) (?:as )?mares|(?:existe|acontece) a mare|a mare (?:sobe|enche|baixa)(?: e (?:desce|baixa))?|o mar sobe e desce", "(?:as mares|a mare)", "As marés acontecem principalmente porque a Lua e o Sol atraem a Terra com força diferente em cada ponto. Com o giro da Terra, o nível do mar sobe e desce.", "Maré"),
+        why("o gelo (?:flutua|boia)(?: na agua)?", "", "O gelo é menos denso que a água: ao congelar, as moléculas ficam mais afastadas e ocupam mais espaço. Por isso ele flutua.", "Gelo"),
+        why("(?:os navios|o navio|um navio|os barcos|o barco|um barco) (?:flutuam?|boiam?|nao afundam?)", "", "O navio empurra muita água para os lados, e a água o empurra para cima com uma força igual ao peso da água deslocada. É o empuxo: se ele se iguala ao peso do navio, o navio flutua.", "Impulsão"),
+        why("(?:os avioes|o aviao|um aviao) (?:voam?|nao cai|nao caem|(?:consegue|conseguem) voar)", "", "Os motores levam o avião para a frente, e o ar que passa pelas asas cria uma força para cima, a sustentação. Quando ela é maior que o peso, o avião sobe.", "Sustentação (aerodinâmica)"),
+        why("(?:acontecem?|ocorrem?|existem?|ha|tem|surgem?) (?:os |um )?(?:terremotos?|tremores de terra)|(?:os terremotos|o terremoto|um terremoto) (?:acontecem?|ocorrem?)|a terra treme", "(?:os )?terremotos?|o terremoto|um terremoto", "A superfície da Terra é dividida em placas que se movem devagar. Quando as rochas de uma falha deslizam de repente, a energia acumulada se solta e o chão treme.", "Sismo"),
+        why("(?:se formam?|surgem?|nascem?|existem?|acontecem?) (?:os |um |o )?vulc(?:ao|oes)|(?:os vulcoes|um vulcao|o vulcao) (?:se formam?|surgem?|entram? em erupcao|explodem?)", "(?:os vulcoes|um vulcao)", "O magma, que é rocha derretida, sobe do interior da Terra junto com gases e escapa para a superfície. O material que sai se acumula e forma o vulcão.", "Vulcão"),
+        // o céu
+        why("(?:acontece|ocorre|se forma|funciona) (?:o |um )?eclipse (?:solar|do sol)|(?:o |um )?eclipse (?:solar|do sol) (?:acontece|ocorre)", "(?:o |um )?eclipse (?:solar|do sol)", "No eclipse solar, a Lua passa entre a Terra e o Sol e esconde a luz dele numa faixa da Terra. Só acontece na lua nova.", "Eclipse solar"),
+        why("(?:acontece|ocorre|se forma|funciona) (?:o |um )?eclipse (?:lunar|da lua)|(?:o |um )?eclipse (?:lunar|da lua) (?:acontece|ocorre)", "(?:o |um )?eclipse (?:lunar|da lua)", "No eclipse lunar, a Terra fica entre o Sol e a Lua, e a Lua passa pela sombra da Terra.", "Eclipse lunar"),
+        why("a lua (?:muda de (?:fase|forma)|tem fases)|(?:existem|acontecem) as fases da lua", "as fases da lua", "A Lua gira em torno da Terra, e a parte iluminada que vemos daqui vai mudando conforme a posição dela em relação ao Sol. O ciclo leva pouco mais de 29 dias.", "Fases da Lua"),
+        why("plutao (?:nao e (?:mais )?(?:um |considerado (?:um )?)?planeta|deixou de ser (?:um )?planeta)", "", "Em 2006 a União Astronômica Internacional definiu o que é um planeta, e uma das condições é dominar a própria órbita. Plutão não cumpre essa, e virou planeta anão.", "Plutão"),
+        why("as estrelas (?:piscam|cintilam)", "", "A luz das estrelas atravessa a atmosfera da Terra, que muda o tempo todo e desvia um pouco essa luz. Vistas daqui, elas parecem piscar.", "Cintilação (astronomia)"),
+        why("(?:os dinossauros|o dinossauro) (?:foram extintos|(?:se )?extinguiram|morreram|desapareceram|sumiram|acabaram|entraram em extincao|foi extinto)", "a extincao dos dinossauros", "A explicação mais aceita é o impacto de um asteroide na Terra, há cerca de 66 milhões de anos.", "Extinção do Cretáceo-Paleogeno"),
+        // no dia a dia
+        why("(?:as vacinas|a vacina|uma vacina) (?:funcionam?|protegem?|agem?|age)|funcionam? (?:as |a |uma )?vacinas?", "", "A vacina apresenta ao corpo um micróbio enfraquecido ou morto, ou uma parte dele. O sistema imunológico aprende a reconhecê-lo e guarda essa memória, para se defender mais rápido depois.", "Vacina"),
+        why("(?:o |um )?(?:forno de )?micro-?ondas (?:funciona|esquenta(?: a comida)?|aquece(?: a comida)?)|funciona (?:o |um )?(?:forno de )?micro-?ondas", "", "O forno cria ondas que fazem as moléculas de água da comida girar bilhões de vezes por segundo. O atrito entre elas gera o calor.", "Forno de micro-ondas"),
     )
 
     fun answer(question: String): Answer? {

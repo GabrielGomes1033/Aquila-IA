@@ -63,6 +63,27 @@ class KnownTest {
             assertNull(q, Known.answer(q))
     }
 
+    @Test fun explainsCommonWhys() {
+        for ((question, wanted) in listOf(
+            "Por que o céu é azul?" to "espalha", "porque o mar é salgado" to "rios", "por que as folhas das árvores são verdes?" to "clorofila", "por que a gente sonha?" to "REM", "por que bocejamos?" to "Ainda não há acordo",
+            "como os aviões voam?" to "sustentação", "como se forma o arco-íris?" to "gotas", "o que causa as marés?" to "Lua", "o que causa os terremotos?" to "placas", "por que existem as estações do ano?" to "inclinado",
+            "como funciona o micro-ondas?" to "água", "como acontece um eclipse lunar?" to "sombra", "por que Plutão deixou de ser planeta?" to "2006", "como os dinossauros morreram?" to "asteroide", "por que chove?" to "vapor",
+            "por que temos soluço?" to "diafragma", "por que anoitece?" to "gira", "como as abelhas fazem mel?" to "néctar", "por que os navios não afundam?" to "empuxo", "como funcionam as vacinas?" to "imunológico",
+        )) {
+            assertEquals(question, Kind.SEARCH, Sorter.kind(question, false))
+            val a = answers(never, local = true).ask(Question(question), Lang.PT, now)
+            assertTrue("$question: ${a.text}", wanted in a.text)
+        }
+        for (q in listOf("por que o céu de Marte é vermelho?", "por que o mar é azul?", "por que o Mar Morto é salgado?", "por que as folhas caem?", "por que o gato mia?", "como fazer um avião de papel?", "por que o avião caiu?", "por que não chove?",
+            "por que não chove em Recife?", "como fazer mel?", "por que a vacina dói?", "por que existe?", "por que existe vida na Terra?", "por que eu estou triste?", "como funciona um eclipse?", "por que a cebola faz chorar?", "quando chove?", "por que o Titanic afundou?"))
+            assertNull(q, Known.answer(q))
+    }
+
+    // um fato não pode esconder outro, e nada vai para a tela sem fonte
+    @Test fun everyFactIsShortAndHasASource() {
+        for (fact in Known.FACTS) assertTrue(fact.text, fact.text.length in 15..260 && fact.text.endsWith(".") && fact.article.isNotBlank())
+    }
+
     @Test fun onlyShowsWhatLooksLikeAnAnswer() {
         fun shows(q: String, title: String, text: String) = Direct.answers(q, page(title, text), text)
         assertFalse(shows("por que o céu é azul?", "Céu Azul", "Céu Azul é um município brasileiro localizado na região oeste do estado do Paraná."))
@@ -86,15 +107,15 @@ class KnownTest {
     }
 
     @Test fun saysWhenThereIsNoDirectAnswer() {
-        val phone = Phone(hasWiki = true, pages = listOf(page("Céu Azul", "Céu Azul é um município do Paraná.")))
-        val sky = answers(never, phone, local = true).ask(Question("por que o céu é azul?"), Lang.PT, now)
-        assertTrue(sky.text, sky.text.startsWith("Não encontrei uma resposta direta") && "município" !in sky.text && "Céu Azul" !in sky.text)
+        val phone = Phone(hasWiki = true, pages = listOf(page("Mar Azul", "Mar Azul é um município do litoral.")))
+        val sky = answers(never, phone, local = true).ask(Question("por que o mar é azul?"), Lang.PT, now)
+        assertTrue(sky.text, sky.text.startsWith("Não encontrei uma resposta direta") && "município" !in sky.text && "Mar Azul" !in sky.text)
         assertTrue(sky.sources.isEmpty())
         val elephant = answers(never, Phone(hasWiki = true, pages = listOf(page("Elefante", "Elefantes são grandes mamíferos."))), local = true).ask(Question("quanto pesa um elefante?"), Lang.PT, now)
         assertTrue(elephant.text, elephant.text.startsWith("Não encontrei uma resposta direta") && "\"Elefante\"" in elephant.text)
         assertEquals(1, elephant.sources.size)
         // com o modelo, quem julga é ele
-        assertEquals("Resposta do modelo.", answers(never, Phone(true, true, phone.pages), local = true).ask(Question("por que o céu é azul?"), Lang.PT, now).text)
+        assertEquals("Resposta do modelo.", answers(never, Phone(true, true, phone.pages), local = true).ask(Question("por que o mar é azul?"), Lang.PT, now).text)
     }
 
     @Test fun refusedIsNotBusy() {

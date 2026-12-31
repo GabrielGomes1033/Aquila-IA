@@ -20,8 +20,8 @@ android {
         applicationId = "ai.aquila.celular"
         minSdk = 26
         targetSdk = 36
-        versionCode = 26
-        versionName = "0.14.2"
+        versionCode = 27
+        versionName = "0.14.3"
         buildConfigField("String", "MICROSOFT", "\"${store("microsoft.cliente")}\"")
         ndk { abiFilters += "arm64-v8a" }
     }

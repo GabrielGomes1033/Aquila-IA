@@ -177,3 +177,34 @@ quando acabou a União Soviética?|1991
 em que ano foi a revolução russa?|1917
 quando foi lançada a bomba de Hiroshima?|6 de agosto de 1945
 quando a ONU foi criada?|1945
+# --- 30 de "por que" e "como", escritas antes do código da 0.14.3
+por que o céu fica vermelho no pôr do sol?|dispers|espalh
+por que o mar tem sal?|rios|rochas
+por que a água do mar é salgada?|rios|rochas
+por que as plantas são verdes?|clorofila
+por que os gatos ronronam?|laringe|m[uú]scul
+por que a gente sonha?|n[aã]o se sabe|cient
+por que bocejamos?|n[aã]o se sabe|cient
+por que temos soluço?|diafragma
+como se forma o arco-íris?|got
+por que chove?|got|vapor
+como se formam os raios?|el[eé]tric
+por que o trovão faz barulho?|ar
+por que existem as estações do ano?|inclina
+por que existe dia e noite?|rota[cç]
+o que causa as marés?|lua
+por que o gelo flutua?|dens
+como os navios flutuam?|empuxo|dens
+por que acontecem terremotos?|placas
+como se forma um vulcão?|magma
+como acontece um eclipse solar?|lua
+por que a lua muda de fase?|ilumina
+por que Plutão não é mais um planeta?|2006|[oó]rbita
+como os dinossauros foram extintos?|asteroide|impacto
+por que a cebola faz chorar?|g[aá]s|enxofre
+por que os flamingos são rosa?|aliment|carot
+por que o sangue é vermelho?|hemoglobina
+por que suamos?|temperatura
+por que as estrelas piscam?|atmosf
+como funcionam as vacinas?|imun
+como funciona o micro-ondas?|[aá]gua
