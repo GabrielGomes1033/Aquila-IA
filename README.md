@@ -97,6 +97,7 @@ se não houver, usa o modo offline.
 | --- | --- | --- |
 | Groq (`gpt-oss-20b` planeja, `gpt-oss-120b` responde) | IA | grátis, sem cartão: https://console.groq.com/keys |
 | Wikipédia | fatos | não precisa |
+| Wikidata | um dado só, quando a ficha do artigo não tem (`Facts.kt`, edição da loja) | não precisa |
 | Open-Meteo | tempo, sem IA | não precisa |
 | Tavily | notícias, preços | opcional, 1.000 buscas/mês: https://app.tavily.com |
 
@@ -146,7 +147,7 @@ No menu, baixe por Wi-Fi o modelo (Gemma 4 E2B, 2,5 GB) e uma Wikipédia em port
 Em `app/src/main/java/ai/aquila/celular`: `Command.kt` e `WhenParser.kt` entendem a frase, `Brain.kt` decide a
 ação, `Reminders.kt` guarda e dispara os lembretes, `Voice.kt` ouve e fala, `OwnVoice.kt` gera a voz da AQUILA, `Answers.kt` pesquisa e responde,
 `Weather.kt` faz a previsão, `SavedAnswers.kt` guarda as respostas, `Secrets.kt` cifra as chaves. `Habits.kt` anota e sugere, `Packs.kt` baixa os pacotes,
-`PhoneOffline.kt` usa a Wikipédia e o modelo locais, `Article.kt` tira o texto dos artigos.
+`PhoneOffline.kt` usa a Wikipédia e o modelo locais, `Article.kt` tira o texto dos artigos, `Facts.kt` lê a ficha do artigo e o Wikidata.
 
 Bibliotecas: `libkiwix` (GPL-3.0), `espeak-ng` (GPL-3.0), `onnxruntime-android` (MIT) e `litertlm-android` (Apache-2.0). Para uso próprio não muda nada; para distribuir o
 aplicativo, a GPL-3.0 exige oferecer também o código-fonte.

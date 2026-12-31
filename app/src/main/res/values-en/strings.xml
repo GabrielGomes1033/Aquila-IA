@@ -130,7 +130,7 @@
     <string name="exact_open">Allow exact alarms</string>
     <string name="policy">Privacy policy</string>
     <string name="about">About</string>
-    <string name="about_text">AQUILA %1$s, free software under the GPL-3.0 license, with no warranty.\n\nThird-party texts, data and programs:\nWikipedia: CC BY-SA 4.0 · Open-Meteo: CC BY 4.0 · Gemma 4: Apache 2.0\nlibkiwix, libzim: GPL-3.0 · espeak-ng: GPL-3.0 · Voice: Canora Portuguese, Kokoro-82M: Apache 2.0 · ONNX Runtime: MIT\nLiteRT-LM, Kotlin, AndroidX, Guava, Gson: Apache 2.0</string>
+    <string name="about_text">AQUILA %1$s, free software under the GPL-3.0 license, with no warranty.\n\nThird-party texts, data and programs:\nWikipedia: CC BY-SA 4.0 · Wikidata: CC0 · Open-Meteo: CC BY 4.0 · Gemma 4: Apache 2.0\nlibkiwix, libzim: GPL-3.0 · espeak-ng: GPL-3.0 · Voice: Canora Portuguese, Kokoro-82M: Apache 2.0 · ONNX Runtime: MIT\nLiteRT-LM, Kotlin, AndroidX, Guava, Gson: Apache 2.0</string>
     <string name="about_contact">\nContact: %1$s</string>
     <string name="source_code">Source code</string>
     <string name="report">⚑ Report answer</string>

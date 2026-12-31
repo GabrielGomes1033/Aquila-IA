@@ -17,7 +17,7 @@ O que ela faz:
 • Pede músicas ao seu aplicativo de música
 • Cria alarmes, timers e lembretes: "me lembra de pagar a conta amanhã às 9"
 • Diz a previsão do tempo da cidade que você informar
-• Responde perguntas com a Wikipédia e mostra a fonte
+• Responde perguntas com a Wikipédia e o Wikidata e mostra a fonte
 • Adapta o jeito de conversar: despojado, neutro ou formal
 • Tem um perfil para cada pessoa, com nick próprio. PIN e conta Google são opcionais
 
@@ -50,7 +50,7 @@ What it does:
 • Asks your music app for songs
 • Sets alarms, timers and reminders: "remind me to pay the bill tomorrow at 9"
 • Tells the weather for the city you name
-• Answers questions using Wikipedia and shows the source
+• Answers questions using Wikipedia and Wikidata and shows the source
 
 Privacy:
 • No mandatory sign-up, no ads, no tracking

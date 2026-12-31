@@ -58,7 +58,7 @@ object Article {
         return out.toString().trim()
     }
 
-    private fun decode(text: CharSequence) = Regex("&(#x?[0-9a-fA-F]+|[a-z]+);").replace(text) { m ->
+    fun decode(text: CharSequence) = Regex("&(#x?[0-9a-fA-F]+|[a-z]+);").replace(text) { m ->
         when (val name = m.groupValues[1]) {
             "nbsp" -> " "; "amp" -> "&"; "lt" -> "<"; "gt" -> ">"; "quot" -> "\""
             else -> {

@@ -10,11 +10,11 @@ Você assina estas declarações. Confira cada uma antes de enviar, porque os te
 
 | Tipo de dado | Coletado | Obrigatório | Para quê | Por que declarar |
 | --- | --- | --- | --- | --- |
-| Atividade no app: histórico de pesquisa no app | sim | não | funcionalidade do app | termos vão para a Wikipédia; a cidade vai para o Open-Meteo |
+| Atividade no app: histórico de pesquisa no app | sim | não | funcionalidade do app | termos vão para a Wikipédia e o Wikidata; a cidade vai para o Open-Meteo |
 | Atividade no app: outro conteúdo gerado pelo usuário | sim | não | funcionalidade do app | pergunta e resposta denunciadas vão para o formulário |
 | Áudio: gravações de voz ou som | sim, processamento temporário | não | funcionalidade do app | quem recebe é o serviço de voz do Android. Declarar é a opção cautelosa |
 
-**Compartilhado:** a Wikipédia e o Open-Meteo recebem os dados por uma ação que a pessoa pede. O formulário tem uma exceção
+**Compartilhado:** a Wikipédia, o Wikidata e o Open-Meteo recebem os dados por uma ação que a pessoa pede. O formulário tem uma exceção
 para esse caso; leia a definição na tela antes de responder.
 
 O nome, o nick e o ID do perfil e o e-mail da conta escolhida ficam só no aparelho, e por isso não contam como coletados. Confira a definição na tela.

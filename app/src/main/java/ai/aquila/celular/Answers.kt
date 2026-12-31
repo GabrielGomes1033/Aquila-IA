@@ -162,6 +162,12 @@ class Answers(
         val pt = lang == Lang.PT
         val before = history.lastOrNull()?.takeIf { FOLLOW_UP.containsMatchIn(fold(question.text)) }?.let { "Conversa anterior: ${it.first} ${it.second.take(300)}\n\n" }.orEmpty()
         val words = keywords(question.text)
+        if (online && pt) try {
+            Facts(http).answer(question.text, now)?.let { return it }
+        } catch (_: IOException) {
+            // a busca comum tenta de novo e explica o problema
+        } catch (_: JSONException) {
+        }
         var talk = false
         val documents = if (!offline.hasWiki && !online) emptyList() else {
             val title = (if (offline.hasModel) offline.generate(TITLE_PROMPT, "${before}Pergunta: ${question.text}", 40) else null)
@@ -170,7 +176,10 @@ class Answers(
             if (talk) emptyList() else {
                 // o modelo sugere o título em português; em inglês valem as palavras da pergunta
                 val found = if (!online) emptyList() else try {
-                    wikipedia(if (pt) title else words, lang).take(2)
+                    wikipedia(if (pt) title else words, lang, strict = true).take(2)
+                } catch (_: BusyException) {
+                    problem = if (pt) "A Wikipédia está ocupada agora. Tente de novo daqui a pouco." else "Wikipedia is busy right now. Try again in a moment."
+                    emptyList()
                 } catch (_: IOException) {
                     problem = if (pt) "Não consegui acessar a internet agora." else "I couldn't reach the internet right now."
                     emptyList()
@@ -282,11 +291,14 @@ class Answers(
         }
     }
 
-    private fun wikipedia(terms: String, lang: Lang): List<Document> {
+    /** Com [strict], a falta de resposta do serviço não passa por "nada encontrado". */
+    private fun wikipedia(terms: String, lang: Lang, strict: Boolean = false): List<Document> {
         val result = http.send("https://${lang.name.lowercase()}.wikipedia.org/w/api.php?" + query(
             "action" to "query", "format" to "json", "formatversion" to "2", "generator" to "search", "gsrsearch" to terms, "gsrlimit" to "3",
             "prop" to "extracts|info", "inprop" to "url", "explaintext" to "1", "exintro" to "1", "exlimit" to "3",
         ), null, null)
+        // a busca ocupada vem com código 200 e um erro no texto
+        if (strict && (result.code != 200 || JSONObject(result.body).has("error"))) throw BusyException()
         if (result.code != 200) return emptyList()
         val pages = JSONObject(result.body).optJSONObject("query")?.optJSONArray("pages") ?: return emptyList()
         return (0 until pages.length()).map { pages.getJSONObject(it) }.sortedBy { it.optInt("index") }
