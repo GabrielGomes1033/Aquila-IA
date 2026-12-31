@@ -97,7 +97,7 @@ O dono definiu quatro etapas (voz e ações; banco e pesquisa; offline; aprendiz
 | # | Funcionalidade | Validação |
 | --- | --- | --- |
 | F01 | Abrir aplicativos, música, alarmes, timers | testes; celular, etapa 1 (2026-12-29) |
-| F02 | Lembretes com repetição, vários horários e mudança posterior | testes; celular 0.12.2 e 0.13.1. A pontualidade é outro item: P08 |
+| F02 | Lembretes com repetição, vários horários e mudança posterior | testes; celular 0.12.2 e 0.13.1. Pontualidade medida na 0.14.3, com a permissão ligada: P08 |
 | F03 | "Alarme às 3" pergunta manhã ou tarde | testes; celular 0.13.1, aprovado pelo dono |
 | F04 | Classificação em conversa, pesquisa ou ação | testes com frases reais; celular 0.13.0 |
 | F05 | Continuação do assunto ("onde ele nasceu?", "cancela") | testes; celular 0.13.0 |
@@ -315,12 +315,13 @@ O histórico resolvido também está aqui, para que as tentativas ruins não se 
 - **O que falta:** sem o modelo, "por que" e "como" fora da lista da 0.14.3 quase sempre viram aviso.
 - **Risco de regressão:** apertar demais o filtro esconde trechos bons.
 
-#### P08. Lembrete atrasado: ALTO, PARCIAL
+#### P08. Lembrete atrasado: ALTO, RESOLVIDO com a permissão ligada; sem ela, ainda pode atrasar
 - **Sintomas:** um lembrete de 2 minutos atrasou 90 segundos.
 - **Causa:** sem a permissão de alarme exato, o Android usa uma janela de até 1 hora. A edição loja não usa `USE_EXACT_ALARM`, que a loja reserva a relógios e calendários.
 - **Solução:** pedir `SCHEDULE_EXACT_ALARM` no primeiro lembrete (0.12.2).
 - **Arquivos:** `Reminders.kt`, `MainActivity.kt`, `app/src/loja/AndroidManifest.xml`.
-- **Estado:** pontualidade com a permissão ligada: **NÃO VERIFICADO**. Depende do dono (N01).
+- **Medição (2026-12-31, 0.14.3, S22, permissão ligada):** três lembretes, de 4, 7 e 11 minutos, com a tela apagada e o repouso profundo forçado por comando (`dumpsys deviceidle`, bateria simulada). Dispararam de 0,03 a 0,04 s depois da hora marcada, pelo registro do sistema.
+- **Não medido:** a mesma prova com a permissão desligada, esperas de horas, depois de reiniciar o celular, e o som ouvido por uma pessoa (N01).
 
 #### P22. Erros 4xx apareciam como "ocupada": BAIXO, RESOLVIDO (0.14.1)
 - **Causa:** no modo estrito, `Answers.wikipedia` trata qualquer código diferente de 200 como `BusyException`.
@@ -618,7 +619,7 @@ bash ./gradlew :app:testPessoalDebugUnitTest
 
 | ID | Descrição | Prioridade | Impacto | Depende de | Arquivos | Próxima ação | Validação |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| N01 | Pontualidade dos lembretes (P08) | ALTA | função principal | dono ligar a permissão | `Reminders.kt` | lembrete de 2 min com a permissão ligada | avisar no minuto certo, com a tela apagada |
+| N01 | Resto da pontualidade dos lembretes (P08) | MÉDIA | função principal | dono, para reiniciar o celular | `Reminders.kt` | lembrete marcado antes de reiniciar, e outro de um dia para o outro | avisar no minuto certo, com som |
 | N02 | Cópia da chave de assinatura | ALTA | perda impede atualizar | dono | fora do repositório | confirmar cópia segura. Existência: DESCONHECIDA | dono confirma |
 | N05 | Offline sem teste na 0.14.0 | MÉDIA | promessa da loja | download de 2,5 GB ou mais | `PhoneOffline.kt`, `Packs.kt` | baixar e perguntar em modo avião | resposta com a fonte e a data da Wikipédia |
 | N06 | Imagens da loja antigas (P23) | MÉDIA | ficha incorreta | nada | `loja/imagens` | gerar de novo na versão a publicar | versão certa na tela 4 |
@@ -633,8 +634,8 @@ bash ./gradlew :app:testPessoalDebugUnitTest
 ## 10. PRÓXIMAS ETAPAS
 
 ### Imediato
-1. Confirmar N01, com o dono ligando a permissão.
-2. Confirmar N02.
+1. Confirmar N02.
+2. Completar N01: lembrete depois de reiniciar e de um dia para o outro.
 
 ### Curto prazo
 1. O dono decidiu, em 2026-12-31, seguir sem baixar o modelo nem a Wikipédia: priorize o que funciona sem downloads. N05 espera ele querer.
@@ -712,3 +713,4 @@ As versões sem commit próprio entraram no commit da versão seguinte indicada.
 | 2026-12-31 | 0.14.1, tag `v0.14.1` | lista de fatos conferidos, aviso quando o trecho não responde, P22; medição no repositório; documentos | `Known`, `Direct`, `Answers`, `scripts/medir.sh`, `README.md` | loja 142 aprovados e 1 ignorado; pessoal 141; de 49 para 4 respostas que enganam em 150; aprovada no celular |
 | 2026-12-31 | 0.14.2, tag `v0.14.2` | 25 datas marcantes, sem internet | `Known`, `KnownTest`, `perguntas.txt` | loja 143 aprovados e 1 ignorado; pessoal 141; 24 de 24 perguntas de datas; aprovada no celular |
 | 2026-12-31 | 0.14.3, tag `v0.14.3` | 33 explicações de "por que" e "como", sem internet | `Known`, `KnownTest`, `perguntas.txt` | loja 145 aprovados e 1 ignorado; pessoal 141; aprovada no celular |
+| 2026-12-31 | sem versão nova | medição da pontualidade dos lembretes, P08 | `HANDOFF.md` | três lembretes na hora, com a tela apagada e a permissão ligada |
