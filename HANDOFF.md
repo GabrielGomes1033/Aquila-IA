@@ -30,9 +30,9 @@ Documento de transferência de contexto para qualquer IA ou pessoa que assuma o 
 | Público-alvo | Falantes de português do Brasil; o inglês é atendido em parte. A declaração sugerida para a loja é 18 anos ou mais |
 | Tecnologias | Kotlin, Android Views (sem Compose), SQLite, espeak-ng (C, via NDK), ONNX Runtime, LiteRT-LM, libkiwix |
 | Plataforma | Android 8.0 ou mais novo (minSdk 26, targetSdk 36), só arm64-v8a |
-| Versão atual | 0.14.0 (versionCode 24) |
-| Branch atual | `fix/conversa-vs-pesquisa`, igual a `main`. O código da 0.14.0 é o commit `b219cbe`, tag `v0.14.0`; depois dele só entrou este documento |
-| Repositório público | endereço em `loja.properties`, campo `codigo`. A 0.14.0 é o commit `21435d6`, com a mesma árvore de arquivos de `b219cbe` |
+| Versão atual | 0.14.1 (versionCode 25), testada, instalada no celular e aprovada pelo dono em 2026-12-31 |
+| Branch atual | `fix/conversa-vs-pesquisa`, igual a `main`. O código da 0.14.1 está na tag `v0.14.1` |
+| Repositório público | endereço em `loja.properties`, campo `codigo`. A 0.14.1 é o commit "AQUILA 0.14.1", com a mesma árvore de arquivos da tag `v0.14.1` |
 | Licença | GPL-3.0, exigida pela `libkiwix` |
 | Última auditoria | 2026-12-31 |
 
@@ -104,7 +104,7 @@ O dono definiu quatro etapas (voz e ações; banco e pesquisa; offline; aprendiz
 | F06 | Contas no celular | testes; celular 0.12.2 |
 | F07 | Previsão do tempo e hora em outras cidades | testes; celular 0.12.2 |
 | F08 | Resposta direta com ficha da Wikipédia e Wikidata (loja, português, com internet) | testes; medição real; celular 0.14.0, aprovada pelo dono |
-| F09 | Aviso de Wikipédia ocupada | só testes, com respostas simuladas |
+| F09 | Aviso de Wikipédia ocupada, separado de pedido recusado | só testes, com respostas simuladas |
 | F10 | Voz própria embutida | celular 0.12.1 (medição de limpeza do som); em uso desde então |
 | F11 | Baixar o volume de outros apps durante a fala | testes; celular 0.13.1, aprovado pelo dono |
 | F12 | Perfis com nome, nick, ID, PIN opcional e conta Google | testes; celular 0.9.0 e 0.10.0 |
@@ -112,6 +112,8 @@ O dono definiu quatro etapas (voz e ações; banco e pesquisa; offline; aprendiz
 | F14 | Aprendizado de costumes, com consentimento | testes; aceito na etapa 4 |
 | F15 | Denúncia de resposta por formulário | testes; envio real a partir do celular na 0.7.1 |
 | F16 | Menu rápido | celular: 0,12 s na 0.11.2, contra cerca de 1,9 s antes |
+| F18 | Lista de superlativos e quantidades, também sem internet (0.14.1) | testes; medição real; celular 0.14.1, aprovada pelo dono |
+| F19 | Aviso quando nenhum trecho responde, sem o modelo e em português (0.14.1) | testes; medição real; celular 0.14.1, aprovada pelo dono |
 | F17 | Instalador do Windows em um clique | usado no Windows. A versão Linux só foi testada no WSL |
 
 ### 3.2 Funcionalidades em desenvolvimento
@@ -125,8 +127,6 @@ O dono definiu quatro etapas (voz e ações; banco e pesquisa; offline; aprendiz
 | Interface em inglês | PARCIAL | textos e comandos existem; a voz própria e a resposta direta (F08) são só em português |
 
 ### 3.3 Funcionalidades pendentes
-- Perguntas de superlativo e quantidade ("maior país do mundo", "quantos ossos").
-- Aviso honesto quando o artigo achado não responde à pergunta.
 - Resposta direta usando a Wikipédia baixada.
 - Ligar e mandar mensagem. Hoje são reconhecidos e recusados com explicação. O plano exige confirmação antes de qualquer envio.
 - Conexão com o projeto do PC.
@@ -136,9 +136,8 @@ O dono definiu quatro etapas (voz e ações; banco e pesquisa; offline; aprendiz
 
 | Item | Comportamento | Detalhe |
 | --- | --- | --- |
-| Perguntas que não são de um dado só | mostra um trecho que não responde, às vezes de outro assunto | P05 |
+| Perguntas que não são de um dado só, sem o modelo | diz que não achou resposta direta; em poucos casos ainda mostra um trecho incompleto | P05 |
 | Lembretes sem a permissão de alarme exato | podem atrasar | P08 |
-| Erros 4xx da Wikipédia | aparecem como "está ocupada" | P22 |
 
 ### 3.5 Infraestrutura
 
@@ -190,6 +189,7 @@ Executados de novo na auditoria, em `b219cbe`, sem reaproveitar resultados anter
 | pessoal | 141 | 141 | 0 | 0 |
 
 - As duas edições compartilham 126 testes. Só da loja: `FactsTest` (4), `StoreTest` (5) e `StoreImages` (2, que geram imagens). Só da pessoal: `AnswersTest` (15).
+- **0.14.1 (2026-12-31):** loja 143 testes, 142 aprovados e 1 ignorado; pessoal 141 testes, 141 aprovados. A tabela acima é a da auditoria, na 0.14.0. O ignorado é `Medicao`, que só roda por `scripts/medir.sh`. `KnownTest` (5) é só da loja.
 - Lint da loja, no pacote 0.14.0: 0 erros e 24 avisos. Dez são `ApplySharedPref`; nenhum impede o build.
 - Lint da pessoal na 0.14.0: NÃO VERIFICADO.
 
@@ -203,7 +203,21 @@ Executados de novo na auditoria, em `b219cbe`, sem reaproveitar resultados anter
 - A contagem automática da 0.14.0 deu 82 de 100. Três foram somadas à mão, porque a resposta estava certa e o padrão esperado estava errado.
 - O 39 é um pouco otimista: dois casos foram corrigidos depois de vistos.
 - Três acertos são por sorte, com a resposta num artigo de outro assunto.
-- O roteiro da medição **não está no repositório** (N11).
+
+**Medição da 0.14.1, automática, com `scripts/medir.sh` (2026-12-31)**
+
+"Engana" é mostrar outra coisa como se fosse a resposta; "avisa" é dizer que não achou.
+
+| Conjunto | 0.14.0: certa / avisa / engana | 0.14.1: certa / avisa / engana |
+| --- | --- | --- |
+| as 60 | 44 / 1 / 15 | 52 / 5 / 3 |
+| as 40 | 38 / 0 / 2 | 36 / 3 / 1 |
+| 50 novas, escritas antes do código | 17 / 1 / 32 | 33 / 17 / 0 |
+| total de 150 | 99 / 2 / 49 | 121 / 25 / 4 |
+
+- Os quatro que sobram em "engana": Cristo Redentor, Tiradentes e Zumbi trazem resposta boa que o padrão esperado não reconhece; "quando foi a independência do Brasil?" mostra um trecho com 1821 e 1825, sem o 7 de setembro.
+- Seis respostas certas da 0.14.0 viraram aviso. Em cinco, o dado estava por acaso num artigo de outro assunto (Mar Morto para "por que o mar é salgado?"). A sexta é "quantos gols fez Pelé?".
+- As 50 novas favorecem a lista: metade é de superlativo ou quantidade, e quem as escreveu também escreveu a lista. Dois ajustes (lâmpada, motor elétrico) foram feitos depois de ver o resultado.
 
 **Sem teste automatizado:** interface em aparelho real, reconhecimento de voz, som da voz própria, modelo de IA, leitura de um arquivo real da Wikipédia offline, downloads reais, confirmação da conta Google.
 
@@ -231,6 +245,13 @@ Não desfaça estas soluções sem um motivo comprovado. Os caminhos curtos são
 - **Resultado:** tabela da seção 3.6.
 - **Validação:** `FactsTest`, medição real e celular.
 - **Dependências:** formato da ficha na Wikipédia em português e propriedades do Wikidata.
+
+### A10. Fatos conferidos e sinal de resposta (0.14.1)
+- **Problema:** a busca acha palavras, não sentido: "maior país do mundo" trazia aeronaves (P05).
+- **Solução:** `Known.kt` tem uma lista curta de fatos que quase não mudam; a pergunta inteira precisa combinar. `Direct.kt` só deixa o trecho aparecer se ele traz o assunto certo e o tipo de dado pedido (número com a coisa contada, data, causa, o mesmo superlativo). Senão, a AQUILA diz que não achou.
+- **Resultado:** tabela da seção 3.6. **Validação:** `KnownTest` e medição real; aprovada no celular pelo dono.
+- **Cuidados:** cada fato foi procurado no artigo citado em 2026-12-31. Girafa e polvo ficaram de fora, porque o artigo não confirmava. Não inclua o que muda (cargos, recordes, prédios). O país mais populoso, a maior cidade e o total de membros da ONU são os que mais podem mudar: confira de tempos em tempos.
+- **Limites:** só em português. Com o modelo baixado, quem julga o trecho é ele.
 
 ### A03. Voz própria no aparelho
 - **Problema:** a voz do Android não tinha identidade, e as primeiras vozes foram reprovadas como robóticas.
@@ -276,12 +297,14 @@ O histórico resolvido também está aqui, para que as tentativas ruins não se 
 
 ### Problemas abertos ou parciais
 
-#### P05. Trecho que não responde à pergunta: MÉDIO, ABERTO
+#### P05. Trecho que não responde à pergunta: MÉDIO, PARCIAL (0.14.1)
 - **Sintomas:** "por que o céu é azul?" traz a cidade de Céu Azul; "maior país do mundo" traz uma lista de aeronaves.
 - **Causa:** a busca acha palavras, não sentido. Sem o modelo de IA, ninguém confere se o trecho responde.
 - **Arquivos:** `Answers.kt` (`local`, `about`).
 - **Tentativa que falhou:** escolher automaticamente a frase "mais parecida" do artigo. Ela **erra com confiança** (deu um inventor errado para o telefone). Não use.
 - **Tentativa parcial:** o filtro `about` barra artigos sem relação de palavras, mas não os de mesmo nome.
+- **Solução (0.14.1):** A10. "Por que o céu é azul?" agora recebe o aviso, sem a cidade.
+- **O que falta:** responder de fato a "por que" e "como" sem o modelo. Hoje quase sempre vira aviso.
 - **Risco de regressão:** apertar demais o filtro esconde trechos bons.
 
 #### P08. Lembrete atrasado: ALTO, PARCIAL
@@ -291,19 +314,19 @@ O histórico resolvido também está aqui, para que as tentativas ruins não se 
 - **Arquivos:** `Reminders.kt`, `MainActivity.kt`, `app/src/loja/AndroidManifest.xml`.
 - **Estado:** pontualidade com a permissão ligada: **NÃO VERIFICADO**. Depende do dono (N01).
 
-#### P22. Erros 4xx aparecem como "ocupada": BAIXO, ABERTO
+#### P22. Erros 4xx apareciam como "ocupada": BAIXO, RESOLVIDO (0.14.1)
 - **Causa:** no modo estrito, `Answers.wikipedia` trata qualquer código diferente de 200 como `BusyException`.
 - **Impacto:** se a Wikipédia bloquear ou mudar a API, a mensagem engana.
 - **Origem:** achado por leitura do código na auditoria. Não foi visto em uso.
+- **Solução:** `RefusedException` em `Answers.kt`: só 429, 5xx e erros de excesso são "ocupada"; o resto diz que a Wikipédia não aceitou o pedido, com o código. Teste em `KnownTest`.
 
 #### P23. Imagens da loja desatualizadas: MÉDIO, ABERTO
 - **Sintomas:** `loja/imagens/tela-4-seus-dados.png` mostra "AQUILA 0.10.0" e licenças sem Wikidata, espeak-ng e ONNX Runtime.
 - **Causa:** as imagens não foram refeitas depois da 0.10.0.
 - **Solução indicada:** `StoreImages` gera as telas em `build/loja`; confira e copie.
 
-#### P24. Documentos com diferenças do código: BAIXO, ABERTO
-- A seção "Perguntas" do `README.md` descreve a edição pessoal ("resposta salva, depois a internet"). Na loja, respostas de perguntas não são salvas, só as de previsão do tempo.
-- `scripts/copia-publica.ps1` se recusa a rodar quando `AQUILA-publico` já existe. Ele só serve para a primeira cópia; o procedimento atual está na seção 8.
+#### P24. Documentos com diferenças do código: BAIXO, PARCIAL
+- RESOLVIDO na 0.14.1: o `README.md` separa as duas edições, e `scripts/copia-publica.ps1` atualiza a cópia pública que já existe. O script foi testado só em clones descartáveis.
 - `AQUILA-celular.apk`, na raiz e fora do Git, é de 2026-12-30 às 08:25. **Não é a 0.14.0.** Compile antes de usar a edição pessoal.
 
 ### Problemas resolvidos
@@ -420,6 +443,7 @@ sequenceDiagram
     participant F as Facts
     participant W as Wikipédia
     participant D as Wikidata
+    A->>A: lista Known (português, também sem internet)
     A->>F: pergunta em português, com internet
     F->>W: acha o artigo de mesmo nome
     F->>W: lê a ficha
@@ -430,7 +454,7 @@ sequenceDiagram
         F-->>A: frase pronta com a fonte
     else sem dado ou com erro
         A->>W: busca comum
-        A-->>A: modelo do celular, se baixado, ou trecho de até 500 letras
+        A-->>A: modelo do celular, se baixado, ou trecho de até 500 letras que passe em Direct, ou aviso
     end
 ```
 
@@ -478,11 +502,11 @@ Rede, modelo e Wikipédia offline rodam fora da linha da tela. `PhoneOffline` de
 │       ├── main/res/           textos em pt e en, ícones
 │       ├── loja/               manifesto e textos só da loja
 │       ├── test/               testes comuns e frases*.txt
-│       ├── testLoja/           Facts, Store e gerador de imagens
+│       ├── testLoja/           Facts, Known, Store, Medicao com perguntas.txt e gerador de imagens
 │       └── testPessoal/        AnswersTest (Groq e Tavily simulados)
 ├── docs/privacidade.html       política publicada
 ├── loja/                       passo a passo, ficha, formulários, imagens
-└── scripts/                    compilar, instalar, preparar a voz, cópia pública
+└── scripts/                    compilar, instalar, medir respostas, preparar a voz, cópia pública
 ```
 
 Fora do Git: `*.apk`, `*.aab`, `voz.onnx`, `build/`, chaves. As pastas `.vscode/` e `.github/modernize/` foram criadas por ferramentas do editor, não pelo projeto: não inclua em commits.
@@ -493,7 +517,7 @@ Fora do Git: `*.apk`, `*.aab`, `voz.onnx`, `build/`, chaves. As pastas `.vscode/
 | --- | --- |
 | Decisão | `Brain`, `Command`, `WhenParser`, `Rephrase`, `Sorter`, `FollowUp` |
 | Conversa | `Talk`, `SmallTalk`, `Style`, `QuizActivity` |
-| Respostas | `Answers`, `Facts`, `Article`, `Weather`, `Calc`, `SavedAnswers`, `Report` |
+| Respostas | `Answers`, `Known`, `Facts`, `Direct`, `Article`, `Weather`, `Calc`, `SavedAnswers`, `Report` |
 | Offline | `Packs`, `PhoneOffline` |
 | Voz | `Voice`, `OwnVoice`, `Spoken`, `Phonemes` |
 | Dados | `Database`, `Prefs`, `Profiles`, `Secrets`, `Accounts`, `Habits`, `Reminders` |
@@ -547,7 +571,6 @@ bash ./gradlew :app:testPessoalDebugUnitTest
 
 ### Em avaliação ou adiadas
 - Outlook: adiado, porque o cadastro pede cartão. **Não insista**; retome se o dono pedir.
-- Lista de respostas conferidas para superlativos e quantidades: proposta, sem aprovação.
 - Levar a voz ao projeto do PC: pronta numa cópia separada, aguardando aprovação.
 
 ### Regras de negócio
@@ -576,12 +599,10 @@ bash ./gradlew :app:testPessoalDebugUnitTest
 
 ### Como atualizar a cópia pública
 1. Faça commit no repositório principal.
-2. Em `../AQUILA-publico`, confirme que está limpo e igual a `origin/main`.
-3. Extraia o conteúdo de `git archive HEAD` do principal por cima. Arquivos apagados no principal precisam ser apagados à mão.
-4. `git add -A` e `git update-index --chmod=+x gradlew scripts/compilar.sh scripts/instalar.sh`.
-5. Confirme que `git write-tree` é igual a `HEAD^{tree}` do principal.
-6. Procure nome, e-mail e usuário pessoais. O resultado precisa ser zero.
-7. Faça commit como "AQUILA", envie e confira a página da política.
+2. Confirme que `../AQUILA-publico` está igual a `origin/main`.
+3. Rode `scripts/copia-publica.ps1`. Ele confere se as duas pastas estão limpas, troca os arquivos (inclusive os apagados), acerta os programas do Linux e compara as árvores. Não faz commit nem envia.
+4. Procure nome, e-mail e usuário pessoais. O resultado precisa ser zero.
+5. Faça commit como "AQUILA", envie e confira a página da política.
 
 ---
 
@@ -591,17 +612,13 @@ bash ./gradlew :app:testPessoalDebugUnitTest
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | N01 | Pontualidade dos lembretes (P08) | ALTA | função principal | dono ligar a permissão | `Reminders.kt` | lembrete de 2 min com a permissão ligada | avisar no minuto certo, com a tela apagada |
 | N02 | Cópia da chave de assinatura | ALTA | perda impede atualizar | dono | fora do repositório | confirmar cópia segura. Existência: DESCONHECIDA | dono confirma |
-| N03 | Superlativos e quantidades | MÉDIA | respostas inúteis | aprovação | `Facts.kt`, `Answers.kt` | pequena lista conferida, com fonte | medir de novo sem perder os 85 acertos |
-| N04 | Trecho de outro assunto (P05) | MÉDIA | confiança | aprovação | `Answers.kt` | dizer que não achou resposta direta | "por que o céu é azul?" não traz a cidade |
 | N05 | Offline sem teste na 0.14.0 | MÉDIA | promessa da loja | download de 2,5 GB ou mais | `PhoneOffline.kt`, `Packs.kt` | baixar e perguntar em modo avião | resposta com a fonte e a data da Wikipédia |
 | N06 | Imagens da loja antigas (P23) | MÉDIA | ficha incorreta | nada | `loja/imagens` | gerar de novo na versão a publicar | versão certa na tela 4 |
 | N07 | Teste em outro celular | MÉDIA | exigido pelo passo a passo | aparelho | todos | instalar em celular com menos memória | roteiro básico sem falha |
 | N08 | Publicação na Play Store | MÉDIA | distribuição | conta paga e 12 testadores por 14 dias | `loja/` | dono cria a conta quando quiser | app aprovado |
 | N09 | Edição pessoal sem uso real | BAIXA | edição secundária | chaves do dono | `Answers.kt`, `Secrets.kt` | testar com chave real | resposta com fonte |
 | N10 | Demora da resposta direta | BAIXA | conforto | nada | `Facts.kt` | medir no celular: faz várias consultas em sequência | tempo registrado |
-| N11 | Medição fora do repositório | BAIXA | não dá para repetir igual | aprovação | `app/src/testLoja` | guardar perguntas e roteiro, sem rodar no build | mesma contagem |
-| N12 | Mensagem de 4xx (P22) | BAIXA | mensagem enganosa | nada | `Answers.kt` | separar 429 e 5xx dos demais | teste com 403 |
-| N13 | Documentos divergentes (P24) | BAIXA | confusão | aprovação | `README.md`, `scripts/copia-publica.ps1` | corrigir textos e procedimento | leitura confere com o código |
+| N16 | "Quando foi" com trecho incompleto | BAIXA | resposta pela metade | aprovação | `Known.kt` ou `Facts.kt` | datas marcantes: independência, abolição | medir de novo |
 | N14 | Sem integração contínua | BAIXA | regressões dependem de disciplina | aprovação | novo | avaliar no repositório público | testes a cada envio |
 
 ---
@@ -613,9 +630,7 @@ bash ./gradlew :app:testPessoalDebugUnitTest
 2. Confirmar N02.
 
 ### Curto prazo
-1. **0.14.1, proposta e ainda sem aprovação:** N03 e N04. N12 cabe junto.
-2. Guardar o roteiro de medição (N11), de preferência antes de mexer nas respostas.
-3. Corrigir os documentos (N13).
+1. Datas marcantes (N16), se o dono quiser.
 
 ### Médio prazo
 1. Testar o offline na versão atual (N05) e só então levar a leitura da ficha à Wikipédia baixada.
@@ -687,3 +702,4 @@ As versões sem commit próprio entraram no commit da versão seguinte indicada.
 | 2026-12-31 | 0.13.1 `026f7bf` | P12; volume dos outros apps | `WhenParser`, `Brain`, `Voice` | loja 133 testes; aprovada no celular |
 | 2026-12-31 | 0.14.0 `b219cbe` | resposta direta; P04 e P06; privacidade | `Facts`, `Answers`, `docs`, `loja` | loja 137, pessoal 141; de 27 para 46 em 60; aprovada no celular |
 | 2026-12-31 | auditoria | criação deste documento; achados P22, P23 e P24 | `HANDOFF.md` | testes refeitos nas duas edições; nenhum outro arquivo do projeto alterado |
+| 2026-12-31 | 0.14.1, tag `v0.14.1` | lista de fatos conferidos, aviso quando o trecho não responde, P22; medição no repositório; documentos | `Known`, `Direct`, `Answers`, `scripts/medir.sh`, `README.md` | loja 142 aprovados e 1 ignorado; pessoal 141; de 49 para 4 respostas que enganam em 150; aprovada no celular |

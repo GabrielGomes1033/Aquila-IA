@@ -85,6 +85,8 @@ class Answers(
     }
 
     private class ServiceError(val code: Int) : Exception()
+    /** A Wikipédia recusou o pedido: não é falta de internet nem excesso de pedidos. */
+    private class RefusedException(val code: String) : IOException()
     private class Plan(val where: String, val terms: String, val short: Boolean, val depends: Boolean)
 
     /** Demora: não chamar na linha da tela. Lança [CancellationException] quando [stop] diz para parar. */
@@ -158,8 +160,9 @@ class Answers(
     private fun local(question: Question, reason: String?, lang: Lang, now: LocalDateTime, online: Boolean = false): Answer? {
         var problem = reason
         var fresh = false
-        val offline = offline ?: return null
         val pt = lang == Lang.PT
+        if (pt) Known.answer(question.text)?.let { return it }
+        val offline = offline ?: return null
         val before = history.lastOrNull()?.takeIf { FOLLOW_UP.containsMatchIn(fold(question.text)) }?.let { "Conversa anterior: ${it.first} ${it.second.take(300)}\n\n" }.orEmpty()
         val words = keywords(question.text)
         if (online && pt) try {
@@ -179,6 +182,9 @@ class Answers(
                     wikipedia(if (pt) title else words, lang, strict = true).take(2)
                 } catch (_: BusyException) {
                     problem = if (pt) "A Wikipédia está ocupada agora. Tente de novo daqui a pouco." else "Wikipedia is busy right now. Try again in a moment."
+                    emptyList()
+                } catch (e: RefusedException) {
+                    problem = if (pt) "A Wikipédia não aceitou o pedido (código ${e.code})." else "Wikipedia didn't accept the request (code ${e.code})."
                     emptyList()
                 } catch (_: IOException) {
                     problem = if (pt) "Não consegui acessar a internet agora." else "I couldn't reach the internet right now."
@@ -206,11 +212,21 @@ class Answers(
             }
         }
         // sem o modelo ninguém confere o que a busca trouxe: só vale o que fala do assunto
-        val first = documents.firstOrNull { offline.hasModel || about(words, it) }
+        val related = documents.filter { offline.hasModel || about(words, it) }
+        val first = related.firstOrNull { !pt || offline.hasModel || Direct.answers(question.text, it, excerpt(it)) }
             // a pesquisa nem chegou a ser feita
-            ?: return if (problem == reason) null else Answer(problem + if (offline.hasModel || offline.hasWiki) "" else if (pt) " Para responder sem ela, baixe o modo offline no menu." else " To answer without it, download offline mode in the menu.")
-        val excerpt = first.text.take(500).let { if (it.length < 500) it else it.substringBeforeLast('.', it) + "." }
-        return Answer(excerpt, listOf(first.source), listOfNotNull(problem, origin).joinToString(" ").ifEmpty { if (pt) "Trecho da Wikipédia." else "Excerpt from Wikipedia." })
+            ?: return if (related.isNotEmpty()) indirect(question.text, related, listOfNotNull(problem, origin).joinToString(" ").ifEmpty { null }) else if (problem == reason) null else Answer(problem + if (offline.hasModel || offline.hasWiki) "" else if (pt) " Para responder sem ela, baixe o modo offline no menu." else " To answer without it, download offline mode in the menu.")
+        return Answer(excerpt(first), listOf(first.source), listOfNotNull(problem, origin).joinToString(" ").ifEmpty { if (pt) "Trecho da Wikipédia." else "Excerpt from Wikipedia." })
+    }
+
+    private fun excerpt(document: Document) = document.text.take(500).let { if (it.length < 500) it else it.substringBeforeLast('.', it) + "." }
+
+    /** A busca achou artigos, mas nenhum trecho com sinal de resposta. O artigo do próprio assunto ainda serve de caminho. */
+    private fun indirect(question: String, documents: List<Document>, note: String?): Answer {
+        val near = documents.firstOrNull { Direct.near(question, it) }.takeIf { !fold(question).trim().startsWith("por") }
+        val more = if (offline?.hasModel == true) "" else " Para respostas mais completas, baixe o modelo no menu."
+        return if (near == null) Answer("Não encontrei uma resposta direta para isso na Wikipédia.$more", note = note)
+        else Answer("Não encontrei uma resposta direta para isso. O artigo \"${near.source.title.removePrefix("Wikipédia: ")}\", na fonte abaixo, pode ajudar.$more", listOf(near.source), note)
     }
 
     private fun remember(question: Question, answer: Answer, now: LocalDateTime): Answer {
@@ -298,7 +314,11 @@ class Answers(
             "prop" to "extracts|info", "inprop" to "url", "explaintext" to "1", "exintro" to "1", "exlimit" to "3",
         ), null, null)
         // a busca ocupada vem com código 200 e um erro no texto
-        if (strict && (result.code != 200 || JSONObject(result.body).has("error"))) throw BusyException()
+        if (strict) {
+            if (result.code == 429 || result.code >= 500) throw BusyException()
+            if (result.code != 200) throw RefusedException("${result.code}")
+            JSONObject(result.body).optJSONObject("error")?.optString("code")?.let { throw if (BUSY.containsMatchIn(it)) BusyException() else RefusedException(it) }
+        }
         if (result.code != 200) return emptyList()
         val pages = JSONObject(result.body).optJSONObject("query")?.optJSONArray("pages") ?: return emptyList()
         return (0 until pages.length()).map { pages.getJSONObject(it) }.sortedBy { it.optInt("index") }
@@ -409,6 +429,7 @@ class Answers(
         private val SOURCES = Regex("(?i)[\\s*(\\[]*\\b(?:FONTES?|SOURCES?)\\W*:([^\\n]*)\\s*$")
         private val SOURCES_TAG = Regex("(?i)</?fontes>\\s*([\\d,; e]*)(?:</fontes>)?")
         private val FOLLOW_UP = Regex("^(?:e|mas|and|but)\\b|\\b(?:el[ea]s?|del[ea]s?|nel[ea]s?|isso|disso|nisso|he|she|it|his|her|they|their|that)\\b")
+        private val BUSY = Regex("busy|ratelimit|maxlag|readonly|timeout")
         private val VOLATILE = Regex(
             "\\b(?:hoje|agora|ontem|atual|atuais|atualmente|ultim[ao]s?|noticias?|preco|cotacao|dolar|euro|bitcoin|placar|jogo|resultado|quanto (?:custa|esta)|" +
                 "today|now|yesterday|current|currently|latest|news|price|score)\\b",

@@ -1,0 +1,88 @@
+package ai.aquila.celular
+
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import java.time.LocalDateTime
+
+/** Fatos conferidos (Known), sinal de resposta no trecho (Direct) e erros da Wikipédia. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
+class KnownTest {
+    private val now = LocalDateTime.of(2026, 12, 31, 10, 0)
+    private class Phone(override val hasWiki: Boolean = false, override val hasModel: Boolean = false, val pages: List<Document> = emptyList()) : Offline {
+        override val wikiDate = "2026-05"
+        override fun search(title: String, words: String) = pages
+        override fun generate(system: String, user: String, limit: Int): String? = if (limit == 40) "Céu" else "Resposta do modelo.\nFONTES: nenhuma"
+    }
+    private val never = Http { url, _, _ -> fail("saiu do celular: $url"); HttpResult(500, "") }
+    private fun answers(http: Http, phone: Offline = Phone(), local: Boolean = false) = Answers(RuntimeEnvironment.getApplication(), { null }, http, phone, { local }, { false }, services = false)
+    private fun page(title: String, text: String) = Document(Source("Wikipédia: $title", "https://pt.wikipedia.org/wiki/x"), text)
+
+    @Test fun answersFromTheListWithoutInternet() {
+        for ((question, wanted) in listOf(
+            "Qual é o maior país do mundo?" to "Rússia", "maior país do mundo em área" to "Rússia", "qual o país mais populoso do mundo" to "Índia", "Qual o maior país do mundo em população?" to "Índia",
+            "e o menor país do mundo?" to "Vaticano", "Quantos ossos tem o corpo humano?" to "206", "quantos ossos a gente tem" to "206", "quantos estados tem o Brasil?" to "26",
+            "você sabe qual o maior planeta do sistema solar?" to "Júpiter", "qual o planeta mais próximo do Sol?" to "Mercúrio", "qual a distância da Terra até a Lua?" to "384.400", "qual a distância entre a Terra e o Sol" to "150 milhões",
+            "qual o rio mais longo do mundo?" to "Nilo", "qual a montanha mais alta do mundo" to "Everest", "qual o maior oceano do mundo?" to "Pacífico", "quantos planetas existem no sistema solar" to "oito",
+            "quem foi o primeiro homem a pisar na lua?" to "Armstrong", "em que ano o homem pisou na Lua?" to "1969", "quem foi o primeiro presidente do Brasil?" to "Deodoro", "quantas letras tem o alfabeto?" to "26",
+            "quantos jogadores tem um time de futebol?" to "onze", "qual o maior animal terrestre?" to "elefante", "qual o menor estado brasileiro?" to "Sergipe", "quantos países existem no mundo?" to "193",
+        )) {
+            val a = answers(never, local = true).ask(Question(question), Lang.PT, now)
+            assertTrue("$question: ${a.text}", wanted in a.text)
+            assertTrue(a.sources.single().url.startsWith("https://pt.wikipedia.org/wiki/"))
+        }
+    }
+
+    @Test fun listNeedsTheWholeQuestion() {
+        for (q in listOf("qual o maior país do mundo em PIB?", "qual o maior país da África?", "qual a maior cidade do mundo?", "quantos ossos tem um cachorro?", "quantos ossos tem a mão?", "quantos estados tem a Índia?",
+            "qual o maior animal do Brasil?", "qual o segundo maior país do mundo?", "qual o maior planeta fora do sistema solar?", "quantos dentes tem um tubarão?", "quem foi o primeiro presidente dos Estados Unidos?",
+            "qual a distância da Terra a Marte?", "quantos estados tem o Brasil e quais são?", "qual o maior rio do Brasil?", "por que a Rússia é o maior país do mundo?", "quantos planetas têm anéis no sistema solar?", "quantas regiões tem a Itália?"))
+            assertNull(q, Known.answer(q))
+        assertNull(Known.answer("what is the largest country in the world?"))
+    }
+
+    @Test fun onlyShowsWhatLooksLikeAnAnswer() {
+        fun shows(q: String, title: String, text: String) = Direct.answers(q, page(title, text), text)
+        assertFalse(shows("por que o céu é azul?", "Céu Azul", "Céu Azul é um município brasileiro localizado na região oeste do estado do Paraná."))
+        assertTrue(shows("por que o céu é azul?", "Céu", "O céu é azul devido à dispersão da luz."))
+        assertFalse(shows("quanto pesa um elefante?", "Elefante", "Elefantes são grandes mamíferos. São reconhecidas três espécies."))
+        assertTrue(shows("quanto pesa um elefante?", "Elefante", "Elefantes são grandes mamíferos que pesam até 6 toneladas."))
+        assertFalse(shows("quantos municípios tem Minas Gerais?", "Minas Gerais", "Minas Gerais é uma das 27 unidades federativas do Brasil."))
+        assertTrue(shows("quantos municípios tem Minas Gerais?", "Minas Gerais", "O estado tem 853 municípios."))
+        assertTrue(shows("qual a montanha mais alta do Japão?", "Monte Fuji", "O monte Fuji é um vulcão. É a montanha mais alta do Japão."))
+        assertFalse(shows("qual a montanha mais alta do Chile?", "Monte Fuji", "É a montanha mais alta do Japão."))
+        assertFalse(shows("qual o maior país do mundo?", "Lista das maiores aeronaves do mundo", "Esta é uma lista das maiores aeronaves do mundo."))
+        assertFalse(shows("quem inventou o rádio?", "Rádio", "Rádio é a tecnologia de comunicação por ondas."))
+        assertFalse(shows("como fazer bolo?", "Bolo", "Bolo é um alimento à base de massa."))
+        assertFalse(shows("quem inventou a lâmpada?", "Aimé Argand", "Físico suíço. Inventou a lâmpada de Argand."))
+        assertTrue(shows("como funciona um motor elétrico?", "Motor elétrico", "Um motor elétrico transforma energia elétrica em movimento."))
+        assertTrue(shows("o que é DNA?", "Ácido desoxirribonucleico", "Ácido desoxirribonucleico (DNA) é um polímero."))
+        assertTrue(shows("quem foi Tiradentes?", "Tiradentes", "Joaquim José da Silva Xavier, conhecido como Tiradentes."))
+        assertTrue(shows("onde fica o Taj Mahal?", "Taj Mahal", "O Taj Mahal é um mausoléu situado em Agra, na Índia."))
+        assertTrue(shows("quando foi a proclamação da república?", "Proclamação da República do Brasil", "Golpe ocorrido em 15 de novembro de 1889."))
+        assertFalse(shows("quando foi a proclamação da república?", "Buzz Aldrin", "Nascido em 20 de janeiro de 1930."))
+    }
+
+    @Test fun saysWhenThereIsNoDirectAnswer() {
+        val phone = Phone(hasWiki = true, pages = listOf(page("Céu Azul", "Céu Azul é um município do Paraná.")))
+        val sky = answers(never, phone, local = true).ask(Question("por que o céu é azul?"), Lang.PT, now)
+        assertTrue(sky.text, sky.text.startsWith("Não encontrei uma resposta direta") && "município" !in sky.text && "Céu Azul" !in sky.text)
+        assertTrue(sky.sources.isEmpty())
+        val elephant = answers(never, Phone(hasWiki = true, pages = listOf(page("Elefante", "Elefantes são grandes mamíferos."))), local = true).ask(Question("quanto pesa um elefante?"), Lang.PT, now)
+        assertTrue(elephant.text, elephant.text.startsWith("Não encontrei uma resposta direta") && "\"Elefante\"" in elephant.text)
+        assertEquals(1, elephant.sources.size)
+        // com o modelo, quem julga é ele
+        assertEquals("Resposta do modelo.", answers(never, Phone(true, true, phone.pages), local = true).ask(Question("por que o céu é azul?"), Lang.PT, now).text)
+    }
+
+    @Test fun refusedIsNotBusy() {
+        fun text(result: HttpResult) = answers({ _, _, _ -> result }).ask(Question("o que é inflação?"), Lang.PT, now).text
+        for (code in listOf(400, 403, 404)) text(HttpResult(code, "")).let { assertTrue(it, "código $code" in it && "ocupada" !in it && "internet" !in it) }
+        assertTrue("badvalue" in text(HttpResult(200, """{"error":{"code":"badvalue"}}""")))
+        for (busy in listOf(HttpResult(429, ""), HttpResult(503, ""), HttpResult(200, """{"error":{"code":"ratelimited"}}"""))) assertTrue("ocupada" in text(busy))
+    }
+}

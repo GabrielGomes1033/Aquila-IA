@@ -1,0 +1,154 @@
+# Medição das respostas (Medicao.kt). Uma por linha: pergunta|o que a resposta precisa ter (expressão regular).
+# --- 60 usadas no projeto da 0.14.0
+qual a capital da Austrália?|canberra|camberra
+qual a capital do Canadá?|ottawa|otava
+qual a capital da Turquia?|ancara
+quantos habitantes tem o Brasil?|2\d\d[ .,]?\d* ?mi|2\d\d[ .]\d{3}[ .]\d{3}
+qual a população de Portugal?|1[01][ .,]\d+ ?mi|1[01][ .]\d{3}[ .]\d{3}
+quantos habitantes tem Recife?|1[ .,][4-6]\d*
+qual a altura do Everest?|8[ .]?84[89]
+qual a altura da Torre Eiffel?|3[0-3]\d
+qual a altura do Cristo Redentor?|3[08] ?m|30 metros|38 metros
+quando nasceu Albert Einstein?|1879
+quando morreu Ayrton Senna?|1994
+onde nasceu Santos Dumont?|palmira|santos dumont, minas|minas gerais
+quando morreu Getúlio Vargas?|1954
+onde nasceu Machado de Assis?|rio de janeiro|livramento
+quantos anos tem o Caetano Veloso?|8[34] anos|1942
+quem inventou o telefone?|graham bell|meucci
+quem inventou a lâmpada?|edison
+quem inventou o avião?|santos.dumont|wright
+quem pintou a Mona Lisa?|da vinci
+quem escreveu Dom Casmurro?|machado de assis
+quem escreveu Harry Potter?|rowling
+quem descobriu o Brasil?|cabral
+quem descobriu a penicilina?|fleming
+quem foi o primeiro presidente do Brasil?|deodoro
+quem é o presidente da França?|macron
+quem foi Tiradentes?|inconfid
+quem é o prefeito de São Paulo?|nunes
+quem fundou a Apple?|jobs
+quem foi o primeiro homem a pisar na Lua?|armstrong
+em que ano o homem pisou na Lua?|1969
+quando começou a segunda guerra mundial?|1939
+quando acabou a segunda guerra mundial?|1945
+quando foi a independência do Brasil?|1822
+quando foi a proclamação da república?|1889
+quando caiu o muro de Berlim?|1989
+qual o maior animal do mundo?|baleia.azul
+qual o maior planeta do sistema solar?|j[uú]piter
+qual o rio mais longo do mundo?|nilo|amazonas
+qual o maior país do mundo?|r[uú]ssia
+qual a distância da Terra até a Lua?|38\d[ .]?\d*
+qual a velocidade da luz?|299|300
+quantos ossos tem o corpo humano?|206
+quantos estados tem o Brasil?|26
+quantos planetas tem o sistema solar?|oito|8 planetas
+qual a moeda do Japão?|iene
+qual o idioma falado no Egito?|[aá]rabe
+o que é fotossíntese?|luz
+o que é inflação?|pre[cç]os
+o que é um buraco negro?|gravi
+por que o céu é azul?|rayleigh|espalha|dispers
+onde fica o Monte Fuji?|jap[aã]o|honshu
+onde fica o Taj Mahal?|[ií]ndia|agra
+quanto pesa um elefante?|tonelada|\d ?kg|quilo
+quanto tempo vive uma tartaruga?|\d+ anos
+qual o símbolo químico do ouro?|\bAu\b
+quais são os sintomas da dengue?|febre
+qual a área do Brasil?|8[ .,]5
+qual o ponto mais alto do Brasil?|neblina
+quantos gols fez Pelé?|1[ .]?28\d|1[ .]?091|7\d\d
+quem canta Evidências?|chit[aã]ozinho
+# --- 40 escritas antes dos ajustes finais da 0.14.0
+qual é a capital do Egito?|cairo
+me diz a capital da Argentina|buenos aires
+qual a capital de Minas Gerais?|belo horizonte
+quantos habitantes tem o Japão?|12\d[ .,]
+qual a população da Argentina?|4[5-8][ .,]
+quantos habitantes tem Salvador?|2[ .,][3-6]\d*
+qual a altura do Pico da Neblina?|299\d|2[ .]99\d
+qual a altura do Burj Khalifa?|82[89]
+quando nasceu Pelé?|1940
+quando nasceu Fernanda Montenegro?|1929
+quando morreu Elis Regina?|1982
+em que ano morreu Carlos Drummond de Andrade?|1987
+onde nasceu Paulo Freire?|recife
+onde Clarice Lispector nasceu?|chechelnyk|ucr[aâ]nia|tchetchelnik
+quantos anos tem Gilberto Gil?|84 anos
+quem escreveu O Pequeno Príncipe?|exup
+quem escreveu Capitães da Areia?|jorge amado
+quem pintou O Grito?|munch
+quem pintou Abaporu?|tarsila
+quem inventou o rádio?|marconi|landell
+quem descobriu a radioatividade?|becquerel
+quem fundou a Microsoft?|gates
+quem dirigiu Cidade de Deus?|meirelles
+quem é o presidente do Brasil?|lula
+quem é o presidente da Argentina?|milei
+quem é o prefeito do Rio de Janeiro?|paes|cavaliere
+quando começou a primeira guerra mundial?|1914
+quando terminou a primeira guerra mundial?|1918
+qual a moeda da Argentina?|peso
+qual a moeda da Suíça?|franco
+qual a língua oficial de Angola?|portugu
+que língua se fala na Áustria?|alem
+qual a área de Portugal?|92[ .,]
+qual o ponto mais alto da Argentina?|aconc
+qual o símbolo químico da prata?|\bAg\b
+o que é DNA?|gen[eé]t
+quem foi Zumbi dos Palmares?|quilombo
+quando foi a revolução francesa?|1789
+qual o maior oceano do mundo?|pac[ií]fico
+por que o mar é salgado?|sais|sal
+# --- 50 escritas antes do código da 0.14.1. Metade é de superlativo ou quantidade; o resto a Wikipédia dificilmente responde num trecho
+qual é o menor país do mundo?|vaticano
+qual a montanha mais alta do mundo?|everest
+maior deserto do mundo|ant[aá]rti|saara
+qual o animal mais rápido do mundo?|falc[aã]o|guepardo
+qual é o maior mamífero terrestre?|elefante
+qual o menor planeta do sistema solar?|merc[uú]rio
+qual planeta fica mais perto do sol?|merc[uú]rio
+qual o maior estado do Brasil?|amazonas
+qual é o menor estado do Brasil?|sergipe
+qual a maior cidade do Brasil?|s[aã]o paulo
+qual o lago mais profundo do mundo?|baikal
+qual a maior ilha do mundo?|groenl[aâ]ndia|gronel[aâ]ndia
+qual é o maior osso do corpo humano?|f[eê]mur
+qual o maior órgão do corpo humano?|pele
+qual a ave mais rápida do mundo?|falc[aã]o
+quantos dentes tem um adulto?|32
+quantos continentes existem?|seis|sete|6|7
+quantos estados têm os Estados Unidos?|50
+quantos países existem no mundo?|19[3-7]
+quantos dias tem um ano bissexto?|366
+quantos corações tem um polvo?|tr[eê]s|3
+quantas patas tem uma aranha?|oito|8
+qual a distância da Terra ao Sol?|1(?:49|50)
+qual a idade do universo?|13[,.][78]
+quantos jogadores tem um time de futebol?|onze|11
+quem foi o primeiro homem a ir ao espaço?|gagarin
+qual o maior estádio do Brasil?|maracan
+qual a montanha mais alta do Japão?|fuji
+qual o país mais frio do mundo?|r[uú]ssia|canad[aá]|mong[oó]lia
+qual o maior artilheiro da seleção brasileira?|neymar|pel[eé]|marta
+quantas cordas tem um violão?|seis|6
+quantos municípios tem Minas Gerais?|853
+por que as folhas são verdes?|clorofila
+por que o gato ronrona?|laringe|vibra|satisf
+por que sonhamos?|c[eé]rebro|rem\b
+como funciona um motor elétrico?|magn[eé]t
+como os aviões voam?|sustenta
+quanto custa um carro elétrico?|r\$|d[oó]lar
+quanto tempo dura uma gravidez?|semanas|nove meses
+quanto pesa uma baleia azul?|tonelada
+quem inventou a internet?|cerf|kahn|berners|arpa
+quem compôs Garota de Ipanema?|jobim
+quem ganhou a copa de 1994?|brasil
+quem foi o pai de Dom Pedro II?|pedro i\b
+onde fica Machu Picchu?|peru
+o que é osmose?|solvente|[aá]gua
+o que significa a sigla ONU?|na[cç][oõ]es unidas
+quem foi Marie Curie?|radioativ
+quais são as cores da bandeira da Itália?|verde
+em que ano foi fundada a cidade de Brasília?|1960

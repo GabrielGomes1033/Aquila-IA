@@ -90,22 +90,33 @@ internet (`OwnVoice.kt`). Em inglês ou se algo falhar, quem fala é a voz do An
 
 ## Perguntas
 
-Ordem: resposta salva que ainda vale, depois a internet. Sem internet, usa a resposta salva e avisa a data;
-se não houver, usa o modo offline.
+**Edição da loja:** nenhuma pergunta vai para um serviço de IA, e só as previsões do tempo são salvas. A ordem é:
+
+1. A lista de superlativos e quantidades que quase não mudam, conferidos na Wikipédia (`Known.kt`). Funciona sem internet.
+2. A ficha do artigo e o Wikidata, para perguntas de um dado só (`Facts.kt`).
+3. A busca na Wikipédia, ou a Wikipédia baixada. Com o modelo do celular, ele lê os trechos e responde. Sem o modelo, o começo do
+   artigo só aparece com sinal de que responde à pergunta (`Direct.kt`); senão, a AQUILA diz que não achou uma resposta direta.
+
+**Edição pessoal:** resposta salva que ainda vale, depois a internet, com a Groq. Sem internet, usa a resposta salva e avisa a data;
+se não houver, usa a lista e o modo offline.
+
+Para medir as respostas da loja com a Wikipédia real, rode `bash scripts/medir.sh <projeto>` no WSL. As perguntas estão em
+`app/src/testLoja/resources/perguntas.txt`.
 
 | Serviço | Para quê | Chave |
 | --- | --- | --- |
-| Groq (`gpt-oss-20b` planeja, `gpt-oss-120b` responde) | IA | grátis, sem cartão: https://console.groq.com/keys |
+| Groq (`gpt-oss-20b` planeja, `gpt-oss-120b` responde) | IA, só na edição pessoal | grátis, sem cartão: https://console.groq.com/keys |
 | Wikipédia | fatos | não precisa |
 | Wikidata | um dado só, quando a ficha do artigo não tem (`Facts.kt`, edição da loja) | não precisa |
 | Open-Meteo | tempo, sem IA | não precisa |
-| Tavily | notícias, preços | opcional, 1.000 buscas/mês: https://app.tavily.com |
+| Tavily | notícias, preços, só na edição pessoal | opcional, 1.000 buscas/mês: https://app.tavily.com |
 
 - As chaves são coladas no menu, testadas no próprio serviço e cifradas pelo Android Keystore.
-- Validade: tempo 1 hora; notícias e preços 3 horas; o resto 30 dias. "Pesquisa de novo" ignora o que está salvo.
+- Validade do que é salvo: tempo 1 hora; notícias e preços 3 horas; o resto 30 dias. "Pesquisa de novo" ignora o que está salvo.
 - Só respostas com fonte são salvas. Elas saem sozinhas em até 90 dias (previsões, em 2). O menu apaga ou desliga isso.
 - O texto das páginas e da IA nunca executa ações.
-- As perguntas e até duas trocas anteriores vão para a Groq; as buscas, para a Wikipédia e, com chave, a Tavily.
+- Na edição pessoal, as perguntas e até duas trocas anteriores vão para a Groq; as buscas, para a Wikipédia e, com chave, a Tavily.
+- Na edição da loja, só os termos de busca saem, para a Wikipédia e o Wikidata.
 - Ordens que a AQUILA ainda não cumpre ("liga para a mãe", "manda mensagem") não viram pergunta e não saem do celular.
   Para pesquisar algo assim, comece com "pesquisa".
 
@@ -115,7 +126,7 @@ No menu, baixe por Wi-Fi o modelo (Gemma 4 E2B, 2,5 GB) e uma Wikipédia em port
 (1,6 GB) ou textos completos (6,6 GB). Se as duas estiverem no celular, vale a completa.
 
 - O download continua com o app fechado. Cada arquivo só é usado depois de conferido por SHA-256.
-- O modelo sugere o artigo, a AQUILA lê os trechos e o modelo responde. Sem o modelo, ela mostra o começo do artigo.
+- O modelo sugere o artigo, a AQUILA lê os trechos e o modelo responde. Sem o modelo, ela mostra o começo do artigo, se ele parecer responder.
 - Respostas offline não são salvas, porque com internet elas seriam melhores.
 - **Usar só o celular** mantém perguntas e voz no aparelho, mesmo com internet. A voz só funciona se o Android
   tiver reconhecimento no aparelho e o idioma baixado; a previsão do tempo para.
@@ -147,7 +158,8 @@ No menu, baixe por Wi-Fi o modelo (Gemma 4 E2B, 2,5 GB) e uma Wikipédia em port
 Em `app/src/main/java/ai/aquila/celular`: `Command.kt` e `WhenParser.kt` entendem a frase, `Brain.kt` decide a
 ação, `Reminders.kt` guarda e dispara os lembretes, `Voice.kt` ouve e fala, `OwnVoice.kt` gera a voz da AQUILA, `Answers.kt` pesquisa e responde,
 `Weather.kt` faz a previsão, `SavedAnswers.kt` guarda as respostas, `Secrets.kt` cifra as chaves. `Habits.kt` anota e sugere, `Packs.kt` baixa os pacotes,
-`PhoneOffline.kt` usa a Wikipédia e o modelo locais, `Article.kt` tira o texto dos artigos, `Facts.kt` lê a ficha do artigo e o Wikidata.
+`PhoneOffline.kt` usa a Wikipédia e o modelo locais, `Article.kt` tira o texto dos artigos, `Facts.kt` lê a ficha do artigo e o Wikidata,
+`Known.kt` guarda os fatos conferidos e `Direct.kt` diz se um trecho parece responder.
 
 Bibliotecas: `libkiwix` (GPL-3.0), `espeak-ng` (GPL-3.0), `onnxruntime-android` (MIT) e `litertlm-android` (Apache-2.0). Para uso próprio não muda nada; para distribuir o
 aplicativo, a GPL-3.0 exige oferecer também o código-fonte.
