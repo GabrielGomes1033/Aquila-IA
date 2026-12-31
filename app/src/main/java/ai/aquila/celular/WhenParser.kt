@@ -23,7 +23,12 @@ class When(
     val interval: Long? = null,
     /** uma data que não existe ou já passou */
     val badDate: Boolean = false,
-)
+    /** "às 7 e às 19": todas as horas ditas, na ordem; [time] é a primeira. */
+    val times: List<LocalTime> = listOfNotNull(time),
+) {
+    /** "às 3" pode ser da madrugada ou da tarde, e errar custa caro. Das 5 às 11, sem mais nada, é de manhã. */
+    val unclearPart get() = ambiguous && time!!.hour in 1..4
+}
 
 /** "em 3 dias" ainda aceita uma hora: "em 3 dias às 15h" */
 fun wholeDays(duration: Duration?): Long? = duration?.seconds?.takeIf { it % 86400 == 0L }?.div(86400)
@@ -42,14 +47,16 @@ class WhenParser(private val original: String, private val now: LocalDateTime) {
         var part: Part? = null
         var date = date()
         TONIGHT.find(mask.toString())?.let { hide(it); part = Part.NIGHT; date = date ?: now.toLocalDate() }
-        val clock = if (duration == null || wholeDays(duration) != null) clock(alarm) else null
+        val clocks = if (duration == null || wholeDays(duration) != null) clocks(alarm) else emptyList()
+        val clock = clocks.firstOrNull()
         LOOSE_PART.find(mask.toString())?.let { hide(it); part = partOf(it.value) }
         val period = clock?.part ?: part
-        val time = clock?.let { at(it.hour, it.minute, period) }
+        val times = if (clocks.size > 1) inOrder(clocks, part) else listOfNotNull(clock?.let { at(it.hour, it.minute, period) })
+        val time = times.firstOrNull()
         return When(
             duration, time,
-            ambiguous = clock != null && period == null && !clock.exact && clock.hour in 1..11,
-            date, days, period, rest(), interval, badDate,
+            ambiguous = clocks.isNotEmpty() && part == null && clocks.all { it.part == null && !it.exact && it.hour in 1..11 },
+            date, days, period, rest(), interval, badDate, times,
         )
     }
 
@@ -172,6 +179,42 @@ class WhenParser(private val original: String, private val now: LocalDateTime) {
 
     private class Clock(val hour: Int, val minute: Int, val part: Part?, val exact: Boolean)
 
+    /** "às 8 e às 10 da noite", "às 8, às 2 e às 8": o que falta em uma hora vem das vizinhas. */
+    private fun inOrder(clocks: List<Clock>, part: Part?): List<LocalTime> {
+        val said = clocks.toMutableList()
+        for (i in said.indices.reversed().drop(1)) {
+            val next = said[i + 1]
+            if (said[i].part == null && !said[i].exact && next.part != null && next.hour - said[i].hour in 0..3 && (next.hour != said[i].hour || next.minute > said[i].minute))
+                said[i] = Clock(said[i].hour, said[i].minute, next.part, false)
+        }
+        val times = mutableListOf<LocalTime>()
+        for (c in said) {
+            val time = at(c.hour, c.minute, c.part ?: part)
+            val later = c.part == null && part == null && !c.exact && c.hour in 1..11 && times.isNotEmpty() && time <= times.last() && time.plusHours(12) > times.last()
+            times += if (later) time.plusHours(12) else time
+        }
+        return times.distinct().take(6)
+    }
+
+    private fun clocks(alarm: Boolean): List<Clock> {
+        // a lista é lida antes: clock() esconde a hora que escolher
+        val text = mask.toString()
+        val all = CLOCK.findAll(text).mapNotNull { m -> read(m, true)?.let { m to it } }.toList()
+        var best: List<Pair<MatchResult, Triple<Int, MatchResult, Clock>>> = emptyList()
+        var i = 0
+        while (i < all.size) {
+            var end = i
+            while (end + 1 < all.size && AND.matches(text.substring(all[end].first.range.last + 1, all[end + 1].first.range.first))) end++
+            // número solto só entra no meio: "às 8, 14 e 20h", mas não "às 8, 2 comprimidos"
+            val group = all.subList(i, end + 1).dropLastWhile { it.second.first == 3 }.dropWhile { it.second.first == 3 }
+            if (group.size > best.size) best = group
+            i = end + 1
+        }
+        if (best.size < 2) return listOfNotNull(clock(alarm))
+        for (at in best.first().first.range.first..best.last().first.range.last) mask[at] = HIDDEN
+        return best.map { it.second.third }
+    }
+
     private fun clock(alarm: Boolean): Clock? {
         NOON.find(mask.toString())?.let { m ->
             hide(m)
@@ -240,6 +283,7 @@ class WhenParser(private val original: String, private val now: LocalDateTime) {
     }
 
     companion object {
+        private val AND = Regex("\\s*(?:,|(?:,\\s*)?\\b(?:e|and)\\b(?: tambem)?)\\s*")
         private const val HIDDEN = '\u0001'
 
         private val ONES = listOf(
@@ -337,7 +381,7 @@ class WhenParser(private val original: String, private val now: LocalDateTime) {
         private val CLOCK = Regex(
             "(?:\\b((?:comecando|iniciando|a partir)\\s+(?:das?|as?)|para as|pras|as|at|a)\\s+)?(?<![\\w:/])(\\d{1,2}(?=h)|$NUM)" +
                 "(?:\\s*(?::|h)\\s*(\\d{2})(?!\\d)(?:\\s*min\\b)?|\\s*(h\\b|hs\\b|horas?\\b|o'?clock\\b))?" +
-                "(?:\\s+e\\s+(meia\\b|$NUM)(?:\\s+minutos?\\b)?|\\s+(fifteen|thirty|forty[- ]five|\\d{2})\\b)?" +
+                "(?:\\s+e\\s+(meia\\b|$NUM(?!\\s*(?:hs?|horas?)\\b))(?:\\s+minutos?\\b)?|\\s+(fifteen|thirty|forty[- ]five|\\d{2})\\b)?" +
                 "(?:\\s*$PERIOD)?(?![\\w:])",
         )
     }

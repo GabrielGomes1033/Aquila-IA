@@ -25,7 +25,7 @@ class Rephrase(private val now: LocalDateTime) {
             if (direct == Command.Unsupported) return if (text.split(' ').size <= 5) Guess(text, direct, true) else null
             // "dá para tocar violão com três dedos?"
             if (soft && direct is Command.PlayMusic && INSTRUMENT.containsMatchIn(fold(direct.query.orEmpty()))) return null
-            return Guess(text, direct, !soft || direct !is Command.PlayMusic && direct !is Command.Ask)
+            return Guess(text, direct, !soft || direct == Command.Ask(Missing.DAY_PART) || direct !is Command.PlayMusic && direct !is Command.Ask)
         }
         return timeFirst(text) ?: rules(text, asked)
     }
@@ -43,22 +43,22 @@ class Rephrase(private val now: LocalDateTime) {
             tail.isEmpty() && !wake -> "me lembra de ${HAVE.replaceFirst(fold(head), "").let { head.takeLast(it.length) }}"
             else -> return null
         }.replace("  ", " ")
-        return accept(phrase, true) { it is Command.Remind || it is Command.RemindEvery || it is Command.SetAlarm || it is Command.Ask }
+        return accept(phrase, true) { it.isReminder || it is Command.SetAlarm || it is Command.Ask }
     }
 
     private fun rules(text: String, asked: Boolean): Guess? {
         val f = fold(text)
         fun after(regex: Regex) = regex.find(f)?.let { text.substring(it.range.last + 1).trim() }
-        after(WARN)?.let { rest -> return accept("me lembra $rest", true) { it is Command.Remind || it is Command.RemindEvery || it is Command.Ask } }
+        after(WARN)?.let { rest -> return accept("me lembra $rest", true) { it.isReminder || it is Command.Ask } }
         after(CALL)?.let { rest ->
-            return accept("me lembra $rest", true) { it is Command.Remind } ?: accept("me acorda $rest", true) { it is Command.SetAlarm }
+            return accept("me lembra $rest", true) { it.isReminder } ?: accept("me acorda $rest", true) { it is Command.SetAlarm }
         }
         after(WAKE_AT)?.let { rest -> return accept("me acorda $rest", true) { it is Command.SetAlarm } }
         after(MUST_WAKE)?.let { rest ->
             return accept("me acorda $rest", false) { it is Command.SetAlarm || it is Command.Ask && "cedo" in fold(rest) }
         }
-        after(MUST_REMEMBER)?.let { rest -> return accept("me lembra de $rest", true) { it is Command.Remind || it is Command.Ask } }
-        after(NOTE)?.let { rest -> if (rest.isNotEmpty()) return accept("me lembra de $rest", true) { it is Command.Remind || it is Command.Ask } }
+        after(MUST_REMEMBER)?.let { rest -> return accept("me lembra de $rest", true) { it.isReminder || it is Command.Ask } }
+        after(NOTE)?.let { rest -> if (rest.isNotEmpty()) return accept("me lembra de $rest", true) { it.isReminder || it is Command.Ask } }
         after(COUNT)?.let { rest ->
             if (WhenParser(rest, now).parse(timer = true).rest.split(' ').size <= 2) return accept("timer de $rest", true) { it is Command.SetTimer }
         }
@@ -68,15 +68,19 @@ class Rephrase(private val now: LocalDateTime) {
         if (!asked) after(HAVE)?.let { rest ->
             val w = WhenParser(rest, now).parse()
             // "tenho prova amanhã às 8 e tô com medo" é desabafo
-            if (w.time != null && !Regex("\\be (?:eu )?(?:es)?t[oa]u?\\b|\\bmas\\b").containsMatchIn(f) && w.rest.split(' ').size in 1..5 && w.rest.isNotBlank()) return accept("me lembra de $rest", false) { it is Command.Remind }
+            if (w.time != null && !Regex("\\be (?:eu )?(?:es)?t[oa]u?\\b|\\bmas\\b").containsMatchIn(f) && w.rest.split(' ').size in 1..5 && w.rest.isNotBlank()) return accept("me lembra de $rest", false) { it.isReminder }
         }
         return null
     }
 
     private fun accept(phrase: String, sure: Boolean, wanted: (Command) -> Boolean): Guess? {
         val command = parser.parse(phrase) ?: return null
+        // perguntar se é de manhã ou de tarde já é uma confirmação
+        if (command == Command.Ask(Missing.DAY_PART)) return Guess(phrase, command, true)
         return if (wanted(command)) Guess(phrase, command, sure) else null
     }
+
+    private val Command.isReminder get() = this is Command.Remind || this is Command.RemindAt || this is Command.RemindEvery
 
     private companion object {
         val POLITE = Regex(

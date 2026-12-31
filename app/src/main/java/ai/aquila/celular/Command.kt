@@ -6,7 +6,7 @@ import java.time.LocalTime
 
 enum class MediaKey { PAUSE, RESUME, NEXT, PREVIOUS }
 
-enum class Missing { REMINDER_TIME, REMINDER_TEXT, ALARM_TIME, TIMER_LENGTH }
+enum class Missing { REMINDER_TIME, REMINDER_TEXT, ALARM_TIME, TIMER_LENGTH, DAY_PART }
 
 enum class Courtesy { HELLO, HOW_ARE_YOU, THANKS, BYE, OK, WHO, JOKE, TIRED, SAD, HAPPY, CRISIS, URGENT, DAY }
 
@@ -16,9 +16,12 @@ sealed interface Command {
     data class OpenApp(val name: String) : Command
     data class PlayMusic(val query: String?, val app: String?) : Command
     data class Media(val key: MediaKey) : Command
-    data class SetAlarm(val at: LocalDateTime, val days: Set<DayOfWeek>) : Command
+    /** [then] é o pedido do alarme seguinte: o relógio do celular recebe um por vez. */
+    data class SetAlarm(val at: LocalDateTime, val days: Set<DayOfWeek>, val then: String? = null) : Command
     data class SetTimer(val seconds: Int) : Command
     data class Remind(val text: String, val at: LocalDateTime, val days: Set<DayOfWeek>) : Command
+    /** Mais de um horário: "às 7 e às 19" */
+    data class RemindAt(val text: String, val moments: List<LocalDateTime>, val days: Set<DayOfWeek>) : Command
     /** Repete todo dia, nos horários de [times]. */
     data class RemindEvery(val text: String, val hours: Int, val times: List<LocalTime>) : Command
     /** "todo mês", "a cada 5 horas" */
@@ -111,6 +114,15 @@ class CommandParser(private val now: LocalDateTime) {
         if (w.badDate) return Command.BadDate
         val time = w.time ?: w.part?.let { LocalTime.of(it.defaultHour, 0) }
         val today = now.toLocalDate()
+        // hoje vale a próxima vez; em outro dia não há como saber
+        if (w.unclearPart && (w.days.isNotEmpty() || w.date != null && w.date != today || wholeDays(w.duration) != null)) return Command.Ask(Missing.DAY_PART)
+        if (w.times.size > 1) {
+            if (text.isEmpty()) return Command.Ask(Missing.REMINDER_TEXT)
+            val date = wholeDays(w.duration)?.let(today::plusDays) ?: w.date
+            val moments = w.times.map { if (w.days.isEmpty() && date != null) date.atTime(it) else nextOccurrence(it, w.days.ifEmpty { DayOfWeek.entries.toSet() }, now) }
+            if (moments.any { it <= now }) return Command.TimeHasPassed
+            return Command.RemindAt(text.replaceFirstChar { it.uppercase() }, moments.sorted(), w.days)
+        }
         val at: LocalDateTime? = when {
             w.duration != null && time != null && wholeDays(w.duration) != null -> today.plusDays(wholeDays(w.duration)!!).atTime(time)
             w.duration != null -> now.plus(w.duration)
@@ -139,13 +151,27 @@ class CommandParser(private val now: LocalDateTime) {
         if (w.interval != null) return Command.RepeatUnsupported
         if (w.badDate) return Command.BadDate
         w.duration?.let { return if (it.toHours() >= 24) Command.AlarmTooFar else Command.SetAlarm(now.plus(it).plusSeconds(59).withSecond(0).withNano(0), emptySet()) }
-        val time = w.time ?: return Command.Ask(Missing.ALARM_TIME)
-        if (w.days.isNotEmpty()) return Command.SetAlarm(nextOccurrence(time, w.days, now), w.days)
+        var time = w.time ?: return Command.Ask(Missing.ALARM_TIME)
+        // "hoje às 3", já de manhã, só pode ser à tarde
+        if (w.ambiguous && w.times.size == 1 && w.date == now.toLocalDate() && w.date.atTime(time) <= now && w.date.atTime(time.plusHours(12)) > now) time = time.plusHours(12)
+        else if (w.unclearPart) return Command.Ask(Missing.DAY_PART)
+        // com o zero na frente a hora não deixa dúvida
+        val then = w.times.drop(1).ifEmpty { null }?.let { more ->
+            val on = when {
+                w.days.size == 7 -> " todo dia"
+                w.days.isNotEmpty() -> " toda " + w.days.sorted().joinToString(" e ") { DAYS_PT[it.ordinal] }
+                w.date == now.toLocalDate() -> " hoje"
+                w.date == now.toLocalDate().plusDays(1) -> " amanhã"
+                else -> ""
+            }
+            "alarme" + more.joinToString(" e") { " às $it" } + on
+        }
+        if (w.days.isNotEmpty()) return Command.SetAlarm(nextOccurrence(time, w.days, now), w.days, then)
         val next = nextOccurrence(time, DayOfWeek.entries.toSet(), now)
         if (w.date != null && w.date != next.toLocalDate()) {
             return if (w.date == now.toLocalDate() && time.hour != 0) Command.TimeHasPassed else Command.AlarmTooFar
         }
-        return Command.SetAlarm(next, emptySet())
+        return Command.SetAlarm(next, emptySet(), then)
     }
 
     private fun media(f: String): Command? = when {
@@ -175,6 +201,7 @@ class CommandParser(private val now: LocalDateTime) {
     }
 
     private companion object {
+        val DAYS_PT = listOf("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")
         const val VERB = "(?:cri[ae]r?|colocar?|coloque|botar?|bote|poe|ponha|por|ativ[ae]r?|programar?|programe|marcar?|marque|defin[aei]r?|" +
             "ajust[ae]r?|ligar?|faz|faca|adicion[ae]r?|inici[ae]r?|quero|set|create|add|make|start|i want)"
         const val ARTICLE = "(?:(?:um|uma|o|a|os|as|meu|minha|the|an|my|novo|new)\\s+)*"

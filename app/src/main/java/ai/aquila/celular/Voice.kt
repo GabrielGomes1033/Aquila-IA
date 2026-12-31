@@ -2,6 +2,9 @@ package ai.aquila.celular
 
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -32,6 +35,16 @@ class Voice(private val context: Context, private val events: Events, private va
     private val tts: TextToSpeech = TextToSpeech(context) { status -> main.post { onTtsReady(status) } }
     var listening = false
         private set
+
+    // enquanto ela fala, o Android baixa a música dos outros aplicativos, e devolve o volume no fim
+    private val audio = context.getSystemService(AudioManager::class.java)
+    private val sound = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
+    private val quiet = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(sound).setOnAudioFocusChangeListener { }.build()
+    private var lowered = false
+
+    private fun lowerMusic() { if (!lowered) { lowered = true; audio.requestAudioFocus(quiet) } }
+    private fun restoreMusic() { if (lowered) { lowered = false; audio.abandonAudioFocusRequest(quiet) } }
+    private fun ended() { androidSpeaking = false; restoreMusic(); events.onSpeakEnd() }
 
     fun listen(lang: Lang) {
         stopSpeaking()
@@ -73,17 +86,18 @@ class Voice(private val context: Context, private val events: Events, private va
         stopSpeaking()
         val pace = when (style()?.pace) { Pace.CALM -> 0.9f; Pace.FAST -> 1.1f; else -> 1f }
         ownSpeaking = true
-        OwnVoice.speak(context, Talker.spoken(text), prefs!!.voiceSpeed * pace, prefs.voicePitch) { missing ->
+        OwnVoice.speak(context, Talker.spoken(text), prefs!!.voiceSpeed * pace, prefs.voicePitch, ::lowerMusic) { missing ->
             ownSpeaking = false
             // se algo falhar, a voz do Android termina a frase
-            if (missing == null) events.onSpeakEnd() else speakWithAndroid(missing, lang)
+            if (missing == null) ended() else speakWithAndroid(missing, lang)
         }
     }
 
     private var ownSpeaking = false
+    private var androidSpeaking = false
 
     private fun speakWithAndroid(text: String, lang: Lang) {
-        if (broken) { events.onSpeakEnd(); return }
+        if (broken) { ended(); return }
         if (!ready) { queued = text to lang; return }
         val style = style() ?: Style()
         tts.setSpeechRate((prefs?.voiceSpeed ?: 1f) * when (style.pace) { Pace.CALM -> 0.88f; Pace.NORMAL -> 1f; Pace.FAST -> 1.18f })
@@ -93,7 +107,7 @@ class Voice(private val context: Context, private val events: Events, private va
         if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED ||
             (localOnly() && !useLocalVoice(lang)) ||
             tts.speak(Talker.spoken(text), TextToSpeech.QUEUE_FLUSH, null, "reply") != TextToSpeech.SUCCESS
-        ) events.onSpeakEnd()
+        ) ended() else androidSpeaking = true
     }
 
     private fun installed(lang: Lang) = tts.voices.orEmpty().filter {
@@ -122,6 +136,8 @@ class Voice(private val context: Context, private val events: Events, private va
         // o motor é de todas as telas: só para a fala que começou aqui
         if (ownSpeaking) { ownSpeaking = false; OwnVoice.stop() }
         if (ready) tts.stop()
+        androidSpeaking = false
+        restoreMusic()
     }
 
     fun close() {
@@ -133,13 +149,14 @@ class Voice(private val context: Context, private val events: Events, private va
     private fun onTtsReady(status: Int) {
         val waiting = queued
         queued = null
-        if (status != TextToSpeech.SUCCESS) { broken = true; if (waiting != null) events.onSpeakEnd(); return }
+        if (status != TextToSpeech.SUCCESS) { broken = true; if (waiting != null) ended(); return }
         ready = true
+        tts.setAudioAttributes(sound)
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(id: String?) = Unit
-            override fun onDone(id: String?) { main.post { events.onSpeakEnd() } }
+            override fun onStart(id: String?) { main.post { if (androidSpeaking) lowerMusic() } }
+            override fun onDone(id: String?) { main.post(::ended) }
             @Deprecated("Deprecated in Java")
-            override fun onError(id: String?) { main.post { events.onSpeakEnd() } }
+            override fun onError(id: String?) { main.post(::ended) }
         })
         waiting?.let { speak(it.first, it.second) }
     }

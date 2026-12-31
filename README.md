@@ -59,6 +59,9 @@ Cada frase é classificada no celular, na hora e sem IA. A primeira regra que se
 4. **Conta** ("quanto é 25 vezes 4"): feita no celular (`Calc.kt`).
 5. **Conversa ou pesquisa** (`Sorter.kt`): cada sinal da frase soma pontos para um lado. **Na dúvida a AQUILA pergunta se é para pesquisar.** Começar com "pesquisa" sempre pesquisa.
 
+**Horas:** "alarme às 3" pergunta se é da manhã ou da tarde (de 1 a 4; das 5 às 11, sem mais nada, é de manhã, e a resposta diz qual ficou).
+"Às 7 e às 19" cria um lembrete com os dois horários; no alarme, o relógio do celular recebe um por vez, e a AQUILA oferece o seguinte (`WhenParser.kt`).
+
 A conversa não é pesquisada nem salva. Quem responde é a Groq ou o modelo do celular; sem nenhum dos dois, `SmallTalk.kt` escolhe
 uma resposta pronta pelo assunto. As frases de `app/src/test/resources/frases*.txt` são o teste da classificação: ao achar um erro, acrescente a frase lá.
 
@@ -67,6 +70,7 @@ uma resposta pronta pelo assunto. As frases de `app/src/test/resources/frases*.t
 A voz da AQUILA já vem no aplicativo. Ela é feminina, animada, só fala português e é gerada dentro do celular, sem
 internet (`OwnVoice.kt`). Em inglês ou se algo falhar, quem fala é a voz do Android. Em **Menu > Voz** se ajustam o ritmo e o tom, e se troca a voz do Android.
 
+- **Música:** enquanto a AQUILA fala, o Android baixa o som dos outros aplicativos e devolve no fim (`Voice.kt`).
 - **Modelo:** Canora Portuguese, voz `beatriz` (Apache-2.0), um ajuste do Kokoro-82M. É uma voz sintética, não a de uma pessoa.
 - **Arquivo:** 163 MB, grande demais para o Git. O `scripts/compilar.sh` baixa o modelo completo uma vez no computador, prepara com `scripts/voz.py`, confere e põe no aplicativo. O modelo de 16 bits pronto não serve: no celular a voz sai rouca e algumas frases saem mudas. Compilado de outro jeito, o aplicativo usa a voz do Android.
 - **Expressão:** `assets/voz.bin` é a `beatriz` com a metade da entonação afastada da média das vozes femininas do Kokoro, e o ritmo padrão é 1,32.

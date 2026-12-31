@@ -90,7 +90,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         val direct = if (weather != null && input.trim(' ', '.').equals("Pará", ignoreCase = true)) null else parser.parse(input)
         // "ligar para a mãe" pode ser o texto do lembrete que faltava
         if (waiting != null && (direct == null || direct == Command.Unsupported)) {
-            val full = "$waiting $input"
+            val full = if (parser.parse(waiting) == Command.Ask(Missing.DAY_PART)) withPart(waiting, input, now) else "$waiting $input"
             val command = parser.parse(full)
             if (command != null && command !is Command.Ask && command != Command.Unsupported) return run(command, full, detectLang(waiting, prefs.lang), now)
             // a resposta não completou o pedido: pergunta de novo, a menos que seja outro assunto
@@ -132,6 +132,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         val text = when (command) {
             is Command.SetAlarm -> "Quer que eu crie um alarme para ${moment(command.at, command.days, lang, now)}?"
             is Command.Remind -> "Quer que eu te lembre ${moment(command.at, command.days, lang, now)}? ${command.text}."
+            is Command.RemindAt -> "Quer que eu te lembre ${moments(command, lang, now)}? ${command.text}."
             is Command.PlayMusic -> "Quer que eu toque ${command.query ?: "uma música"}?"
             is Command.Ask -> when (command.missing) {
                 Missing.ALARM_TIME -> "Quer que eu crie um alarme?"
@@ -175,6 +176,14 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
                     mine.forEach { reminders.delete(it.id) }
                     return Reply(if (pt) "Cancelei o lembrete: ${old.text}." else "I cancelled the reminder: ${old.text}.", lang)
                 }
+                if (w.times.size > 1 && w.duration == null) {
+                    val moments = w.times.map { if (old.days.isEmpty() && w.date != null) w.date.atTime(it) else nextOccurrence(it, old.days.ifEmpty { DayOfWeek.entries.toSet() }, now) }.sorted()
+                    if (w.badDate || moments.any { it <= now }) { about(Topic.REMINDER, data); return Reply(talker.say(Say.PASSED, lang), lang) }
+                    val new = Command.RemindAt(old.text, moments, old.days)
+                    about(Topic.REMINDER, moments.map { reminders.add(old.text, it, old.days).id }.joinToString(","))
+                    mine.forEach { reminders.delete(it.id) }
+                    return Reply((if (pt) "Mudei para " else "Changed to ") + "${moments(new, lang, now)}: ${old.text}", lang, needsNotifications = true)
+                }
                 if (mine.size > 1) about(Topic.REMINDER, data)
                 if (mine.size > 1) return Reply(if (pt) "Esse lembrete tem mais de um horário. Apague no menu e peça de novo." else "That reminder has more than one time. Delete it in the menu and ask again.", lang)
                 // "8 da noite" e depois "muda para às 9": continua sendo de noite
@@ -212,8 +221,32 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
             Missing.REMINDER_TIME -> if (pt) "Diga quando, por exemplo \"amanhã às 9\"." else "Say when, for example \"tomorrow at 9\"."
             Missing.REMINDER_TEXT -> if (pt) "Diga do que devo lembrar." else "Say what to remind you about."
             Missing.ALARM_TIME -> if (pt) "Diga a hora, por exemplo \"às 7\"." else "Say the time, for example \"at 7\"."
+            Missing.DAY_PART -> if (pt) "Diga \"da manhã\" ou \"da tarde\"." else "Say \"in the morning\" or \"in the afternoon\"."
             Missing.TIMER_LENGTH -> if (pt) "Diga o tempo, por exemplo \"10 minutos\"." else "Say how long, for example \"10 minutes\"."
         }
+    }
+
+    /** Junta a resposta de "da manhã ou da tarde?" ao pedido. "15h" também responde. */
+    private fun withPart(waiting: String, input: String, now: LocalDateTime): String {
+        val f = fold(input)
+        val asked = WhenParser(waiting, now).parse(alarm = true).time
+        val said = WhenParser(input, now).parse(alarm = true)
+        val afternoon = when {
+            Regex("\\b(?:tarde|afternoon|pm)\\b").containsMatchIn(f) -> true
+            Regex("\\b(?:manha|madrugada|noite|morning|night|am)\\b").containsMatchIn(f) -> false
+            said.time != null && asked != null && !said.ambiguous && said.time.hour % 12 == asked.hour -> said.time.hour >= 12
+            else -> return "$waiting $input"
+        }
+        val pt = detectLang(waiting, prefs.lang) == Lang.PT
+        return waiting.trimEnd('.', '!', '?', ',', ' ') + if (afternoon) (if (pt) " pela tarde" else " in the afternoon") else if (pt) " pela manhã" else " in the morning"
+    }
+
+    /** "hoje às 19:00 e amanhã às 07:00" */
+    private fun moments(command: Command.RemindAt, lang: Lang, now: LocalDateTime): String {
+        val and = if (lang == Lang.PT) " e " else " and "
+        if (command.days.isNotEmpty()) return moment(command.moments[0], command.days, lang, now, command.moments.map { it.toLocalTime() })
+        return command.moments.groupBy { it.toLocalDate() }.values.map { same -> moment(same[0], emptySet(), lang, now, same.map { it.toLocalTime() }) }
+            .let { if (it.size == 1) it[0] else it.dropLast(1).joinToString(", ") + and + it.last() }
     }
 
     /** A pessoa deixou a pergunta da AQUILA de lado e falou de outra coisa? */
@@ -313,7 +346,11 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
                 Reply(talker.say(said, lang), lang)
             }
             is Command.SetAlarm -> Reply(
-                talker.say(Say.ALARM, lang, moment(command.at, command.days, lang, now)),
+                talker.say(Say.ALARM, lang, moment(command.at, command.days, lang, now)) + command.then?.let { next ->
+                    offer = next
+                    val time = Regex("\\d\\d:\\d\\d").find(next)!!.value
+                    say(" Crio também o das $time?", " Should I also set the one at $time?")
+                }.orEmpty(),
                 lang,
                 Intent(AlarmClock.ACTION_SET_ALARM)
                     .putExtra(AlarmClock.EXTRA_HOUR, command.at.hour)
@@ -324,6 +361,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
                         if (command.days.isNotEmpty()) putExtra(AlarmClock.EXTRA_DAYS, ArrayList(command.days.map { it.value % 7 + 1 }))
                     },
                 say("Não consegui criar o alarme no relógio do celular.", "I couldn't create the alarm in your clock app."),
+                asks = command.then != null,
                 // o repetido toca sozinho: não há o que sugerir
                 habit = if (command.days.isNotEmpty()) null else command.at.format(HOUR).let { h ->
                     if (lang == Lang.PT) Habit(HabitKind.CLOCK, "Alarme às $h", "alarme às $h") else Habit(HabitKind.CLOCK, "Alarm at $h", "alarm at $h")
@@ -342,6 +380,10 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
                 about(Topic.REMINDER, "${reminders.add(command.text, command.at, command.days).id}")
                 val moment = moment(command.at, command.days, lang, now)
                 Reply(talker.say(Say.REMIND, lang, moment, command.text), lang, needsNotifications = true)
+            }
+            is Command.RemindAt -> {
+                about(Topic.REMINDER, command.moments.map { reminders.add(command.text, it, command.days).id }.joinToString(","))
+                Reply(talker.say(Say.REMIND, lang, moments(command, lang, now), command.text), lang, needsNotifications = true)
             }
             is Command.RemindEvery -> {
                 val everyDay = DayOfWeek.entries.toSet()
@@ -362,8 +404,12 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
                     Missing.REMINDER_TEXT -> Say.WHAT
                     Missing.ALARM_TIME -> Say.ALARM_TIME
                     Missing.TIMER_LENGTH -> Say.HOW_LONG
+                    Missing.DAY_PART -> Say.DAY_PART
                 }
-                Reply(talker.say(question, lang), lang, asks = true)
+                val hour = if (command.missing != Missing.DAY_PART) "" else WhenParser(input, now).parse(alarm = true).time!!.let {
+                    (if (lang == Lang.EN) "" else if (it.hour == 1) "À " else "Às ") + it.hour + if (it.minute == 0) "" else ":%02d".format(it.minute)
+                }
+                Reply(talker.say(question, lang, hour), lang, asks = true)
             }
             Command.TimeHasPassed -> Reply(talker.say(Say.PASSED, lang), lang)
             Command.AlarmTooFar -> reply(

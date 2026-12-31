@@ -69,8 +69,8 @@ object OwnVoice {
         }
     }
 
-    /** [onEnd] recebe null quando tudo foi falado, ou o que faltou falar se algo deu errado. Cancelada, não chama. */
-    fun speak(context: Context, text: String, speed: Float, pitch: Float, onEnd: (String?) -> Unit) {
+    /** [onStart] avisa que o som vai sair. [onEnd] recebe null quando tudo foi falado, ou o que faltou falar se algo deu errado. Cancelada, não chama. */
+    fun speak(context: Context, text: String, speed: Float, pitch: Float, onStart: () -> Unit, onEnd: (String?) -> Unit) {
         val app = context.applicationContext
         stop()
         val mine = turn.get()
@@ -99,7 +99,7 @@ object OwnVoice {
                     if (done == 0) Log.i(TAG, "primeiro som em ${(System.nanoTime() - begin) / 1_000_000} ms")
                     if (sound.isNotEmpty()) {
                         shelf.apply(sound)
-                        if (!started) { started = true; player.execute { play(mine, sounds, (RATE * pitch).toInt(), onEnd) } }
+                        if (!started) { started = true; main.post { if (mine == turn.get()) onStart() }; player.execute { play(mine, sounds, (RATE * pitch).toInt(), onEnd) } }
                         send(sound)
                     }
                     done++

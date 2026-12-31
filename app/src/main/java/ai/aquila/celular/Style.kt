@@ -117,7 +117,7 @@ object Quiz {
 /** Situações em que a AQUILA fala por conta própria. */
 enum class Say {
     HELLO, HOW_ARE_YOU, THANKS, BYE, OK, WHO, TIRED, SAD, HAPPY, OPENING, NO_APP, PAUSED, RESUMED, NEXT, PREVIOUS, ALARM, TIMER, REMIND,
-    WHEN, WHAT, ALARM_TIME, HOW_LONG, PASSED, NO_REMINDERS, TIME, MUSIC, UNSUPPORTED, SEARCH_WHAT, WHICH_CITY, NO_FAVORITE, DAY,
+    WHEN, WHAT, ALARM_TIME, DAY_PART, HOW_LONG, PASSED, NO_REMINDERS, TIME, MUSIC, UNSUPPORTED, SEARCH_WHAT, WHICH_CITY, NO_FAVORITE, DAY,
 }
 
 /** Escolhe a frase conforme o [Style], sem repetir a última. Sem questionário respondido, usa sempre a primeira frase neutra. */
@@ -296,6 +296,8 @@ object Lines {
         Say.WHEN to listOf("Beleza, te lembro quando?|Pra quando?", "Sure, when?|When should I ping you?", "Quando devo lembrar?", "When should I remind you?", "Para quando deseja o lembrete?", "When would you like to be reminded?"),
         Say.WHAT to listOf("Te lembro do quê?", "Remind you of what?", "Do que devo lembrar?", "What should I remind you about?", "Qual é o assunto do lembrete?", "What would you like to be reminded of?"),
         Say.ALARM_TIME to listOf("Que horas eu te chamo?", "What time should I wake you?", "Para que horas?", "For what time?", "Para qual horário?", "For what time would you like it?"),
+        // {0} já vem com a crase: "Às 3"
+        Say.DAY_PART to listOf("{0} da manhã ou da tarde?", "{0} in the morning or in the afternoon?", "{0} da manhã ou da tarde?", "{0} in the morning or in the afternoon?", "{0} da manhã ou da tarde?", "{0} in the morning or in the afternoon?"),
         Say.HOW_LONG to listOf("Quanto tempo?", "How long?", "De quanto tempo?", "For how long?", "Qual a duração desejada?", "What duration would you like?"),
         Say.PASSED to listOf("Opa, esse horário de hoje já passou. Me diz outro?", "Oops, that time already passed today. Got another one?", "Esse horário de hoje já passou. Diga outro.", "That time has already passed today. Try another one.", "Esse horário de hoje já passou. Poderia informar outro?", "That time has already passed today. Could you give another one?"),
         Say.NO_REMINDERS to listOf("Tá limpo, nenhum lembrete!|~Nenhum lembrete. Que vida organizada!", "All clear, no reminders!|~No reminders. Look at you, all organized!", "Você não tem lembretes.", "You have no reminders.", "Não há lembretes registrados.", "There are no reminders on record."),
