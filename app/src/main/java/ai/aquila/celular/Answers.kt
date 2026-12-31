@@ -150,7 +150,7 @@ class Answers(
         }
         val before = history.lastOrNull()?.let { "Conversa anterior: ${it.first} ${it.second.take(300)}\n\n" }.orEmpty()
         val reply = offline?.takeIf { it.hasModel }?.generate(system, before + text, 300)?.trim()
-        if (reply.isNullOrEmpty()) return Answer(Lines.chat(lang))
+        if (reply.isNullOrEmpty()) return Answer(SmallTalk.reply(text, lang))
         return Answer(reply, note = byAi(pt).takeIf { !services }, about = text)
     }
 
@@ -401,7 +401,7 @@ class Answers(
             "\\b(?:hoje|agora|ontem|atual|atuais|atualmente|ultim[ao]s?|noticias?|preco|cotacao|dolar|euro|bitcoin|placar|jogo|resultado|quanto (?:custa|esta)|" +
                 "today|now|yesterday|current|currently|latest|news|price|score)\\b",
         )
-        private val STOP = ("a o as os um uma de do da dos das em no na nos nas e que qual quais sao foi por para pra com me diga fala sabe voce aquila " +
+        private val STOP = ("conhece a o as os um uma de do da dos das em no na nos nas e que qual quais sao foi por para pra com me diga fala sabe voce aquila " +
             "the an of in is are was what which please tell me do you know").split(" ").toSet()
 
         /** Palavras que identificam a pergunta, na ordem. */

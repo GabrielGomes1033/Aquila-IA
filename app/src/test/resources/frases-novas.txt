@@ -1,0 +1,128 @@
+# Segundo grupo, escrito antes da classificação e não usado para ajustar as regras na primeira medição.
+
+[CONVERSA]
+você tá aí?
+acabei de chegar em casa
+meu time perdeu de novo
+passei na prova
+hoje é meu aniversário
+minha filha nasceu
+terminei com meu namorado
+não consigo dormir
+tô com saudade da minha avó
+o que você faria no meu lugar?
+será que eu consigo?
+você acredita em Deus?
+qual seu filme favorito?
+onde você mora?
+você tem irmãos?
+quem é seu criador?
+me anima aí
+tô sem nada pra fazer
+bora trocar uma ideia
+posso te contar um segredo?
+ninguém gosta de mim
+a vida tá difícil
+tô de férias
+comprei um carro novo
+meu amigo mentiu pra mim
+você errou
+não era isso
+tá me escutando?
+repete por favor
+que dia lindo
+ai que preguiça
+hoje tá um calor danado
+o trânsito tava horrível
+vou tomar um banho e já volto
+gostei da sua voz
+você fala muito rápido
+não gostei da resposta
+tô nem aí
+me conta algo interessante
+me fala um pouco de você
+que você acha de eu aprender inglês
+será que ela gosta de mim
+meus pais vivem brigando
+comi demais no almoço
+fui demitido hoje
+
+[PESQUISA]
+quem descobriu o Brasil
+o que é buraco negro
+quanto pesa um elefante
+qual a distância da Terra até a Lua
+significado de empatia
+história da Bahia
+sintomas de dengue
+receita de brigadeiro
+Machado de Assis
+inteligência artificial
+como tirar mancha de vinho da roupa
+como funciona o INSS
+onde fica o Monte Fuji
+em que ano o homem pisou na Lua
+me diga quem escreveu Dom Casmurro
+quero aprender sobre astronomia
+meu cachorro pode comer chocolate?
+posso tomar dipirona com café?
+estou grávida, posso comer sushi?
+quais são os planetas do sistema solar
+você sabe qual é a moeda do Japão?
+o que aconteceria se a Lua sumisse?
+diferença entre vírus e bactéria
+existe vida em Marte?
+a Terra é plana?
+quando é o carnaval de 2027
+cotação do euro
+melhores filmes de 2025
+me explica a teoria da relatividade
+por que os gatos ronronam
+
+[ACAO]
+me avisa em meia hora
+me avisa amanhã de levar o lixo
+preciso que você me acorde às 5
+me desperta às 6 e 15
+queria ouvir Marisa Monte
+não esquece de me lembrar da consulta amanhã às 14h
+às 17h me lembra de buscar as crianças
+amanhã às 7 me acorda
+daqui a 20 minutos me avisa
+cronometra 3 minutos
+marca 15 minutos aí
+dá pra colocar um alarme pras 7?
+consegue abrir a calculadora?
+tem como me lembrar de pagar o aluguel dia 5?
+seria possível abrir o Spotify?
+põe uma música pra tocar
+queria que você tocasse Djavan
+não posso esquecer de ligar pro banco amanhã às 11
+tenho dentista sexta às 15h
+tenho que acordar às 5 e meia amanhã
+anota para eu comprar ração
+quais são meus alarmes?
+tenho algum alarme?
+acessa o YouTube
+vai fazer sol no domingo em Recife?
+dezoito dividido por três
+quanto dá 30 mais 45?
+que dia da semana é hoje?
+me diz as horas
+passa essa música
+
+[CONTINUA]
+me conta uma piada | conta mais uma => ACAO
+me conta uma curiosidade | mais uma => CONVERSA
+vai chover amanhã em Santos? | e depois de amanhã? => TEMPO
+como está o tempo em Recife? | e em Natal? => TEMPO
+quem foi Tiradentes? | e quando ele morreu? => PESQUISA quando Tiradentes morreu?
+qual a capital do Chile? | e do Peru? => PESQUISA qual a capital do Peru?
+quem foi Marie Curie? | onde ela nasceu? => PESQUISA onde Marie Curie nasceu?
+me lembra de sair às 15h | cancela esse lembrete => ACAO
+me lembra de sair às 15h | muda para as 16h => ACAO
+me lembra de sair às 15h | na verdade às 17h => ACAO
+minha avó morreu | ela era muito legal => CONVERSA
+tô com um problema | é no trabalho => CONVERSA
+que horas são em Tóquio? | e em Londres? => TEMPO
+quem foi Pelé? | nossa, que legal => CONVERSA

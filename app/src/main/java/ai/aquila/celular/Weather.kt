@@ -133,6 +133,7 @@ class Weather(private val http: Http) {
                 // "qual o clima do deserto" é uma pergunta comum; "qual o clima de Curitiba hoje" não é
                 "\\bqual\\s+(?:(?:e|sera|vai ser|esta)\\s+)?(?:o\\s+)?(?:tempo|clima)\\b(?! d[aeo]\\b)|\\bclima d[aeo]\\b.*\\b(?:hoje|agora|amanha)\\b|^(?:o )?(?:tempo|clima)(?: (?:hoje|agora|amanha|em|no|na|para)\\b.*)?$|" +
                 "\\bvai (?:chover|fazer (?:frio|calor|sol))|\\b(?:esta|ta) (?:chovendo|frio|calor)\\b|\\btemperatura (?:hoje|agora|amanha|em)\\b|" +
+                "\\bsera que (?:vai )?(?:chove|esfria|esquenta|faz (?:sol|frio|calor))\\b|^(?:hoje|amanha) (?:chove|faz (?:sol|frio|calor))\\b|^(?:chove|faz (?:sol|frio|calor)) (?:hoje|amanha)\\b|" +
                 "\\bweather\\b|\\bforecast\\b|\\b(?:will|is) it (?:going to )?(?:rain|snow|be (?:hot|cold))",
         )
         // "como está o tempo", mas não "quanto tempo" nem "como o tempo passa rápido"
@@ -163,6 +164,9 @@ class Weather(private val http: Http) {
             if (WEEK.containsMatchIn(f)) return (1L..7L).map(today::plusDays)
             return listOf(WhenParser(text, now).parse().date ?: today)
         }
+
+        /** A frase fala de um dia? */
+        fun hasDay(text: String, now: LocalDateTime) = fold(text).let { WEEKEND.containsMatchIn(it) || WEEK.containsMatchIn(it) } || WhenParser(text, now).parse().date != null
 
         /** Para separar o que está salvo de um dia para outro. */
         fun day(text: String, now: LocalDateTime): String = days(text, now).let { if (it.size == 1) "${it[0]}" else "${it.first()}+${it.size}" }

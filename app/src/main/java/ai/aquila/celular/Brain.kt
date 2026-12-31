@@ -1,5 +1,6 @@
 package ai.aquila.celular
 
+import android.app.AlarmManager
 import android.app.SearchManager
 import android.content.ComponentName
 import android.content.Context
@@ -9,8 +10,10 @@ import android.provider.AlarmClock
 import android.provider.MediaStore
 import android.view.KeyEvent
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
@@ -43,14 +46,24 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
     /** O que a AQUILA acabou de oferecer, como um pedido: "sim" aceita. */
     private var offer: String? = null
 
+    private enum class Topic { CHAT, JOKE, SEARCH, WEATHER, REMINDER, CLOCK, MUSIC }
+    /** Do que se falou por último, para entender "outra", "cancela" e "e no domingo?". */
+    private var topic: Topic? = null
+    /** A frase da conversa ou os números dos lembretes criados. */
+    private var topicData = ""
+
+    private fun about(topic: Topic, data: String = "") { this.topic = topic; topicData = data }
+
     /** O que falta responder e o assunto atual, para quando o Android recria a tela. */
     var state: Array<String?>
-        get() = arrayOf(pending, pendingWeather, lastQuestion?.text, lastQuestion?.city, offer)
+        get() = arrayOf(pending, pendingWeather, lastQuestion?.text, lastQuestion?.city, offer, topic?.name, topicData)
         set(value) {
             pending = value[0]
             pendingWeather = value[1]
             lastQuestion = value[2]?.let { Question(it, city = value[3]) }
             offer = value.getOrNull(4)
+            topic = Topic.entries.find { it.name == value.getOrNull(5) }
+            topicData = value.getOrNull(6).orEmpty()
         }
 
     fun answer(input: String, now: LocalDateTime = LocalDateTime.now()): Reply {
@@ -61,7 +74,14 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         val offered = offer
         offer = null
         val short = fold(input).replace(',', ' ').replace(SPACES, " ").trim(' ', '.', '!', '?')
-        if (offered != null && YES.matches(short)) return answer(offered, now)
+        val before = topic
+        val data = topicData
+        topic = null
+        if (offered != null && (YES.matches(short) || SEARCH.containsMatchIn(offered) && AGAIN.matches(short))) return answer(offered, now)
+        val idle = waiting == null && weather == null
+        if (idle && before != null) followUp(input, short, before, data, now)?.let { return it }
+        // "sim" no meio de uma conversa continua a conversa
+        if (idle && offered == null && before == Topic.CHAT && short in LOOSE) return chat(input.trim(), detectLang(input, prefs.lang))
         // um "sim" ou "não" solto não é assunto para pesquisar
         if ((waiting != null || weather != null || offered != null || short in LOOSE) && CANCEL.matches(short) || waiting == null && weather == null && short in LOOSE)
             return Reply(talker.say(Say.OK, detectLang(input, prefs.lang)), detectLang(input, prefs.lang))
@@ -83,11 +103,107 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
             }
         }
         val lang = detectLang(input, prefs.lang)
-        if (direct != null) return run(direct, input, lang, now)
+        if (direct != null) {
+            // "obrigada" não encerra o assunto
+            if (direct is Command.Greet && (direct.kind == Courtesy.THANKS || direct.kind == Courtesy.OK)) { topic = before; topicData = data }
+            return run(direct, input, lang, now)
+        }
         Calc.solve(Talk.withoutGreeting(input), lang)?.let { return Reply(it, lang) }
         // só guarda a cidade depois que a previsão confirmar que ela existe
         if (weather != null && !changesSubject(input)) return ask(Question(weather, city = Weather.cleanCity(input), newCity = true), detectLang(weather, prefs.lang))
-        return question(input.trim(), lang)
+        guess(input, lang, now)?.let { return it }
+        return question(input.trim(), lang, before == Topic.CHAT)
+    }
+
+    private fun chat(text: String, lang: Lang): Reply {
+        about(Topic.CHAT, text)
+        SmallTalk.fixed(text, lang)?.let { return Reply(it, lang) }
+        return Reply("", lang, question = Question(text, chat = true))
+    }
+
+    /** Um pedido dito de outro jeito. O que não é certeza vira uma oferta, e nada acontece antes do "sim". */
+    private fun guess(input: String, lang: Lang, now: LocalDateTime): Reply? {
+        val guess = Rephrase(now).guess(input) ?: return null
+        val command = guess.command
+        // "tem como abrir uma empresa?" não é sobre um aplicativo
+        if (command is Command.OpenApp && (Regex("^(?:um|uma)\\b").containsMatchIn(fold(command.name)) || command.name.split(' ').size > 2) && findApp(command.name) == null) return null
+        if (guess.sure) return run(command, guess.phrase, lang, now)
+        val pt = lang == Lang.PT
+        val text = when (command) {
+            is Command.SetAlarm -> "Quer que eu crie um alarme para ${moment(command.at, command.days, lang, now)}?"
+            is Command.Remind -> "Quer que eu te lembre ${moment(command.at, command.days, lang, now)}? ${command.text}."
+            is Command.PlayMusic -> "Quer que eu toque ${command.query ?: "uma música"}?"
+            is Command.Ask -> when (command.missing) {
+                Missing.ALARM_TIME -> "Quer que eu crie um alarme?"
+                Missing.TIMER_LENGTH -> "Quer que eu crie um timer?"
+                else -> "Quer que eu crie um lembrete?"
+            }
+            else -> return null
+        }
+        offer = guess.phrase
+        return Reply(if (pt) text else "Do you want me to do that? ${guess.phrase}", lang, asks = true)
+    }
+
+    /** Frases que só fazem sentido com o assunto anterior. */
+    private fun followUp(input: String, f: String, topic: Topic, data: String, now: LocalDateTime): Reply? {
+        val lang = detectLang(input, prefs.lang)
+        val pt = lang == Lang.PT
+        if (MORE.matches(f)) when (topic) {
+            Topic.JOKE -> return run(Command.Greet(Courtesy.JOKE), input, lang, now)
+            Topic.MUSIC -> return run(Command.Media(MediaKey.NEXT), input, lang, now)
+            Topic.CHAT -> if (SmallTalk.canRepeat(data)) return chat(data, lang)
+            else -> {}
+        }
+        val last = lastQuestion
+        if (REPEAT.matches(f) && last != null && (topic == Topic.SEARCH || topic == Topic.WEATHER)) return ask(Question(last.text, city = last.city), detectLang(last.text, lang))
+        when (topic) {
+            Topic.REMINDER, Topic.CLOCK -> {
+                val undo = UNDO.matches(f)
+                val rest = CHANGE.find(fold(input))!!.let { input.substring(it.range.last + 1) }.trim(' ', '.', '!', '?')
+                val w = WhenParser(rest, now).parse()
+                val change = w.rest.isBlank() && (w.time ?: w.date ?: w.duration) != null
+                if (!undo && !change) return null
+                if (topic == Topic.CLOCK) {
+                    about(Topic.CLOCK, data)
+                    return Reply(if (pt) "Isso fica no relógio do celular. Abri para você ${if (undo) "cancelar" else "mudar"}." else "That lives in your clock app. I opened it so you can ${if (undo) "cancel" else "change"} it.",
+                        lang, Intent(data), if (pt) "Abra o relógio do celular para fazer isso." else "Open your clock app to do that.")
+                }
+                val ids = data.split(',').mapNotNull(String::toLongOrNull)
+                val mine = reminders.all().filter { it.id in ids }
+                val old = mine.firstOrNull() ?: return null
+                if (undo) {
+                    mine.forEach { reminders.delete(it.id) }
+                    return Reply(if (pt) "Cancelei o lembrete: ${old.text}." else "I cancelled the reminder: ${old.text}.", lang)
+                }
+                if (mine.size > 1) about(Topic.REMINDER, data)
+                if (mine.size > 1) return Reply(if (pt) "Esse lembrete tem mais de um horário. Apague no menu e peça de novo." else "That reminder has more than one time. Delete it in the menu and ask again.", lang)
+                // "8 da noite" e depois "muda para às 9": continua sendo de noite
+                val time = w.time?.let { if (w.ambiguous && old.at.hour >= 12) it.plusHours(12) else it } ?: old.at.toLocalTime()
+                val at = when {
+                    w.duration != null -> now.plus(w.duration)
+                    old.days.isNotEmpty() && w.date == null -> nextOccurrence(time, old.days, now)
+                    else -> (w.date ?: old.at.toLocalDate()).atTime(time)
+                }
+                if (w.badDate || at <= now) { about(Topic.REMINDER, data); return Reply(talker.say(Say.PASSED, lang), lang) }
+                val days = if (w.date == null && w.duration == null) old.days else emptySet()
+                val new = reminders.add(old.text, at, days)
+                reminders.delete(old.id)
+                about(Topic.REMINDER, "${new.id}")
+                return Reply(if (pt) "Mudei para ${moment(at, days, lang, now)}: ${old.text}" else "Changed to ${moment(at, days, lang, now)}: ${old.text}", lang, needsNotifications = true)
+            }
+            Topic.WEATHER -> {
+                if (last?.city == null) return null
+                val linked = Regex("^(?:e|mas|and) ").find(fold(input.trim()))
+                val rest = input.trim().substring(linked?.range?.last?.plus(1) ?: 0)
+                if (linked == null && rest.split(' ').size > 3 || NEW_QUESTION.containsMatchIn(fold(rest)) || Weather.matches(rest)) return null
+                val city = Weather.cityIn(rest)
+                if (Weather.timeCity(last.text) != null) return city?.let { ask(Question(if (pt) "que horas são em $it" else "what time is it in $it", city = it), lang) }
+                if (Weather.hasDay(rest, now)) return ask(Question((if (pt) "como vai estar o tempo " else "weather ") + rest, city = city ?: last.city), lang)
+                return city?.let { ask(Question(last.text, city = it), lang) }
+            }
+            Topic.SEARCH -> return last?.let { FollowUp.complete(it.text, input) }?.let { ask(Question(it), lang) }
+            else -> return null
+        }
     }
 
     private fun example(missing: Missing, lang: Lang): String {
@@ -106,7 +222,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         return '?' in f || NEW_QUESTION.containsMatchIn(f) || SEARCH.containsMatchIn(f) || AGAIN.matches(f) || Weather.matches(input) || Talk.isChat(input) || f.split(' ').size > 7
     }
 
-    private fun question(said: String, lang: Lang): Reply {
+    private fun question(said: String, lang: Lang, chatting: Boolean): Reply {
         val input = Talk.withoutGreeting(said)
         val f = fold(input).trimEnd('.', '!', '?', ' ')
         if (AGAIN.matches(f)) {
@@ -125,14 +241,24 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
             return ask(Question(input, city = city), lang)
         }
         val search = SEARCH.find(f)
-        // conversa não vira o assunto do "pesquisa de novo"
-        if (search == null && Talk.isChat(input)) return Reply("", lang, question = Question(input, chat = true))
-        return if (search == null) ask(Question(input), lang)
-        else ask(Question(input.substring(search.range.last + 1), fresh = true), lang)
+        if (search == null && UNDO.matches(f)) return Reply(if (lang == Lang.PT) "Não tenho nada para cancelar agora. Os lembretes ficam no menu." else "I have nothing to cancel right now. Reminders are in the menu.", lang)
+        if (search == null && MORE.matches(f)) return Reply(if (lang == Lang.PT) "Mais o quê? Diga, por exemplo, \"conta uma piada\"." else "More of what? Say, for example, \"tell me a joke\".", lang)
+        if (search != null) return ask(Question(input.substring(search.range.last + 1), fresh = true), lang)
+        return when (Sorter.kind(input, chatting)) {
+            // conversa não vira o assunto do "pesquisa de novo"
+            Kind.CHAT -> chat(input, lang)
+            Kind.SEARCH -> ask(Question(input), lang)
+            Kind.UNSURE -> {
+                if (input.none(Char::isLetterOrDigit)) return Reply(if (lang == Lang.PT) "Não entendi. Pode repetir?" else "I didn't get that. Could you repeat?", lang)
+                offer = (if (lang == Lang.PT) "pesquisa " else "search ") + input
+                Reply(if (lang == Lang.PT) "Não sei se entendi. Quer que eu pesquise \"$input\"?" else "I'm not sure I understood. Should I search for \"$input\"?", lang, asks = true)
+            }
+        }
     }
 
     private fun ask(question: Question, lang: Lang): Reply {
         lastQuestion = question
+        about(if (question.city != null) Topic.WEATHER else Topic.SEARCH)
         val habit = question.city?.takeIf { Weather.timeCity(question.text) == null }?.let { city ->
             if (lang == Lang.PT) Habit(HabitKind.WEATHER, "Tempo em $city", "previsão do tempo em $city") else Habit(HabitKind.WEATHER, "Weather in $city", "weather in $city")
         }
@@ -142,6 +268,17 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
     private fun run(command: Command, input: String, lang: Lang, now: LocalDateTime): Reply {
         fun say(pt: String, en: String) = if (lang == Lang.PT) pt else en
         fun reply(pt: String, en: String) = Reply(say(pt, en), lang)
+        when (command) {
+            is Command.SetAlarm -> about(Topic.CLOCK, AlarmClock.ACTION_SHOW_ALARMS)
+            is Command.SetTimer -> about(Topic.CLOCK, AlarmClock.ACTION_SHOW_TIMERS)
+            is Command.PlayMusic, Command.PlayFavorite, is Command.Media -> about(Topic.MUSIC)
+            is Command.Greet -> when (command.kind) {
+                Courtesy.JOKE -> about(Topic.JOKE)
+                Courtesy.SAD, Courtesy.TIRED, Courtesy.HAPPY, Courtesy.DAY, Courtesy.HOW_ARE_YOU -> about(Topic.CHAT, input)
+                else -> {}
+            }
+            else -> {}
+        }
         return when (command) {
             is Command.Greet -> greet(command.kind, fold(input), lang, now)
             is Command.OpenApp -> openApp(command.name, lang)
@@ -202,13 +339,13 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
                 habit = Habit(HabitKind.CLOCK, say("Timer de ${length(command.seconds, lang)}", "${length(command.seconds, lang)} timer"), input),
             )
             is Command.Remind -> {
-                reminders.add(command.text, command.at, command.days)
+                about(Topic.REMINDER, "${reminders.add(command.text, command.at, command.days).id}")
                 val moment = moment(command.at, command.days, lang, now)
                 Reply(talker.say(Say.REMIND, lang, moment, command.text), lang, needsNotifications = true)
             }
             is Command.RemindEvery -> {
                 val everyDay = DayOfWeek.entries.toSet()
-                for (time in command.times) reminders.add(command.text, nextOccurrence(time, everyDay, now), everyDay)
+                about(Topic.REMINDER, command.times.map { reminders.add(command.text, nextOccurrence(it, everyDay, now), everyDay).id }.joinToString(","))
                 val moment = moment(now, everyDay, lang, now, command.times)
                 Reply(say("Vou lembrar $moment: ${command.text}\nPara parar, apague no menu.", "I'll remind you $moment: ${command.text}\nTo stop, delete it in the menu."),
                     lang, needsNotifications = true)
@@ -249,6 +386,12 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
                         say("\nPara apagar, abra o menu.", "\nTo delete one, open the menu."),
                     lang,
                 )
+            }
+            Command.NextAlarm -> {
+                val next = context.getSystemService(AlarmManager::class.java).nextAlarmClock?.triggerTime
+                    ?.let { LocalDateTime.ofInstant(Instant.ofEpochMilli(it), ZoneId.systemDefault()) }
+                if (next == null) reply("Não há nenhum alarme ligado no celular.", "No alarms are set on this phone.")
+                else reply("O próximo alarme é ${moment(next, emptySet(), lang, now)}.", "Your next alarm is ${moment(next, emptySet(), lang, now)}.")
             }
             Command.TellTime -> Reply(talker.say(Say.TIME, lang, now.format(HOUR)), lang)
             Command.TellDate -> {
@@ -324,10 +467,13 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
     private fun launch(app: InstalledApp) = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         .setComponent(app.component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
 
-    private fun openApp(name: String, lang: Lang): Reply {
+    private fun findApp(name: String): InstalledApp? {
         val apps = installedApps()
-        val app = NICKNAMES[fold(name)]?.let { pkg -> apps.find { it.packageName == pkg } }
-            ?: bestMatch(name, apps.map { it.label })?.let { apps[it] }
+        return NICKNAMES[fold(name)]?.let { pkg -> apps.find { it.packageName == pkg } } ?: bestMatch(name, apps.map { it.label })?.let { apps[it] }
+    }
+
+    private fun openApp(name: String, lang: Lang): Reply {
+        val app = findApp(name)
         val pt = lang == Lang.PT
         return if (app == null) Reply(talker.say(Say.NO_APP, lang, name), lang)
         else Reply(
@@ -379,6 +525,17 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         private val CANCEL = Regex(
             "(?:(?:nao|ah|ok|entao|no) )*(?:cancel(?:a|ar|e)?|deix[ae](?: isso)?(?: (?:pra|para) la| quieto)?|esquec[ae](?: isso)?|nao precis[ao](?: mais)?|nao quero(?: mais)?|desist[oi]\\w*|nada|nao|" +
                 "never ?mind|forget it|no|stop)(?: (?:aquila|obrigad[oa]|por favor|thanks|please))?",
+        )
+        private val MORE = Regex(
+            "(?:e )?(?:(?:me )?(?:conta|conte|fala|fale|manda|diz|quero|toca) )?(?:mais (?:uma?|outr[ao])|outr[ao]|de novo|another(?: one)?|one more)(?: (?:uma?|vez|piada|curiosidade|historia|musica|por favor|please))*",
+        )
+        private val REPEAT = Regex("(?:(?:pode|voce pode) )?(?:repet[ei]\\w*|fala de novo|diz de novo|say (?:it|that) again|repeat)(?: (?:isso|por favor|please|that))*")
+        private val UNDO = Regex(
+            "(?:(?:nao|ah|ei|entao|melhor) )*(?:cancel\\w*|apag\\w*|desfa[zc]\\w*|desmarc\\w*|remov\\w*|exclu\\w*|tir[ae]|delet\\w*|undo)(?: (?:isso|esse|este|o|ele|meu|ultimo|lembrete|alarme|timer|it|that|the|reminder|alarm|aquila|por favor|please))*",
+        )
+        private val CHANGE = Regex(
+            "^\\s*(?:(?:nao|ah|ei|entao|na verdade|melhor|quer dizer|desculpa|aquila|e)[, ]+)*(?:(?:mud[ae]r?|troc[ae]r?|troque|coloc[ae]r?|coloque|bot[ae]|poe|pass[ae]r?|alter[ae]r?|adi[ae]r?|remarc[ae]r?|remarque|change|move|make)" +
+                "(?: (?:isso|ele|esse|o|lembrete|alarme|timer|it|that|the|reminder))*\\s+)?(?:(?:para|pra|pro|to) (?=a?s |[oa] |\\D))?",
         )
         private val YES = Regex("(?:(?:sim|quero|pode(?: ser)?|claro|aceito|isso|bora|manda|coloca|toca|com certeza|por favor|yes|yeah|yep|sure|please|ok|okay|go ahead)(?: |$))+(?:sim|obrigad[oa]|aquila|thanks)?")
         private val LOOSE = setOf("sim", "nao", "yes", "no", "nope")

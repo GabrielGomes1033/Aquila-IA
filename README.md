@@ -49,14 +49,18 @@ O botão **PT/EN** escolhe o idioma da tela, da voz e do microfone. Escrevendo, 
 O botão do microfone vira **Parar** durante uma pesquisa ou uma fala. A conversa continua na tela se o Android
 recriar o aplicativo, mas não é guardada depois de fechar.
 
-## Conversa ou pesquisa
+## Conversa, pesquisa ou ação
 
-Cada frase segue um de três caminhos (`Talk.kt`):
+Cada frase é classificada no celular, na hora e sem IA. A primeira regra que serve decide:
 
-- **Cumprimento** ("bom dia, tudo bem com você?", "como foi seu dia?"): resposta pronta, na hora.
-- **Conversa** ("hoje foi um dia difícil", "você gosta de música?"): a IA responde sem pesquisar e sem salvar. Usa a Groq ou o modelo do celular; sem nenhum dos dois, ela só diz que está ouvindo.
-- **Conta** ("quanto é 25 vezes 4", "10% de 250"): feita no celular, sem internet (`Calc.kt`).
-- **Pergunta** (o resto): pesquisa. Na dúvida, é pergunta. Um cumprimento na frente é ignorado: "bom dia, quem inventou o telefone?".
+1. **Continuação** ("outra", "cancela", "muda para às 9", "e no domingo?", "onde ele nasceu?"): completa o pedido com o assunto anterior (`Brain.followUp`, `FollowUp.kt`).
+2. **Cumprimento** ("bom dia, tudo bem com você?"): resposta pronta (`Talk.kt`).
+3. **Ação** (`Command.kt`) e pedidos ditos de outro jeito (`Rephrase.kt`): "me avisa às 14h da reunião" é feito na hora; "preciso acordar às 6" vira uma oferta, e nada acontece antes do "sim".
+4. **Conta** ("quanto é 25 vezes 4"): feita no celular (`Calc.kt`).
+5. **Conversa ou pesquisa** (`Sorter.kt`): cada sinal da frase soma pontos para um lado. **Na dúvida a AQUILA pergunta se é para pesquisar.** Começar com "pesquisa" sempre pesquisa.
+
+A conversa não é pesquisada nem salva. Quem responde é a Groq ou o modelo do celular; sem nenhum dos dois, `SmallTalk.kt` escolhe
+uma resposta pronta pelo assunto. As frases de `app/src/test/resources/frases*.txt` são o teste da classificação: ao achar um erro, acrescente a frase lá.
 
 ## Voz da AQUILA
 

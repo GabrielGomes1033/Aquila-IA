@@ -83,7 +83,8 @@ class CorrectionsTest {
             val reply = brain.answer(no, now)
             assertNull(no, reply.question); assertFalse(no, reply.asks)
             // o pedido não volta depois
-            assertNotNull(no, brain.answer("amanhã às 9 e meia", now).question)
+            brain.answer("amanhã às 9 e meia", now)
+            assertTrue(no, Reminders(app).all().isEmpty())
         }
         brain.answer("me lembra de pagar a conta", now)
         assertTrue(brain.answer("semana que vem", now).asks)

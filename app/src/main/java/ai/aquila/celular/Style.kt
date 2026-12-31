@@ -320,10 +320,6 @@ object Lines {
         ),
     )
 
-    /** Para a conversa quando não há nenhuma IA disponível: ela ouve, sem inventar e sem pesquisar. */
-    fun chat(lang: Lang) = if (lang == Lang.PT) "Estou te ouvindo. Me conta mais. Se quiser que eu procure algo, comece com \"pesquisa\"."
-    else "I'm listening. Tell me more. If you want me to look something up, start with \"search\"."
-
     /** Sintomas que não podem esperar: sem conversa e sem diagnóstico. */
     fun urgent(lang: Lang) = if (lang == Lang.PT)
         "Isso pode ser uma emergência, e eu não consigo avaliar. Ligue agora para o SAMU, no 192, ou vá ao pronto-socorro mais próximo. Se puder, fique com alguém por perto."

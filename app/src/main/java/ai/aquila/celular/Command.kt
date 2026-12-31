@@ -35,6 +35,8 @@ sealed interface Command {
     data object PlayFavorite : Command
     data object TellHabits : Command
     data object ListReminders : Command
+    /** "que horas eu tenho que acordar?" */
+    data object NextAlarm : Command
     data object TellTime : Command
     data object TellDate : Command
     data object Help : Command
@@ -64,6 +66,7 @@ class CommandParser(private val now: LocalDateTime) {
             LIST_REMINDERS.containsMatchIn(f) -> Command.ListReminders
             REMINDER.find(f) != null -> reminder(text.substring(REMINDER.find(f)!!.range.last + 1))
             TIMER.containsMatchIn(f) -> timer(text)
+            NEXT_ALARM.matches(f) -> Command.NextAlarm
             ALARM.find(f) != null -> alarm(text.substring(ALARM.find(f)!!.range.last + 1))
             TIME.matches(f) -> Command.TellTime
             DATE.matches(f) -> Command.TellDate
@@ -198,6 +201,11 @@ class CommandParser(private val now: LocalDateTime) {
         )
         val TIMER = Regex("^(?:$VERB\\s+)?$ARTICLE(?:timer|temporizador|cronometro)\\b|^$VERB\\b.*\\btimer$")
         val ALARM = Regex("^(?:(?:$VERB\\s+)?(?:me\\s+)?$ARTICLE(?:alarme|despertador|alarm)|(?:me\\s+)?(?:acord[ae]r?|despert[ae]r?)(?:[- ]me)?|wake me(?: up)?)\\b")
+        val NEXT_ALARM = Regex(
+            "(?:(?:me|quais|qual|mostr\\w+|list\\w+|ver|veja|diz|diga|sao|e|os|o|meus?|proximos?|show|what|are|is|my|the|next)\\s+)+(?:alarmes|alarms|(?<=proximo )alarme|(?<=next )alarm)|" +
+                "(?:eu )?(?:tenho|tem|ha) (?:algum |um )?alarme(?: (?:marcado|ligado|ativo|programado))?|(?:a )?que horas (?:e |toca )?(?:o )?(?:meu )?alarme(?: toca| vai tocar)?|" +
+                "(?:a )?que horas (?:e que )?(?:eu )?(?:tenho que|tenho de|vou|preciso|devo) (?:acordar|levantar)",
+        )
         val LINK_START = Regex("^(?:[\\s,:-]+|(?:do que|de|do|da|dos|das|que|para|pra|to|that|about|sobre|for)\\b\\s*)")
         val LINK_END = Regex("(?:[\\s,:-]+|\\s(?:de|para|pra|as|at|on|em|e))$")
 
@@ -218,6 +226,7 @@ class CommandParser(private val now: LocalDateTime) {
                 "(?:coloc|bot)\\w*\\s+(?:o|meu)\\s+(?:celular|telefone)\\b",
                 // mensagens
                 "(?:manda|mande|envia|envie)\\b",
+                "me\\s+avis[ae]\\s+(?:quando|se|assim que)\\b",
                 "(?:mandar|enviar)\\s+.*\\b(?:mensagem|mensagens|msg|e-?mail|audio|foto|zap|whatsapp|sms)\\b",
                 // apagar ou parar o que é de outro aplicativo
                 "(?:apag|cancel|delet|remov|exclu|desmarc|stop|par[ae]r?)\\w*\\s+(?:(?:o|a|os|as|todos|todas|meu|minha|meus|minhas|the|my|all)\\s+)*(?:alarme|despertador|timer|temporizador|alarm|mensagem|mensagens|messages?|fotos?|photos?|evento|reuniao)s?\\b",

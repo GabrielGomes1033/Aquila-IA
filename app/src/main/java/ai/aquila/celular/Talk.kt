@@ -1,9 +1,8 @@
 package ai.aquila.celular
 
 /**
- * Separa conversa de pesquisa, só com regras. Há três caminhos:
- * cumprimento (resposta pronta, na hora), conversa (resposta sem pesquisar) e pergunta (pesquisa).
- * Na dúvida vale a pergunta. Todas as funções recebem o texto como a pessoa disse.
+ * Reconhece cumprimentos (resposta pronta, na hora) e as formas mais claras de conversa.
+ * Quem decide entre conversa e pesquisa é o [Sorter]. Todas as funções recebem o texto como a pessoa disse.
  */
 object Talk {
     private const val SEPARATOR = "[\\s,!.?;:-]"
@@ -138,6 +137,8 @@ object Talk {
         "\\b(?:significa(?:do)?|traduz\\w*|traducao|como (?:e que )?(?:se |eu |a gente )?(?:diz|digo|fala|falo|escreve|escrevo|dizer|falar|escrever)|(?:quem|qual banda) (?:canta|cantou|escreveu|compos|disse)|letra d[eao]|" +
             "translate|what does|how (?:do|would) (?:you|i) say|who (?:sings|sang|wrote|said)|lyrics)\\b",
     )
+
+    fun aboutWords(folded: String) = ABOUT_WORDS.containsMatchIn(folded)
 
     /** Conversa que não é um cumprimento pronto: a resposta vem sem pesquisa. */
     fun isChat(text: String): Boolean {

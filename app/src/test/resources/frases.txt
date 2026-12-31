@@ -1,0 +1,194 @@
+# Frases do dia a dia e o que a pessoa quer com cada uma. Usadas para ajustar a classificação.
+
+[CONVERSA]
+o que você acha de mim?
+o que você acha do meu projeto?
+você acha que eu devo sair hoje?
+me dá um conselho
+tô com um problema no trabalho
+não sei o que fazer da minha vida
+minha namorada brigou comigo
+meu cachorro morreu ontem
+tô pensando em mudar de emprego
+to nervoso com a prova de amanhã
+minha mãe tá doente
+hoje eu ganhei uma promoção
+você é minha melhor amiga
+você está me ouvindo?
+você entendeu o que eu falei?
+não foi isso que eu perguntei
+você não entendeu nada
+deixa eu te contar uma coisa
+adivinha o que aconteceu hoje
+fala comigo
+vamos conversar
+tô entediado
+o que a gente pode fazer hoje?
+me conta uma história
+me conta uma curiosidade
+qual sua opinião sobre futebol?
+você prefere praia ou campo?
+quantos anos você tem?
+quem te criou?
+você sabe cantar?
+fala alguma coisa engraçada
+me motiva
+estou com medo de falar em público
+como eu faço para me sentir melhor?
+estou sem dormir faz dois dias
+hoje meu dia foi corrido e quando cheguei em casa faltou luz
+meu chefe disse que eu preciso melhorar
+esse jogo foi muito bom
+acho que vou pedir uma pizza
+sim eu gosto muito
+não, hoje não
+pode ser
+por quê?
+como assim?
+sério que você não sabe?
+você é burra
+que saco
+eu queria viajar mais
+sinto falta do meu pai
+tenho uma entrevista amanhã e tô ansioso
+
+[PESQUISA]
+quem inventou o telefone?
+qual a capital da Austrália?
+quem é o presidente da França?
+quando começou a segunda guerra mundial?
+o que é fotossíntese?
+pesquisa sobre buracos negros
+procura receita de bolo de cenoura
+quantos habitantes tem o Brasil?
+como funciona um motor elétrico?
+por que o céu é azul?
+me fala sobre Santos Dumont
+me explica o que é inflação
+quero saber mais sobre a lua
+me conta a história do Brasil
+preço do dólar hoje
+últimas notícias
+quem ganhou o jogo do Flamengo?
+Albert Einstein
+qual a altura do Everest?
+estou com dor de cabeça, o que é bom?
+gosto de café, quanto posso tomar por dia?
+você sabe quem foi Tiradentes?
+você pode me dizer onde fica a Islândia?
+meu filho quer saber o que é um vulcão
+tô estudando a revolução francesa, me explica
+qual o maior animal do mundo
+benefícios do chá verde
+como se faz pão caseiro?
+o que significa resiliência?
+acho que Paris é a capital da Itália, está certo?
+
+[ACAO]
+me lembra de beber água às 15h
+coloca um timer de 5 minutos
+me acorda às 7
+abre o WhatsApp
+toca Legião Urbana no Spotify
+pausa a música
+que horas são?
+que dia é hoje?
+quanto é 15 vezes 12?
+vai chover amanhã em Santos?
+quero ouvir música
+não me deixa esquecer de pagar a luz amanhã
+liga para minha mãe
+manda mensagem pro João
+aumenta o volume
+liga a lanterna
+preciso acordar às 6 amanhã
+preciso lembrar de comprar pão às 18h
+daqui a 10 minutos me avisa para desligar o forno
+me avisa às 14h da reunião
+você pode abrir o YouTube para mim?
+queria que você abrisse a câmera
+dá para tocar um samba?
+bota um som aí
+tenho médico amanhã às 10, não esquece de me avisar
+anota aí: comprar leite
+conta 10 minutos pra mim
+tem como abrir o Instagram?
+põe para despertar às 5 e meia
+me chama às 8 horas
+abaixa o som
+que horas eu tenho que acordar?
+entra no Facebook
+coloca aquela playlist de treino
+mostra meus lembretes
+
+# Casos difíceis, achados depois da primeira medição
+[CONVERSA]
+ninguém me entende
+ela me ama
+Deus é fiel
+a Terra é redonda
+kkkk muito bom
+boa pergunta
+estou grávida
+estou com febre
+você me ajuda?
+pode me ajudar?
+preciso de ajuda
+briguei com meu irmão o que eu faço
+tenho prova amanhã às 8 e tô com medo
+quando?
+me explica melhor
+quero acordar mais disposto
+how do you feel
+
+[PESQUISA]
+abacate
+Romeu e Julieta
+rei Charles
+lei Maria da Penha
+o que é ansiedade
+como lidar com a ansiedade
+por que estou sempre cansado?
+minha planta está morrendo o que eu faço
+meu celular está lento como resolver
+como eu tiro passaporte
+você conhece o Pelé?
+me dá uma receita de bolo
+tem como abrir uma empresa sem dinheiro?
+tem como ligar para os Estados Unidos de graça?
+dá para tocar violão com três dedos?
+que música é essa?
+onde fica o banco mais próximo
+how do you make bread
+who is the king of England
+
+[ACAO]
+passa a próxima
+me avisa quando chover
+será que chove amanhã
+hoje faz frio?
+preciso acordar cedo amanhã
+dá para aumentar o volume?
+can you wake me at 7?
+
+[CONTINUA]
+qual a população do Rio de Janeiro? | e de São Paulo? => PESQUISA qual a população de São Paulo?
+quem inventou o telefone? | e o avião? => PESQUISA quem inventou o avião?
+o que é um buraco negro? | e uma estrela? => PESQUISA o que é uma estrela?
+quem foi Pelé? | onde ele nasceu | e o Maradona? => PESQUISA onde o Maradona nasceu?
+quem foi Pelé? | repete => PESQUISA quem foi Pelé?
+vai chover amanhã em Santos? | e segunda? => TEMPO Santos
+cancela => ACAO Não tenho nada
+me lembra de tomar remédio a cada 8 horas | muda para às 9 | cancela => ACAO Cancelei
+
+[CONVERSA]
+que dia puxado
+fiz um bolo e ficou ruim
+deu tudo errado hoje
+não aguento mais esse calor
+o que você faz quando está sozinha?
+
+[PESQUISA]
+minha pressão tá alta o que comer
+que dia é o carnaval
+que dia cai a páscoa
