@@ -152,3 +152,28 @@ o que significa a sigla ONU?|na[cç][oõ]es unidas
 quem foi Marie Curie?|radioativ
 quais são as cores da bandeira da Itália?|verde
 em que ano foi fundada a cidade de Brasília?|1960
+# --- 24 de datas marcantes, escritas antes do código da 0.14.2
+que dia foi a independência do Brasil?|7 de setembro de 1822
+em que ano o Brasil foi descoberto?|1500
+quando foi a abolição da escravatura?|13 de maio de 1888
+em que ano acabou a escravidão no Brasil?|1888
+quando a Lei Áurea foi assinada?|1888
+em que dia foi proclamada a república?|15 de novembro de 1889
+quando Brasília foi inaugurada?|21 de abril de 1960
+em que ano foi o golpe militar no Brasil?|1964
+quando acabou a ditadura militar?|1985
+quando foi a semana de arte moderna?|1922
+de quando é a constituição brasileira?|1988
+quando a família real chegou ao Brasil?|1808
+quando começou o plano real?|1994
+quando caiu o muro de Berlim?|9 de novembro de 1989
+quando foi a queda da Bastilha?|14 de julho de 1789
+em que ano Colombo chegou à América?|1492
+quando foi a independência dos Estados Unidos?|4 de julho de 1776
+quando foi o ataque às torres gêmeas?|11 de setembro de 2001
+quando o Titanic afundou?|abril de 1912
+quando foi o acidente de Chernobyl?|26 de abril de 1986
+quando acabou a União Soviética?|1991
+em que ano foi a revolução russa?|1917
+quando foi lançada a bomba de Hiroshima?|6 de agosto de 1945
+quando a ONU foi criada?|1945

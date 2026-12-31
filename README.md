@@ -92,7 +92,7 @@ internet (`OwnVoice.kt`). Em inglês ou se algo falhar, quem fala é a voz do An
 
 **Edição da loja:** nenhuma pergunta vai para um serviço de IA, e só as previsões do tempo são salvas. A ordem é:
 
-1. A lista de superlativos e quantidades que quase não mudam, conferidos na Wikipédia (`Known.kt`). Funciona sem internet.
+1. A lista de superlativos, quantidades e datas marcantes, conferidos na Wikipédia (`Known.kt`). Funciona sem internet.
 2. A ficha do artigo e o Wikidata, para perguntas de um dado só (`Facts.kt`).
 3. A busca na Wikipédia, ou a Wikipédia baixada. Com o modelo do celular, ele lê os trechos e responde. Sem o modelo, o começo do
    artigo só aparece com sinal de que responde à pergunta (`Direct.kt`); senão, a AQUILA diz que não achou uma resposta direta.

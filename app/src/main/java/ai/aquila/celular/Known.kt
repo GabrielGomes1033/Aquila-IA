@@ -1,7 +1,7 @@
 package ai.aquila.celular
 
 /**
- * Superlativos e quantidades que quase não mudam e que a busca da Wikipédia não acha ("qual o maior país do mundo?").
+ * Superlativos, quantidades e datas marcantes que não mudam ou quase não mudam, e que a busca da Wikipédia não acha ("qual o maior país do mundo?").
  * Cada resposta foi conferida no artigo indicado. Não ponha aqui o que muda: cargos, recordes de esporte, prédios, número de luas.
  * A pergunta inteira precisa combinar: "o maior país do mundo em população" não é "o maior país do mundo". Só em português.
  */
@@ -18,6 +18,13 @@ object Known {
     private const val SIZE = "(?: em (?:area|tamanho|extensao|territorio)(?: territorial)?)?"
 
     private fun which(pattern: String, text: String, article: String) = Fact(WHICH + pattern, text, article)
+
+    private const val THE_BR = "o brasil"
+
+    /** [event] ("independência do brasil") e [clause], a mesma pergunta com verbo ("o brasil ficou independente"). */
+    private fun date(event: String, clause: String, text: String, article: String) = Fact(
+        "(?:(?:quando|(?:em |de )?que (?:ano|dia|data)|de quando)(?: (?:foi|foram|e|aconteceu|ocorreu|aconteceram))?|(?:qual (?:e |foi )?)?a data)(?: d?[ao]s?)? (?:$event)|" +
+            "(?:quando|(?:em )?que (?:ano|dia|data))(?: foi que| e que)? (?:$clause)", text, article)
 
     val FACTS = listOf(
         // o mundo
@@ -92,11 +99,47 @@ object Known {
         Fact("quantas letras (?:tem|ha n)?(?: )?o (?:nosso )?alfabeto(?: portugues| brasileiro)?", "O alfabeto da língua portuguesa tem 26 letras.", "Alfabeto português"),
         // os primeiros
         Fact("quem foi (?:o |a )?(?:primeir[oa] (?:homem|pessoa|astronauta|ser humano) (?:a )?(?:pisar|pisou|andar|que pisou) na lua)", "O primeiro homem a pisar na Lua foi Neil Armstrong, em julho de 1969.", "Neil Armstrong"),
-        Fact("(?:quando|em que ano|em que dia) (?:foi que )?(?:o homem|o ser humano) (?:pisou|chegou|foi) (?:n?a|pela primeira vez na) lua(?: pela primeira vez)?", "O homem pisou na Lua pela primeira vez em julho de 1969, na missão Apollo 11.", "Apollo 11"),
+        Fact("(?:quando|(?:em )?que (?:ano|dia)) (?:foi que )?(?:o homem|o ser humano) (?:pisou|chegou|foi) (?:n?a|pela primeira vez na) lua(?: pela primeira vez)?", "O homem pisou na Lua pela primeira vez em julho de 1969, na missão Apollo 11.", "Apollo 11"),
         Fact("quem foi (?:o |a )?(?:primeir[oa] (?:homem|pessoa|astronauta|ser humano|cosmonauta) (?:a )?(?:ir|viajar|chegar|que foi|no)(?: ao| no| para o| pelo)? ?espaco)", "O primeiro ser humano a viajar ao espaço foi Iuri Gagarin, em 1961.", "Iuri Gagarin"),
         Fact("quem foi (?:a )?primeira mulher (?:a )?(?:ir|viajar|chegar|que foi|no)(?: ao| no| para o| pelo)? ?espaco", "A primeira mulher a viajar ao espaço foi Valentina Tereshkova, em 1963.", "Valentina Tereshkova"),
         Fact("quem foi (?:o )?primeiro presidente (?:do brasil|brasileiro|da republica)", "O primeiro presidente do Brasil foi Deodoro da Fonseca.", "Deodoro da Fonseca"),
         Fact("quem foi (?:a )?primeira (?:presidente|presidenta|mulher presidente) (?:do brasil|brasileira)", "A primeira mulher a presidir o Brasil foi Dilma Rousseff.", "Dilma Rousseff"),
+        // datas marcantes do Brasil
+        date("descobrimento do brasil|chegada dos portugueses(?: ao brasil)?", "$THE_BR (?:foi )?descoberto|(?:foi )?descoberto o brasil|(?:pedro alvares )?cabral (?:chegou ao|descobriu o) brasil|os portugueses chegaram ao brasil",
+            "A chegada de Pedro Álvares Cabral ao Brasil, chamada de descobrimento, foi em 22 de abril de 1500.", "Descoberta do Brasil"),
+        date("(?:proclamacao da )?independencia do brasil|grito do ipiranga", "$THE_BR (?:ficou|se tornou|virou) independente|$THE_BR (?:conseguiu|conquistou|proclamou|declarou) a independencia|(?:foi )?proclamada a independencia do brasil",
+            "A independência do Brasil foi proclamada em 7 de setembro de 1822.", "Independência do Brasil"),
+        date("(?:abolicao|fim) da (?:escravidao|escravatura)(?: no brasil)?|(?:assinatura da )?lei aurea", "(?:a escravidao |a escravatura )?(?:acabou|terminou|foi abolida)(?: a escravidao| a escravatura)?(?: no brasil)?|a escravidao no brasil (?:acabou|terminou|foi abolida)|a lei aurea foi assinada|foi assinada a lei aurea|a princesa isabel assinou a lei aurea",
+            "A escravidão foi abolida no Brasil em 13 de maio de 1888, com a Lei Áurea.", "Lei Áurea"),
+        date("proclamacao da republica(?: (?:do|no) brasil| brasileira)?", "(?:foi )?proclamada a republica(?: no brasil)?|a republica foi proclamada(?: no brasil)?|$THE_BR (?:virou|se tornou) (?:uma )?republica",
+            "A República foi proclamada no Brasil em 15 de novembro de 1889.", "Proclamação da República do Brasil"),
+        date("(?:inauguracao|fundacao) (?:da cidade )?de brasilia", "(?:a cidade de )?brasilia foi (?:inaugurada|fundada)|(?:foi )?(?:inaugurada|fundada) (?:a cidade de )?brasilia",
+            "Brasília foi inaugurada em 21 de abril de 1960.", "Brasília"),
+        date("(?:golpe (?:militar|de estado) (?:no brasil|de 1964|de 64)|golpe militar|golpe de (?:19)?64)", "(?:comecou|iniciou) a ditadura(?: militar)?(?: no brasil| brasileira)?|a ditadura(?: militar)?(?: no brasil| brasileira)? comecou",
+            "O golpe militar no Brasil foi em 1964, entre 31 de março e 1º de abril, e deu início à ditadura.", "Golpe de Estado no Brasil em 1964"),
+        date("fim da ditadura(?: militar)?(?: no brasil| brasileira)?", "(?:acabou|terminou) a ditadura(?: militar)?(?: no brasil| brasileira)?|a ditadura(?: militar)?(?: no brasil| brasileira)? (?:acabou|terminou)",
+            "A ditadura militar no Brasil terminou em 15 de março de 1985.", "Ditadura militar brasileira"),
+        date("semana de arte moderna(?: de (?:19)?22)?", "(?:aconteceu|ocorreu) a semana de arte moderna", "A Semana de Arte Moderna foi em fevereiro de 1922, em São Paulo.", "Semana de Arte Moderna"),
+        date("(?:promulgacao da )?(?:atual )?constituicao (?:atual |federal )?(?:do brasil|brasileira|de 1988|de 88)(?: atual)?|constituicao federal", "a constituicao(?: federal)?(?: atual)?(?: do brasil| brasileira)? foi (?:promulgada|feita|criada)|foi promulgada a constituicao(?: federal)?(?: do brasil| brasileira)?",
+            "A Constituição atual do Brasil foi promulgada em 5 de outubro de 1988.", "Constituição brasileira de 1988"),
+        date("(?:chegada|vinda) da (?:familia real|corte)(?: portuguesa)?(?: (?:ao|para o) brasil)?", "a (?:familia real|corte)(?: portuguesa)? (?:chegou ao|veio para o|veio ao) brasil",
+            "A família real portuguesa chegou ao Brasil em janeiro de 1808.", "Transferência da corte portuguesa para o Brasil"),
+        date("(?:inicio|criacao|lancamento) do (?:plano )?real|plano real", "(?:comecou|surgiu) o (?:plano )?real|o (?:plano )?real (?:comecou|surgiu|foi criado|foi lancado|entrou em circulacao)", "O real começou a circular em 1º de julho de 1994, como parte do Plano Real.", "Plano Real"),
+        // datas marcantes do mundo
+        date("queda do muro de berlim", "(?:caiu|derrubaram|foi derrubado) o muro de berlim|o muro de berlim (?:caiu|foi derrubado)", "O Muro de Berlim caiu em 9 de novembro de 1989.", "Muro de Berlim"),
+        date("(?:queda|tomada) da bastilha", "(?:caiu|tomaram) a bastilha|a bastilha (?:caiu|foi tomada)", "A Bastilha foi tomada em 14 de julho de 1789, no começo da Revolução Francesa.", "Tomada da Bastilha"),
+        date("revolucao francesa", "(?:aconteceu|ocorreu) a revolucao francesa", "A Revolução Francesa foi de 1789 a 1799.", "Revolução Francesa"),
+        date("(?:descobrimento|descoberta) da america|chegada de (?:cristovao )?colombo(?: a america)", "(?:cristovao )?colombo (?:chegou a|descobriu a) america|a america foi descoberta|foi descoberta a america", "Cristóvão Colombo chegou à América em 12 de outubro de 1492.", "Cristóvão Colombo"),
+        date("(?:declaracao de )?independencia (?:dos estados unidos|dos eua|americana)", "os (?:estados unidos|eua) (?:ficaram|se tornaram) independentes|os (?:estados unidos|eua) (?:declararam|conquistaram) a independencia", "Os Estados Unidos declararam a independência em 4 de julho de 1776.", "Declaração da Independência dos Estados Unidos"),
+        date("(?:ataques?|atentados?|queda)(?: terroristas?)? (?:(?:a|d)?as torres gemeas|(?:de|do) (?:11|onze) de setembro)", "(?:cairam|atacaram) as torres gemeas|as torres gemeas (?:cairam|foram (?:atacadas|derrubadas))", "Os ataques às Torres Gêmeas foram em 11 de setembro de 2001.", "Ataques de 11 de setembro de 2001"),
+        date("naufragio do titanic", "(?:o )?titanic (?:afundou|naufragou)|(?:afundou|naufragou) o titanic", "O Titanic afundou na madrugada de 15 de abril de 1912.", "RMS Titanic"),
+        date("(?:acidente|desastre|explosao)(?: nuclear)? (?:de|em) chernobyl", "(?:aconteceu|ocorreu) o (?:acidente|desastre) (?:de|em) chernobyl|chernobyl explodiu|explodiu chernobyl", "O acidente nuclear de Chernobyl foi em 26 de abril de 1986.", "Acidente nuclear de Chernobil"),
+        date("(?:fim|queda|dissolucao) da (?:uniao sovietica|urss)", "(?:acabou|terminou) a (?:uniao sovietica|urss)|a (?:uniao sovietica|urss) (?:acabou|terminou|caiu|se dissolveu)", "A União Soviética foi dissolvida em 26 de dezembro de 1991.", "Dissolução da União Soviética"),
+        date("revolucao russa", "(?:aconteceu|ocorreu) a revolucao russa", "A Revolução Russa foi em 1917.", "Revolução Russa de 1917"),
+        date("(?:lancamento da )?bomba(?: atomica)? (?:de|em) hiroshima|bombardeio de hiroshima", "(?:foi )?(?:lancada|lancaram|jogaram|jogada) a bomba(?: atomica)? (?:de|em) hiroshima|a bomba(?: atomica)? (?:de|em) hiroshima foi (?:lancada|jogada)", "A bomba atômica foi lançada sobre Hiroshima em 6 de agosto de 1945. A de Nagasaki veio três dias depois.", "Bombardeamentos atômicos de Hiroshima e Nagasaki"),
+        date("(?:criacao|fundacao) da (?:onu|organizacao das nacoes unidas)", "a onu (?:foi (?:criada|fundada)|surgiu)|(?:foi )?(?:criada|fundada) a onu|surgiu a onu", "A ONU foi criada em 24 de outubro de 1945.", "Organização das Nações Unidas"),
+        date("primeira guerra mundial", "(?:aconteceu|ocorreu) a primeira guerra mundial", "A Primeira Guerra Mundial foi de 1914 a 1918.", "Primeira Guerra Mundial"),
+        date("segunda guerra mundial", "(?:aconteceu|ocorreu) a segunda guerra mundial", "A Segunda Guerra Mundial foi de 1939 a 1945.", "Segunda Guerra Mundial"),
     )
 
     fun answer(question: String): Answer? {

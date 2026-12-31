@@ -45,6 +45,24 @@ class KnownTest {
         assertNull(Known.answer("what is the largest country in the world?"))
     }
 
+    @Test fun knowsLandmarkDates() {
+        for ((question, wanted) in listOf(
+            "quando foi a independência do Brasil?" to "7 de setembro de 1822", "Em que ano o Brasil ficou independente?" to "1822", "qual a data da independência do Brasil?" to "7 de setembro",
+            "em que ano acabou a escravidão?" to "1888", "quando a escravidão foi abolida no Brasil" to "1888", "quando foi a proclamação da República?" to "1889", "que dia o homem pisou na lua?" to "1969",
+            "quando foi descoberto o Brasil?" to "1500", "quando o muro de Berlim caiu?" to "1989", "quando foram os ataques de 11 de setembro?" to "2001", "quando foi o ataque às torres gêmeas?" to "2001",
+            "quando foi a segunda guerra mundial?" to "1939 a 1945", "quando terminou a ditadura militar no Brasil?" to "1985", "de quando é a constituição brasileira?" to "1988",
+        )) {
+            // a frase inteira, do jeito que a pessoa diz, precisa chegar aqui como pergunta
+            assertEquals(question, Kind.SEARCH, Sorter.kind(question, false))
+            val a = answers(never, local = true).ask(Question(question), Lang.PT, now)
+            assertTrue("$question: ${a.text}", wanted in a.text)
+        }
+        for (q in listOf("quando foi a independência de Portugal?", "quando foi a independência?", "quando acabou a escravidão nos Estados Unidos?", "quando acabou a ditadura no Chile?", "quando foi a proclamação da república em Portugal?",
+            "quando foi a primeira constituição do Brasil?", "quando foi o golpe militar no Chile?", "quando começa o real madrid?", "por que o Titanic afundou?", "onde o Titanic afundou?", "quem estava na semana de arte moderna?",
+            "quando começou a segunda guerra mundial?", "quando foi a bomba de Nagasaki?", "quando é o feriado da independência do Brasil?"))
+            assertNull(q, Known.answer(q))
+    }
+
     @Test fun onlyShowsWhatLooksLikeAnAnswer() {
         fun shows(q: String, title: String, text: String) = Direct.answers(q, page(title, text), text)
         assertFalse(shows("por que o céu é azul?", "Céu Azul", "Céu Azul é um município brasileiro localizado na região oeste do estado do Paraná."))
