@@ -1,0 +1,689 @@
+# HANDOFF: AQUILA para celular
+
+Documento de transferência de contexto para qualquer IA ou pessoa que assuma o projeto. Ele descreve o que foi confirmado, não o que se espera.
+
+**Níveis de confirmação usados em todo o texto**
+
+| Nível | Significado |
+| --- | --- |
+| VALIDADO | confirmado por execução: teste automatizado, medição ou uso no celular (o texto diz qual) |
+| IMPLEMENTADO | existe no código, sem validação completa |
+| PARCIAL | implementação incompleta |
+| PENDENTE | ainda não existe |
+| NÃO VERIFICADO | não foi possível confirmar |
+
+"Auditoria" sem outra data é a de 2026-12-31. "Dono do projeto" é a pessoa que decide e aprova. As duas edições do aplicativo se chamam **loja** e **pessoal** (seção 1).
+
+**Comece por aqui:** seções 3 (estado), 5 (erros que não devem ser repetidos), 8 (regras) e 11 (protocolo).
+
+---
+
+## 01. IDENTIFICAÇÃO DO PROJETO
+
+| Campo | Valor |
+| --- | --- |
+| Nome | AQUILA (na Play Store: "Aquila Technology: assistente") |
+| Resumo | Assistente de voz e texto para Android que funciona sozinha no celular, sem PC nem servidor próprio |
+| Categoria | Aplicativo móvel, assistente pessoal |
+| Objetivo principal | Executar ações do dia a dia e responder perguntas em português, com o máximo possível dentro do aparelho |
+| Problema que resolve | Ter uma assistente que não dependa de computador ligado, conta obrigatória ou servidor, e que mostre de onde vem cada resposta |
+| Público-alvo | Falantes de português do Brasil; o inglês é atendido em parte. A declaração sugerida para a loja é 18 anos ou mais |
+| Tecnologias | Kotlin, Android Views (sem Compose), SQLite, espeak-ng (C, via NDK), ONNX Runtime, LiteRT-LM, libkiwix |
+| Plataforma | Android 8.0 ou mais novo (minSdk 26, targetSdk 36), só arm64-v8a |
+| Versão atual | 0.14.0 (versionCode 24) |
+| Branch atual | `fix/conversa-vs-pesquisa`, igual a `main`. O código da 0.14.0 é o commit `b219cbe`, tag `v0.14.0`; depois dele só entrou este documento |
+| Repositório público | endereço em `loja.properties`, campo `codigo`. A 0.14.0 é o commit `21435d6`, com a mesma árvore de arquivos de `b219cbe` |
+| Licença | GPL-3.0, exigida pela `libkiwix` |
+| Última auditoria | 2026-12-31 |
+
+**Duas edições no mesmo código (flavors do Gradle)**
+
+| | loja | pessoal |
+| --- | --- | --- |
+| Identificador | `ai.aquila.assistente` | `ai.aquila.celular` |
+| Destino | Play Store | uso próprio |
+| Quem responde perguntas | Wikipédia e Wikidata; opcionalmente o modelo de IA baixado no celular | Groq (IA) e Tavily (busca), com chaves da própria pessoa; Wikipédia; modelo do celular |
+| Extras | denúncia de respostas, política, licenças | tela para colar chaves |
+| Situação | **é a edição em desenvolvimento e em uso** | compila e passa nos testes; sem uso real confirmado com as chaves |
+
+---
+
+## 02. OBJETIVO DO PROJETO
+
+### Visão geral
+A pessoa fala ou escreve. A AQUILA decide, com regras e sem IA, se a frase é uma ação, uma conta, uma conversa ou uma pesquisa. Ações acontecem no celular. Pesquisas trazem a resposta com a fonte. A resposta aparece na tela e é falada com uma voz própria, gerada no aparelho.
+
+### Objetivo principal
+Ser uma assistente útil e autônoma, em português, respeitando privacidade: o que sai do celular é pouco, conhecido e declarado.
+
+### Objetivos secundários
+- Funcionar sem internet, com downloads opcionais.
+- Adaptar o jeito de conversar a cada pessoa.
+- Ser publicada na Play Store como software livre.
+- Conectar-se no futuro ao projeto AQUILA do PC, que é separado (seção 8).
+
+### Funcionalidades esperadas e para que servem
+
+| Funcionalidade | Finalidade |
+| --- | --- |
+| Abrir apps, controlar música, alarmes, timers | tarefas rápidas por voz |
+| Lembretes | avisos com texto, data, repetição e vários horários |
+| Perguntas | fato direto com fonte, ou trecho do artigo |
+| Previsão e hora em cidades | Open-Meteo, sem IA |
+| Contas | resposta exata, sem internet |
+| Conversa | respostas humanas, sem virar pesquisa |
+| Modo offline | Wikipédia e modelo de IA baixados |
+| Perfis | separar os dados de cada pessoa do aparelho |
+| Questionário de estilo | tom, tamanho, humor, ritmo da voz |
+| Aprendizado de costumes | sugestões por horário, só com consentimento |
+
+### Diferenciais técnicos
+- Classificação de frases por regras, testável com uma lista de frases.
+- Voz sintética própria rodando no aparelho.
+- "Usar só o celular": nem perguntas nem voz saem do aparelho.
+- Texto da internet ou da IA **nunca** executa ações.
+
+### Critérios de conclusão
+O dono definiu quatro etapas (voz e ações; banco e pesquisa; offline; aprendizado). As quatro foram entregues na 0.4.0. Não há critério formal de conclusão além delas. Critério prático em uso: publicação na Play Store, com os itens de `loja/PASSO-A-PASSO.md` cumpridos. PENDENTE.
+
+---
+
+## 03. ESTADO ATUAL DO PROJETO
+
+### 3.1 Funcionalidades concluídas (VALIDADO)
+
+"Testes" significa testes automatizados que passaram na auditoria. "Celular" significa uso real em um Galaxy S22 Ultra, na versão indicada. Aprovação do dono é o "funcionou" dele, sem roteiro registrado.
+
+| # | Funcionalidade | Validação |
+| --- | --- | --- |
+| F01 | Abrir aplicativos, música, alarmes, timers | testes; celular, etapa 1 (2026-12-29) |
+| F02 | Lembretes com repetição, vários horários e mudança posterior | testes; celular 0.12.2 e 0.13.1. A pontualidade é outro item: P08 |
+| F03 | "Alarme às 3" pergunta manhã ou tarde | testes; celular 0.13.1, aprovado pelo dono |
+| F04 | Classificação em conversa, pesquisa ou ação | testes com frases reais; celular 0.13.0 |
+| F05 | Continuação do assunto ("onde ele nasceu?", "cancela") | testes; celular 0.13.0 |
+| F06 | Contas no celular | testes; celular 0.12.2 |
+| F07 | Previsão do tempo e hora em outras cidades | testes; celular 0.12.2 |
+| F08 | Resposta direta com ficha da Wikipédia e Wikidata (loja, português, com internet) | testes; medição real; celular 0.14.0, aprovada pelo dono |
+| F09 | Aviso de Wikipédia ocupada | só testes, com respostas simuladas |
+| F10 | Voz própria embutida | celular 0.12.1 (medição de limpeza do som); em uso desde então |
+| F11 | Baixar o volume de outros apps durante a fala | testes; celular 0.13.1, aprovado pelo dono |
+| F12 | Perfis com nome, nick, ID, PIN opcional e conta Google | testes; celular 0.9.0 e 0.10.0 |
+| F13 | Questionário de estilo e falas em três tons | testes; celular 0.9.0 |
+| F14 | Aprendizado de costumes, com consentimento | testes; aceito na etapa 4 |
+| F15 | Denúncia de resposta por formulário | testes; envio real a partir do celular na 0.7.1 |
+| F16 | Menu rápido | celular: 0,12 s na 0.11.2, contra cerca de 1,9 s antes |
+| F17 | Instalador do Windows em um clique | usado no Windows. A versão Linux só foi testada no WSL |
+
+### 3.2 Funcionalidades em desenvolvimento
+
+| Funcionalidade | Nível | O que falta |
+| --- | --- | --- |
+| Modo offline (Gemma 4 E2B e Wikipédia do Kiwix) | IMPLEMENTADO | funcionou no celular na etapa 3 (2026-12-30). O app foi reinstalado depois e os downloads se perderam. **NÃO VERIFICADO na 0.14.0** |
+| Respostas com o modelo do celular na edição loja | IMPLEMENTADO | nenhuma medição de qualidade registrada nas versões recentes |
+| Edição pessoal com Groq e Tavily | IMPLEMENTADO | testes com serviços simulados passam. **Uso com chave real: NÃO VERIFICADO** |
+| Entrada com Outlook | PARCIAL | código pronto; falta o cadastro na Microsoft. O botão fica escondido. Adiado pelo dono |
+| Interface em inglês | PARCIAL | textos e comandos existem; a voz própria e a resposta direta (F08) são só em português |
+
+### 3.3 Funcionalidades pendentes
+- Perguntas de superlativo e quantidade ("maior país do mundo", "quantos ossos").
+- Aviso honesto quando o artigo achado não responde à pergunta.
+- Resposta direta usando a Wikipédia baixada.
+- Ligar e mandar mensagem. Hoje são reconhecidos e recusados com explicação. O plano exige confirmação antes de qualquer envio.
+- Conexão com o projeto do PC.
+- Publicação na Play Store.
+
+### 3.4 Funcionalidades com falhas ou comportamento limitado
+
+| Item | Comportamento | Detalhe |
+| --- | --- | --- |
+| Perguntas que não são de um dado só | mostra um trecho que não responde, às vezes de outro assunto | P05 |
+| Lembretes sem a permissão de alarme exato | podem atrasar | P08 |
+| Erros 4xx da Wikipédia | aparecem como "está ocupada" | P22 |
+
+### 3.5 Infraestrutura
+
+**Desenvolvimento**
+- Windows 11 com WSL (Ubuntu 26.04.1). A compilação acontece no WSL, em `~/aquila-celular`, fora do OneDrive.
+- Java 21 instalado (o código usa nível 17), Gradle 9.9.2, Android Gradle Plugin 9.5.2, Kotlin 2.4.21.
+- Android SDK em `/opt/android`, plataforma 36, NDK 28.2.13676358.
+- Disco C: com 14 GB livres na auditoria. Já chegou a cerca de 4 GB.
+
+**Produção:** não existe. O aplicativo não está na Play Store.
+
+**Servidores:** nenhum. Só a página estática da política, servida pelo GitHub Pages a partir de `docs/`.
+
+**Banco de dados:** SQLite local, um arquivo por perfil, versão 3 do esquema (seção 6).
+
+**Integração contínua:** não existe. Os testes rodam na máquina de desenvolvimento.
+
+**Serviços externos**
+
+| Serviço | Uso | Edição | Chave |
+| --- | --- | --- | --- |
+| Wikipédia (API) | busca, ficha e trechos | ambas | não |
+| Wikidata (API) | dado que falta na ficha | loja | não |
+| Open-Meteo | tempo e hora | ambas | não. O plano grátis só aceita uso não comercial |
+| Google Forms | denúncias | loja | não |
+| Hugging Face, Kiwix | downloads opcionais | ambas | não |
+| Groq | IA | pessoal | da própria pessoa |
+| Tavily | busca na web | pessoal | da própria pessoa, opcional |
+| Reconhecimento de voz do Android | fala para texto | ambas | não |
+
+**Configuração necessária, sem valores**
+
+| Nome | Onde | Para quê |
+| --- | --- | --- |
+| `AQUILA_CHAVES` | variável de ambiente | pasta com a chave de assinatura |
+| `chave.properties` com `arquivo`, `senha`, `nome` | `.aquila`, na pasta do usuário, **fora do repositório** | assinar o app |
+| `AQUILA_ADB` | opcional | caminho do adb |
+| `ANDROID_HOME` | opcional | SDK |
+| `contato`, `politica`, `codigo`, `denuncia.*` | `loja.properties` | dados públicos exigidos na versão final da loja |
+| `microsoft.cliente` | `loja.properties`, vazio | liga o botão do Outlook |
+
+### 3.6 Situação dos testes
+
+Executados de novo na auditoria, em `b219cbe`, sem reaproveitar resultados anteriores:
+
+| Edição | Testes | Aprovados | Reprovados | Ignorados |
+| --- | --- | --- | --- | --- |
+| loja | 137 | 137 | 0 | 0 |
+| pessoal | 141 | 141 | 0 | 0 |
+
+- As duas edições compartilham 126 testes. Só da loja: `FactsTest` (4), `StoreTest` (5) e `StoreImages` (2, que geram imagens). Só da pessoal: `AnswersTest` (15).
+- Lint da loja, no pacote 0.14.0: 0 erros e 24 avisos. Dez são `ApplySharedPref`; nenhum impede o build.
+- Lint da pessoal na 0.14.0: NÃO VERIFICADO.
+
+**Medição de respostas com a Wikipédia real, sem o modelo de IA (2026-12-31)**
+
+| Conjunto | 0.13.1 | 0.14.0 |
+| --- | --- | --- |
+| 60 perguntas usadas no projeto da solução | 27 | 46 |
+| 40 perguntas escritas antes dos ajustes finais | não medido | 39 |
+
+- A contagem automática da 0.14.0 deu 82 de 100. Três foram somadas à mão, porque a resposta estava certa e o padrão esperado estava errado.
+- O 39 é um pouco otimista: dois casos foram corrigidos depois de vistos.
+- Três acertos são por sorte, com a resposta num artigo de outro assunto.
+- O roteiro da medição **não está no repositório** (N11).
+
+**Sem teste automatizado:** interface em aparelho real, reconhecimento de voz, som da voz própria, modelo de IA, leitura de um arquivo real da Wikipédia offline, downloads reais, confirmação da conta Google.
+
+**Sem teste algum registrado:** celular com pouca memória, celular de outra marca, tablet.
+
+---
+
+## 04. O QUE DEU CERTO NO PROJETO
+
+Não desfaça estas soluções sem um motivo comprovado. Os caminhos curtos são relativos a `app/src/main/java/ai/aquila/celular/`.
+
+### A01. Classificação por regras, com lista de frases
+- **Problema:** perguntas viravam conversa e conversas viravam pesquisa.
+- **Solução:** cada sinal da frase soma pontos. Na dúvida, a AQUILA pergunta antes de pesquisar.
+- **Arquivos:** `Sorter.kt`, `Rephrase.kt`, `FollowUp.kt`, `SmallTalk.kt`, `Talk.kt`, `Brain.kt`; frases em `app/src/test/resources/frases*.txt`.
+- **Resultado:** de 61 para 115 acertos nas 115 frases de ajuste. Em 60 frases nunca vistas, 55; quatro erros foram corrigidos depois.
+- **Validação:** `SorterTest` e celular.
+- **Dependências:** nenhuma. Funciona sem internet e sem IA.
+- **Reuso:** ao achar um erro, acrescente a frase à lista e só depois ajuste a regra.
+
+### A02. Resposta direta com ficha e Wikidata
+- **Problema:** a edição loja mostrava só o começo do artigo.
+- **Solução:** perguntas de um dado só usam a ficha do artigo; se faltar, o Wikidata. O artigo precisa ter o mesmo nome do assunto, ou um redirecionamento com esse nome. Se algo não combina, vale a busca comum.
+- **Arquivos:** `Facts.kt`, `Answers.kt`.
+- **Resultado:** tabela da seção 3.6.
+- **Validação:** `FactsTest`, medição real e celular.
+- **Dependências:** formato da ficha na Wikipédia em português e propriedades do Wikidata.
+
+### A03. Voz própria no aparelho
+- **Problema:** a voz do Android não tinha identidade, e as primeiras vozes foram reprovadas como robóticas.
+- **Solução:** modelo Canora Portuguese (ajuste do Kokoro-82M), voz "beatriz" com expressão reforçada, ritmo 1,32. Pesos em 16 bits e **contas em 32 bits**.
+- **Arquivos:** `OwnVoice.kt`, `Spoken.kt`, `Phonemes.kt`, `scripts/voz.py`, `app/src/main/cpp`, `app/src/main/assets/voz.bin`.
+- **Validação:** medida e ouvida no celular. Cerca de 0,75 s de cálculo por segundo de fala.
+- **Dependências:** o arquivo de 163 MB, preparado por `scripts/compilar.sh`. Sem ele, o app usa a voz do Android.
+
+### A04. Compilar fora do OneDrive
+- **Solução:** `scripts/compilar.sh` copia o código para o WSL e devolve só o pacote pronto.
+- **Validação:** usado em todas as versões recentes.
+
+### A05. Duas edições por flavor
+- **Problema:** serviços de IA de terceiros e a permissão `USE_EXACT_ALARM` não convinham à loja.
+- **Solução:** flavors `loja` e `pessoal`, com `BuildConfig.LOJA`. A versão final da loja se recusa a compilar se faltar dado em `loja.properties`.
+- **Arquivos:** `app/build.gradle.kts`, `app/src/loja/`.
+- **Validação:** `StoreTest`, que confere permissões e destinos de rede.
+
+### A06. Perfis só no aparelho
+- **Solução:** um banco e um conjunto de preferências por perfil. Do PIN só se guarda o resultado de PBKDF2, e a espera dobra depois de 5 erros. A conta Google só identifica, usando a lista de contas do Android, sem biblioteca fechada.
+- **Arquivos:** `Profiles.kt`, `Accounts.kt`, `LoginActivity.kt`.
+- **Validação:** `ProfileTest` (21 testes) e celular.
+
+### A07. Nada acontece sem certeza
+- **Solução:** pedidos incertos viram uma oferta, e só o "sim" executa. `Brain.offer` guarda o que foi oferecido.
+- **Validação:** `SorterTest`, `PhoneTestFixesTest`.
+
+### A08. Downloads verificados
+- **Solução:** `DownloadManager`, só por Wi-Fi, com SHA-256 conferido antes do uso e o motivo real da espera na tela.
+- **Arquivos:** `Packs.kt`.
+- **Validação:** celular, 0.11.x.
+
+### A09. Cópia pública sem histórico
+- **Problema:** o histórico do Git principal contém dados pessoais.
+- **Solução:** pasta irmã `AQUILA-publico`, com histórico próprio e autor "AQUILA". A árvore de arquivos é comparada antes de cada envio.
+- **Validação:** árvores iguais em 0.14.0; busca por dados pessoais sem resultado.
+
+---
+
+## 05. O QUE DEU ERRADO NO PROJETO
+
+O histórico resolvido também está aqui, para que as tentativas ruins não se repitam. Quando não houve tentativa fracassada registrada, a ficha não inventa uma. Os números P18 a P21 não são usados.
+
+### Problemas abertos ou parciais
+
+#### P05. Trecho que não responde à pergunta: MÉDIO, ABERTO
+- **Sintomas:** "por que o céu é azul?" traz a cidade de Céu Azul; "maior país do mundo" traz uma lista de aeronaves.
+- **Causa:** a busca acha palavras, não sentido. Sem o modelo de IA, ninguém confere se o trecho responde.
+- **Arquivos:** `Answers.kt` (`local`, `about`).
+- **Tentativa que falhou:** escolher automaticamente a frase "mais parecida" do artigo. Ela **erra com confiança** (deu um inventor errado para o telefone). Não use.
+- **Tentativa parcial:** o filtro `about` barra artigos sem relação de palavras, mas não os de mesmo nome.
+- **Risco de regressão:** apertar demais o filtro esconde trechos bons.
+
+#### P08. Lembrete atrasado: ALTO, PARCIAL
+- **Sintomas:** um lembrete de 2 minutos atrasou 90 segundos.
+- **Causa:** sem a permissão de alarme exato, o Android usa uma janela de até 1 hora. A edição loja não usa `USE_EXACT_ALARM`, que a loja reserva a relógios e calendários.
+- **Solução:** pedir `SCHEDULE_EXACT_ALARM` no primeiro lembrete (0.12.2).
+- **Arquivos:** `Reminders.kt`, `MainActivity.kt`, `app/src/loja/AndroidManifest.xml`.
+- **Estado:** pontualidade com a permissão ligada: **NÃO VERIFICADO**. Depende do dono (N01).
+
+#### P22. Erros 4xx aparecem como "ocupada": BAIXO, ABERTO
+- **Causa:** no modo estrito, `Answers.wikipedia` trata qualquer código diferente de 200 como `BusyException`.
+- **Impacto:** se a Wikipédia bloquear ou mudar a API, a mensagem engana.
+- **Origem:** achado por leitura do código na auditoria. Não foi visto em uso.
+
+#### P23. Imagens da loja desatualizadas: MÉDIO, ABERTO
+- **Sintomas:** `loja/imagens/tela-4-seus-dados.png` mostra "AQUILA 0.10.0" e licenças sem Wikidata, espeak-ng e ONNX Runtime.
+- **Causa:** as imagens não foram refeitas depois da 0.10.0.
+- **Solução indicada:** `StoreImages` gera as telas em `build/loja`; confira e copie.
+
+#### P24. Documentos com diferenças do código: BAIXO, ABERTO
+- A seção "Perguntas" do `README.md` descreve a edição pessoal ("resposta salva, depois a internet"). Na loja, respostas de perguntas não são salvas, só as de previsão do tempo.
+- `scripts/copia-publica.ps1` se recusa a rodar quando `AQUILA-publico` já existe. Ele só serve para a primeira cópia; o procedimento atual está na seção 8.
+- `AQUILA-celular.apk`, na raiz e fora do Git, é de 2026-12-30 às 08:25. **Não é a 0.14.0.** Compile antes de usar a edição pessoal.
+
+### Problemas resolvidos
+
+#### P01. Voz rouca e frases mudas: ALTO, RESOLVIDO (0.12.1)
+- **Sintomas:** voz rouca só no celular; uma frase em seis saía muda.
+- **Causa:** o modelo ONNX de 16 bits pronto faz as contas em 16 bits no processador ARM. No PC o defeito não aparece.
+- **O que não funcionou:** avaliar a voz só no PC.
+- **Solução:** `scripts/voz.py`, com contas em 32 bits.
+- **Risco:** trocar o modelo ou o ONNX Runtime sem **medir no celular**.
+
+#### P02. Vozes robóticas: MÉDIO, RESOLVIDO (0.11.0)
+- **Tentativas reprovadas:** Kokoro em 8 bits, e misturas da voz `pf_dora` com vozes de outros idiomas.
+- **Por que falharam:** a versão de 8 bits perde qualidade, e a fonte de fonemas não seguia o mapeamento do modelo. É a causa provável.
+- **Também não funcionou:** mexer na curva de tom do modelo, sem efeito; misturar vozes para animar, que deixou o som mais grave e plano.
+- **Solução:** Canora "beatriz" com expressão reforçada.
+
+#### P03. Conversa confundida com pesquisa: ALTO, RESOLVIDO (0.13.0)
+- **Causa:** faltava uma classificação própria; o que não era comando virava pesquisa.
+- **Solução:** A01. **Risco:** novas regras em `Command.kt` ou `Sorter.kt`; rode `SorterTest`.
+
+#### P04. Wikipédia ocupada parecia "não encontrei": MÉDIO, RESOLVIDO (0.14.0)
+- **Causa:** o código 429 virava lista vazia. A busca ocupada também chega com **código 200 e um erro no JSON** (`cirrussearch-too-busy-error`).
+- **Solução:** `BusyException`. A edição pessoal ainda trata esses casos como lista vazia, de propósito, para tentar outra fonte.
+
+#### P06. Ficha ignorada na primeira versão do `Facts.kt`: MÉDIO, RESOLVIDO (0.14.0)
+- **Causa:** a palavra "infobox" aparece num bloco de estilo antes da tabela. Os testes simulados não tinham esse bloco e passaram.
+- **Solução:** procurar a etiqueta `<table ... infobox>`. O teste agora inclui o estilo.
+- **Lição:** meça com páginas reais.
+
+#### P07. WSL travado: ALTO, CONTORNADO
+- **Sintomas:** o WSL parou de responder por minutos.
+- **Causa:** memória esgotada com dois Gradle ao mesmo tempo, ou com os testes das duas edições na mesma execução.
+- **Solução:** uma execução por vez, uma edição por vez.
+- **Risco:** permanente nesta máquina.
+
+#### P09. Download parado com Wi-Fi bom: MÉDIO, RESOLVIDO (0.11.2)
+- **Causa:** o Android segura downloads com o celular quente. A tela dizia "esperando o Wi-Fi".
+- **Solução:** `Packs.hold` mostra o motivo.
+
+#### P10. Menu lento: MÉDIO, RESOLVIDO (0.11.2)
+- **Causa:** a lista de aplicativos de música era lida antes de abrir a tela. **Solução:** ler depois.
+
+#### P11. Campo de texto perdia o foco: ALTO, RESOLVIDO (0.6.0)
+- **Causa:** defeito introduzido na 0.5.0, ao abrir o teclado.
+
+#### P12. Horas ambíguas e vários horários: MÉDIO, RESOLVIDO (0.13.1)
+- **Solução:** pergunta manhã ou tarde de 1 a 4; `RemindAt` guarda vários horários. O relógio do Android só recebe um alarme por vez.
+
+#### P13. Oito defeitos do teste no celular: MÉDIO, RESOLVIDO (0.12.2)
+- Contas viravam artigo; previsão sem "do tempo" não era entendida; "sim" virava pesquisa; mensagem errada em "só o celular"; Voltar fechava o cadastro; "a cada 8 horas" criava três lembretes soltos; hora de outra cidade; alarme exato (P08).
+- **Validação:** `PhoneTestFixesTest` e repetição no celular.
+
+#### P14. Dezesseis defeitos da auditoria de código: MÉDIO, RESOLVIDO (0.11.1)
+- Datas, repetições, cidades, perfis e memória. A lista item a item não está no repositório. Testes em `CorrectionsTest`.
+
+#### P15. Falha de segurança em biblioteca: ALTO, RESOLVIDO (0.6.1)
+- **Causa:** a Guava trazida pelo LiteRT-LM tinha a falha GHSA-xxph-c9ww-hj94.
+- **Solução:** versão 33.7.2 fixada em `app/build.gradle.kts`. **Não remova a restrição** sem conferir.
+
+#### P16. espeak-ng não abria no Git do Windows: BAIXO, RESOLVIDO (0.12.2)
+- **Causa:** `espeak/speak_lib.h` era um link simbólico. **Solução:** virou arquivo comum.
+
+#### P17. Medições inválidas por limite da Wikipédia: BAIXO, CONTORNADO
+- **Causa:** cerca de 10 pedidos rápidos já geram 429, e respostas "ocupada" entraram no cache.
+- **Solução:** espaçar pedidos, respeitar `Retry-After` e nunca guardar respostas com erro.
+
+---
+
+## 06. ARQUITETURA TÉCNICA
+
+Não há backend. O "frontend" são telas Android; a lógica, o banco e os modelos ficam no mesmo aplicativo.
+
+```mermaid
+flowchart TD
+    U[Pessoa] -->|fala| V[Voice: reconhecimento do Android]
+    U -->|escreve| M[MainActivity]
+    V --> M
+    M --> B[Brain: decide]
+    B --> C[CommandParser, WhenParser, Rephrase]
+    B --> K[Calc]
+    B --> S[Sorter, Talk, FollowUp]
+    C -->|ação| X[Android: apps, música, relógio]
+    C -->|lembrete| R[Reminders e SQLite]
+    S -->|conversa| T[SmallTalk ou IA]
+    S -->|pesquisa| A[Answers]
+    A --> F[Facts: ficha e Wikidata]
+    A --> W[Weather: Open-Meteo]
+    A --> P[PhoneOffline: modelo e Wikipédia baixada]
+    A -->|só edição pessoal| G[Groq e Tavily]
+    B --> M
+    A --> M
+    M --> O[OwnVoice ou voz do Android]
+```
+
+### Telas
+Activities com Views criadas em código, sem Compose, sem fragments e sem XML de layout: `LoginActivity`, `MainActivity`, `MenuActivity`, `QuizActivity`. `ReturnActivity` recebe a volta do Outlook. Componentes comuns em `Ui.kt`; desenhos em `NucleusView.kt` e `ShieldView.kt`.
+
+### Decisão de cada frase (`Brain.answer`), nesta ordem
+1. Oferta aguardando "sim".
+2. Continuação do assunto anterior.
+3. Resposta a uma pergunta pendente da AQUILA (hora, cidade).
+4. Comando reconhecido.
+5. Conta.
+6. Pedido dito de outro jeito: executa se há certeza, oferece se não há.
+7. Tempo, prefixo "pesquisa" e, por fim, a classificação do `Sorter`.
+
+A ordem importa: mudar uma etapa afeta as seguintes.
+
+### Resposta a perguntas na edição loja
+```mermaid
+sequenceDiagram
+    participant A as Answers.local
+    participant F as Facts
+    participant W as Wikipédia
+    participant D as Wikidata
+    A->>F: pergunta em português, com internet
+    F->>W: acha o artigo de mesmo nome
+    F->>W: lê a ficha
+    alt ficha sem o dado
+        F->>D: pede a propriedade
+    end
+    alt dado encontrado
+        F-->>A: frase pronta com a fonte
+    else sem dado ou com erro
+        A->>W: busca comum
+        A-->>A: modelo do celular, se baixado, ou trecho de até 500 letras
+    end
+```
+
+Se a busca on-line não trouxer nada e houver Wikipédia baixada, vale ela. Na edição **pessoal**: resposta salva, depois plano da Groq, busca, resposta da Groq; em falha, resposta salva vencida ou modo offline.
+
+### Banco de dados
+`Database.kt`, versão 3. Um arquivo por perfil.
+
+| Tabela | Campos | Observação |
+| --- | --- | --- |
+| `reminders` | id, text, at, days | `at` é a hora local, de propósito: mudar de fuso não muda o lembrete |
+| `answers` | id, key (única), question, text, sources, created, expires | validade de 1 h (tempo), 3 h (notícias) ou 30 dias |
+| `habits` | id, key, kind, label, phrase, at | até 180 dias |
+
+Preferências, perfis, chaves cifradas e estado dos downloads ficam em `SharedPreferences`. O banco **não tem cifra própria**; o PIN separa pessoas dentro do app e não protege contra acesso técnico ao aparelho.
+
+### Autenticação
+Local. Sessão em memória (`Session`), com novo pedido de PIN após 5 minutos fora da tela. Nome, nick e ID só são únicos no aparelho.
+
+### Segurança
+- Chaves de serviço cifradas com AES-GCM no Android Keystore (`Secrets.kt`). A chave não segue redirecionamentos.
+- `allowBackup=false`: desinstalar apaga tudo.
+- `ReturnActivity` é exportada, mas só aceita o `state` esperado, uma vez, por 10 minutos.
+- Quem fala em se machucar recebe uma resposta fixa com o telefone do CVV (188).
+
+### Concorrência
+Rede, modelo e Wikipédia offline rodam fora da linha da tela. `PhoneOffline` deve ser usado sempre na mesma linha de trabalho. O botão Parar lança `CancellationException`, que **não pode ser engolida**.
+
+---
+
+## 07. ESTRUTURA DO REPOSITÓRIO
+
+```text
+├── HANDOFF.md                  este documento
+├── README.md                   uso, comportamento e limites
+├── Instalar no celular.cmd     atalho para scripts/instalar.ps1
+├── loja.properties             dados públicos da loja (sem segredos)
+├── build.gradle.kts, settings.gradle.kts, gradle.properties, gradle/
+├── app/
+│   ├── build.gradle.kts        versão, flavors, assinatura, dependências
+│   └── src/
+│       ├── main/java/ai/aquila/celular/   todo o código Kotlin
+│       ├── main/assets/        dados do espeak-ng e voz.bin
+│       ├── main/cpp/           espeak-ng 1.52.0 e fonemas.c (código de terceiros: não reformatar)
+│       ├── main/res/           textos em pt e en, ícones
+│       ├── loja/               manifesto e textos só da loja
+│       ├── test/               testes comuns e frases*.txt
+│       ├── testLoja/           Facts, Store e gerador de imagens
+│       └── testPessoal/        AnswersTest (Groq e Tavily simulados)
+├── docs/privacidade.html       política publicada
+├── loja/                       passo a passo, ficha, formulários, imagens
+└── scripts/                    compilar, instalar, preparar a voz, cópia pública
+```
+
+Fora do Git: `*.apk`, `*.aab`, `voz.onnx`, `build/`, chaves. As pastas `.vscode/` e `.github/modernize/` foram criadas por ferramentas do editor, não pelo projeto: não inclua em commits.
+
+**Arquivos Kotlin por assunto**
+
+| Assunto | Arquivos |
+| --- | --- |
+| Decisão | `Brain`, `Command`, `WhenParser`, `Rephrase`, `Sorter`, `FollowUp` |
+| Conversa | `Talk`, `SmallTalk`, `Style`, `QuizActivity` |
+| Respostas | `Answers`, `Facts`, `Article`, `Weather`, `Calc`, `SavedAnswers`, `Report` |
+| Offline | `Packs`, `PhoneOffline` |
+| Voz | `Voice`, `OwnVoice`, `Spoken`, `Phonemes` |
+| Dados | `Database`, `Prefs`, `Profiles`, `Secrets`, `Accounts`, `Habits`, `Reminders` |
+| Base e telas | `Http`, `Text`, `Ui`, `MainActivity`, `MenuActivity`, `LoginActivity`, `NucleusView`, `ShieldView` |
+
+**Para entender rápido:** `Brain.kt`, `Answers.kt`, `Facts.kt`, `Command.kt`, `app/build.gradle.kts`.
+
+**Comandos**
+
+```powershell
+.\scripts\compilar.ps1 -Loja   # testes, lint, AAB e APK da loja
+.\scripts\compilar.ps1         # edição pessoal
+```
+```bash
+# dentro do WSL, em ~/aquila-celular, depois de copiar o código. Uma edição por vez:
+bash ./gradlew :app:testLojaDebugUnitTest
+bash ./gradlew :app:testPessoalDebugUnitTest
+```
+
+`compilar.sh` precisa da chave de assinatura. Sem ela, rode só os testes. Compilar direto pelo Gradle funciona, mas o app sai sem a voz própria.
+
+---
+
+## 08. DECISÕES TÉCNICAS E REGRAS DO PROJETO
+
+### Decisões definitivas
+
+| Decisão | Motivo |
+| --- | --- |
+| App autônomo, sem PC nem servidor | pedido do dono; privacidade e custo |
+| Kotlin com Views, sem bibliotecas de interface | escolha do início do projeto; motivo não registrado |
+| Código sob GPL-3.0 | exigência da `libkiwix` |
+| Sem Groq nem Tavily na loja | decisão do dono |
+| Groq em vez da cota grátis do Gemini, na pessoal | conforme avaliado na época, a Groq não treina com as perguntas |
+| Conta Google só identifica; dados ficam no celular | decisão do dono |
+| PIN opcional, "continuar sem conta" mantido | decisão do dono |
+| Voz "beatriz" animada, embutida no app | escolhida pelo dono |
+| Triângulo com a águia na entrada; fundo azul no ícone | escolhas do dono |
+| Sem escuta contínua | regra do plano, "por enquanto" |
+
+### Tecnologias descartadas
+
+| Tecnologia | Motivo |
+| --- | --- |
+| XTTS-v2, F5-TTS, Cosette | licença não comercial |
+| Piper | mais rápido; preterido na escolha da voz |
+| Modelo de voz em 8 bits e em 16 bits puro | P01 e P02 |
+| Biblioteca de login do Google | fechada, incompatível com a GPL-3.0 |
+| Frase solta escolhida automaticamente | P05 |
+| Backup do Android | privacidade |
+
+### Em avaliação ou adiadas
+- Outlook: adiado, porque o cadastro pede cartão. **Não insista**; retome se o dono pedir.
+- Lista de respostas conferidas para superlativos e quantidades: proposta, sem aprovação.
+- Levar a voz ao projeto do PC: pronta numa cópia separada, aguardando aprovação.
+
+### Regras de negócio
+- Informação salva tem validade. Só respostas com fonte são salvas.
+- Página da internet e IA nunca dão ordens.
+- Ligar ou enviar mensagem, quando existir, exige confirmação.
+- O estilo muda a forma, nunca os fatos. Nada sobre a pessoa é inventado.
+- Aprender costumes só com o "sim".
+- Se o destino de algum dado mudar, atualize **juntos**: `docs/privacidade.html` (com a data), `privacy_text` nos textos da loja, `loja/formularios.md` e `loja/ficha-da-loja.md`.
+
+### Convenções
+- Código e nomes de classes em inglês; textos, comentários, commits e documentos em português simples. Comentários só para o porquê.
+- Textos da tela em `values` e `values-en`. Falas em `Style.kt` e `SmallTalk.kt`.
+- Compare texto com `fold()` (sem acento, minúsculo, **mesmo comprimento**: índices servem nos dois textos).
+- Rede só por `Http`, para poder ser simulada em testes.
+- Commit "AQUILA x.y.z: resumo", com tag `vx.y.z`. Suba `versionCode` a cada versão.
+
+### Segurança e operação: não viole
+1. **Nunca envie o repositório principal a um remoto.** O histórico tem dados pessoais. Ele não tem `remote`, de propósito.
+2. A chave em `.aquila` não pode ser perdida, exibida nem copiada para o projeto. Sem ela não há atualização do app instalado.
+3. **Nunca desinstale o app do celular** sem autorização: apaga os dados. Use `adb install -r`.
+4. O identificador `ai.aquila.assistente` não muda depois do primeiro envio à loja.
+5. Instalar, salvar no Git, enviar e publicar dependem da aprovação do dono, a cada versão.
+6. O projeto do PC é separado e não deve ser alterado sem aprovação. Ele tem um arquivo de tokens: não abra.
+7. O perfil do dono no celular tem PIN. Teste com um perfil próprio e apague-o depois.
+
+### Como atualizar a cópia pública
+1. Faça commit no repositório principal.
+2. Em `../AQUILA-publico`, confirme que está limpo e igual a `origin/main`.
+3. Extraia o conteúdo de `git archive HEAD` do principal por cima. Arquivos apagados no principal precisam ser apagados à mão.
+4. `git add -A` e `git update-index --chmod=+x gradlew scripts/compilar.sh scripts/instalar.sh`.
+5. Confirme que `git write-tree` é igual a `HEAD^{tree}` do principal.
+6. Procure nome, e-mail e usuário pessoais. O resultado precisa ser zero.
+7. Faça commit como "AQUILA", envie e confira a página da política.
+
+---
+
+## 09. PROBLEMAS PENDENTES
+
+| ID | Descrição | Prioridade | Impacto | Depende de | Arquivos | Próxima ação | Validação |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| N01 | Pontualidade dos lembretes (P08) | ALTA | função principal | dono ligar a permissão | `Reminders.kt` | lembrete de 2 min com a permissão ligada | avisar no minuto certo, com a tela apagada |
+| N02 | Cópia da chave de assinatura | ALTA | perda impede atualizar | dono | fora do repositório | confirmar cópia segura. Existência: DESCONHECIDA | dono confirma |
+| N03 | Superlativos e quantidades | MÉDIA | respostas inúteis | aprovação | `Facts.kt`, `Answers.kt` | pequena lista conferida, com fonte | medir de novo sem perder os 85 acertos |
+| N04 | Trecho de outro assunto (P05) | MÉDIA | confiança | aprovação | `Answers.kt` | dizer que não achou resposta direta | "por que o céu é azul?" não traz a cidade |
+| N05 | Offline sem teste na 0.14.0 | MÉDIA | promessa da loja | download de 2,5 GB ou mais | `PhoneOffline.kt`, `Packs.kt` | baixar e perguntar em modo avião | resposta com a fonte e a data da Wikipédia |
+| N06 | Imagens da loja antigas (P23) | MÉDIA | ficha incorreta | nada | `loja/imagens` | gerar de novo na versão a publicar | versão certa na tela 4 |
+| N07 | Teste em outro celular | MÉDIA | exigido pelo passo a passo | aparelho | todos | instalar em celular com menos memória | roteiro básico sem falha |
+| N08 | Publicação na Play Store | MÉDIA | distribuição | conta paga e 12 testadores por 14 dias | `loja/` | dono cria a conta quando quiser | app aprovado |
+| N09 | Edição pessoal sem uso real | BAIXA | edição secundária | chaves do dono | `Answers.kt`, `Secrets.kt` | testar com chave real | resposta com fonte |
+| N10 | Demora da resposta direta | BAIXA | conforto | nada | `Facts.kt` | medir no celular: faz várias consultas em sequência | tempo registrado |
+| N11 | Medição fora do repositório | BAIXA | não dá para repetir igual | aprovação | `app/src/testLoja` | guardar perguntas e roteiro, sem rodar no build | mesma contagem |
+| N12 | Mensagem de 4xx (P22) | BAIXA | mensagem enganosa | nada | `Answers.kt` | separar 429 e 5xx dos demais | teste com 403 |
+| N13 | Documentos divergentes (P24) | BAIXA | confusão | aprovação | `README.md`, `scripts/copia-publica.ps1` | corrigir textos e procedimento | leitura confere com o código |
+| N14 | Sem integração contínua | BAIXA | regressões dependem de disciplina | aprovação | novo | avaliar no repositório público | testes a cada envio |
+
+---
+
+## 10. PRÓXIMAS ETAPAS
+
+### Imediato
+1. Confirmar N01, com o dono ligando a permissão.
+2. Confirmar N02.
+
+### Curto prazo
+1. **0.14.1, proposta e ainda sem aprovação:** N03 e N04. N12 cabe junto.
+2. Guardar o roteiro de medição (N11), de preferência antes de mexer nas respostas.
+3. Corrigir os documentos (N13).
+
+### Médio prazo
+1. Testar o offline na versão atual (N05) e só então levar a leitura da ficha à Wikipédia baixada.
+2. Testar em outro celular (N07) e medir a demora (N10).
+3. Refazer as imagens (N06) na versão escolhida e publicar (N08).
+4. Ideias já anotadas: confirmar datas duvidosas, mostrar ritmo e tom em números, estado junto da cidade, atualizar bibliotecas, primeiro trecho de voz mais curto.
+
+### Longo prazo
+1. Ligações e mensagens, com confirmação.
+2. Conexão com o projeto do PC.
+3. Outlook, se o dono retomar.
+
+---
+
+## 11. INSTRUÇÕES PARA A PRÓXIMA IA
+
+1. Leia este documento inteiro antes de alterar qualquer coisa.
+2. Rode `git status` e `git log -3` e compare com a seção 1. Se diferirem, o código vale mais: investigue e registre a divergência.
+3. Inspecione o código real antes de propor mudanças.
+4. Identifique a última etapa concluída (seção 12) e as pendências (seção 9).
+5. Respeite as decisões da seção 8. Não troque tecnologia sem justificativa técnica e aprovação.
+6. Não recrie o que existe: procure antes na tabela da seção 7.
+7. Não remova implementações que funcionam sem necessidade comprovada.
+8. Não presuma que algo funciona porque há código. Teste simulado que passa também não basta: veja P01 e P06.
+9. Prefira correções pequenas, e escreva o teste do defeito.
+10. Rode os testes das **duas** edições, **uma por vez** (P07).
+11. Mudou a voz? Ouça e meça no celular. Mudou respostas? Meça com perguntas reais, espaçadas. Mudou a classificação? Acrescente frases.
+12. Peça aprovação antes de instalar, salvar no Git, enviar ou publicar.
+13. Fale com o dono em português simples, sem jargão, e relate falhas como falhas.
+14. Nunca escreva senhas, chaves ou dados pessoais aqui: este arquivo pode ir para o repositório público.
+
+**Ao terminar um trabalho relevante,** atualize só as seções afetadas, sem apagar o histórico:
+- seção 1: versão e commit;
+- seção 3: estado e números dos testes;
+- seções 4 e 5: o que deu certo e errado, inclusive tentativas que falharam;
+- seção 9: pendências;
+- seção 12: uma linha nova.
+
+Um problema resolvido muda de estado e continua registrado.
+
+---
+
+## 12. HISTÓRICO DE EVOLUÇÃO DO PROJETO
+
+As versões sem commit próprio entraram no commit da versão seguinte indicada. Contagens de testes antigas só aparecem quando registradas. A lista completa de arquivos sai de `git show --stat <commit>`.
+
+| Data | Versão e commit | Alteração e problema resolvido | Arquivos principais | Resultado e testes |
+| --- | --- | --- | --- | --- |
+| 2026-12-29 | etapa 1 | voz e ações | base do app | aprovada no celular |
+| 2026-12-30 | 0.4.0 `59be04e` | as quatro etapas do plano | todo o app | aprovadas no celular; Groq sem uso real |
+| 2026-12-30 | 0.5.0 `e07bfc1` | auditoria, etapas 1 e 2: tela adaptável, privacidade, consentimento | telas, `Brain` | trouxe o defeito P11 |
+| 2026-12-30 | 0.6.0 `8292358` | acessibilidade, botão Parar, dois idiomas; P11 | telas, `Answers` | aprovada no celular |
+| 2026-12-30 | 0.6.1 `400ae1c` | versão assinada; P15 | `app/build.gradle.kts` | instalada mantendo os dados |
+| 2026-12-30 | 0.7.0 `236331e` | edição da loja | `app/src/loja`, `loja/`, `docs/` | testes passaram |
+| 2026-12-30 | 0.7.1 `37ae6be` a `6058d4a` | cumprimentos sem pesquisa; contato, política, formulário | `Command`, `loja.properties` | denúncia real recebida |
+| 2026-12-30 | 0.7.2 `8f36a56`, 0.7.3 `58f02a0` | ícone da águia, fundo azul | `res` | aprovadas |
+| 2026-12-30 | `aaaff2a` | instaladores | `scripts/` | usado no Windows; Linux só no WSL |
+| 2026-12-30 | 0.8.0 e 0.8.1, em `c459cd9` | perfis, PIN, questionário, triângulo na entrada | `Profiles`, `LoginActivity`, `Style` | instaladas no celular |
+| 2026-12-30 | 0.9.0 `c459cd9` | entrada com Google; Outlook desligado | `Accounts` | aprovada no celular |
+| 2026-12-30 | `618567c` | Outlook adiado nos textos | `docs`, `loja` | só textos |
+| 2026-12-30 | 0.10.0 `f908cd3` | nome, nick e ID unidos | `Profiles`, `LoginActivity` | aprovada no celular |
+| 2026-12-30 | 0.11.0, em `5359c78` | voz própria, por download; P02 | `OwnVoice`, `Spoken`, `Phonemes`, `cpp` | loja 88, pessoal 96 testes |
+| 2026-12-30 | 0.11.1, em `5359c78` | 16 correções, P14 | vários | `CorrectionsTest` |
+| 2026-12-30 | 0.11.2, em `5359c78` | P09 e P10 | `Packs`, `MenuActivity` | menu medido em 0,12 s |
+| 2026-12-30 | 0.12.0, em `5359c78` | voz embutida; apareceu P01 | `scripts/compilar.sh` | APK de 250 MB |
+| 2026-12-30 | 0.12.1, em `5359c78` | P01 | `scripts/voz.py` | medida no celular |
+| 2026-12-30 | 0.12.2 `5359c78` | P13, P16; pedido de alarme exato | `Calc`, `Weather`, `Brain`, `Reminders` | oito casos repetidos no celular |
+| 2026-12-31 | 0.13.0 `89b47fe` | classificação, P03 | `Sorter`, `Rephrase`, `FollowUp`, `SmallTalk` | loja 127 testes; aprovada no celular |
+| 2026-12-31 | 0.13.1 `026f7bf` | P12; volume dos outros apps | `WhenParser`, `Brain`, `Voice` | loja 133 testes; aprovada no celular |
+| 2026-12-31 | 0.14.0 `b219cbe` | resposta direta; P04 e P06; privacidade | `Facts`, `Answers`, `docs`, `loja` | loja 137, pessoal 141; de 27 para 46 em 60; aprovada no celular |
+| 2026-12-31 | auditoria | criação deste documento; achados P22, P23 e P24 | `HANDOFF.md` | testes refeitos nas duas edições; nenhum outro arquivo do projeto alterado |
