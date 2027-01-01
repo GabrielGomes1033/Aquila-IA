@@ -208,3 +208,16 @@ por que suamos?|temperatura
 por que as estrelas piscam?|atmosf
 como funcionam as vacinas?|imun
 como funciona o micro-ondas?|[aá]gua
+# --- 12 com o nome digitado de outro jeito, escritas junto com o código da 0.14.4
+qual a capital da Finlandia|hels[ií]n
+qual a altura do Monte Everest|8[ .]?84[89]
+qual a capital da Franca|paris
+qual a capital do Canada|ottawa|otava
+qual a capital do Ira|teer[ãa]
+qual a capital da Georgia|tibl[ií]s|tb[ií]lis
+qual a capital do Para|bel[ée]m
+quem e o prefeito de Franca|o prefeito de franca é
+qual a capital da Grecia|atenas
+qual a capital da Suica|é berna
+qual a capital da Etiopia|ad[ií]s
+qual a area do Canada|9[ .]?98

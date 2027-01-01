@@ -30,9 +30,9 @@ Documento de transferência de contexto para qualquer IA ou pessoa que assuma o 
 | Público-alvo | Falantes de português do Brasil; o inglês é atendido em parte. A declaração sugerida para a loja é 18 anos ou mais |
 | Tecnologias | Kotlin, Android Views (sem Compose), SQLite, espeak-ng (C, via NDK), ONNX Runtime, LiteRT-LM, libkiwix |
 | Plataforma | Android 8.0 ou mais novo (minSdk 26, targetSdk 36), só arm64-v8a |
-| Versão atual | 0.14.3 (versionCode 27), testada, instalada no celular e aprovada pelo dono em 2026-12-31 |
-| Branch atual | `fix/conversa-vs-pesquisa`, igual a `main`. O código da 0.14.3 está na tag `v0.14.3` |
-| Repositório público | endereço em `loja.properties`, campo `codigo`. A 0.14.3 é o commit "AQUILA 0.14.3", com a mesma árvore de arquivos da tag `v0.14.3` |
+| Versão atual | 0.14.4 (versionCode 28), testada, instalada no celular e aprovada pelo dono em 2027-01-01 |
+| Branch atual | `fix/conversa-vs-pesquisa`, igual a `main`. O código da 0.14.4 está na tag `v0.14.4` |
+| Repositório público | endereço em `loja.properties`, campo `codigo`. A 0.14.4 é o commit "AQUILA 0.14.4", com a mesma árvore de arquivos da tag `v0.14.4` |
 | Licença | GPL-3.0, exigida pela `libkiwix` |
 | Última auditoria | 2026-12-31 |
 
@@ -191,6 +191,7 @@ Executados de novo na auditoria, em `b219cbe`, sem reaproveitar resultados anter
 | pessoal | 141 | 141 | 0 | 0 |
 
 - As duas edições compartilham 126 testes. Só da loja: `FactsTest` (4), `StoreTest` (5) e `StoreImages` (2, que geram imagens). Só da pessoal: `AnswersTest` (15).
+- **0.14.4 (2027-01-01):** loja 149 testes, 148 aprovados e 1 ignorado; pessoal 141 aprovados. Lint da loja: 0 erros e 24 avisos.
 - **0.14.3 (2026-12-31):** loja 146 testes, 145 aprovados e 1 ignorado; pessoal 141 aprovados. Lint da loja: 0 erros e 24 avisos.
 - **0.14.2 (2026-12-31):** loja 144 testes, 143 aprovados e 1 ignorado; pessoal 141 aprovados.
 - **0.14.1 (2026-12-31):** loja 143 testes, 142 aprovados e 1 ignorado; pessoal 141 testes, 141 aprovados. A tabela acima é a da auditoria, na 0.14.0. O ignorado é `Medicao`, que só roda por `scripts/medir.sh`. `KnownTest` (5) é só da loja.
@@ -223,7 +224,21 @@ Executados de novo na auditoria, em `b219cbe`, sem reaproveitar resultados anter
 - Seis respostas certas da 0.14.0 viraram aviso. Em cinco, o dado estava por acaso num artigo de outro assunto (Mar Morto para "por que o mar é salgado?"). A sexta é "quantos gols fez Pelé?".
 - **0.14.2:** as mesmas 150 dão 123 / 24 / 3, e os três que sobram são respostas boas. As 24 perguntas de datas, escritas antes do código pela mesma pessoa que fez a lista, dão 24 / 0 / 0.
 - **0.14.3:** as mesmas 150 dão 129 / 18 / 3; as 24 de datas, 24 / 0 / 0. As 30 de "por que" e "como", escritas antes do código, dão 28 / 1 / 1; a contada como "engana" (dia e noite) está certa, o padrão esperado é que era estreito. A lista e as perguntas são da mesma autoria.
+- **0.14.4:** as 204 anteriores dão as mesmas respostas da 0.14.3, com as páginas guardadas. As 12 com o nome digitado de outro jeito dão 12 / 0 / 0; foram escritas junto com o código, e dois padrões esperados foram ajustados depois de ver o resultado.
 - As 50 novas favorecem a lista: metade é de superlativo ou quantidade, e quem as escreveu também escreveu a lista. Dois ajustes (lâmpada, motor elétrico) foram feitos depois de ver o resultado.
+
+**Tempo de resposta no S22 (2026-12-31, 0.14.3, Wi-Fi bom), do envio à resposta na tela, pelos eventos do Android**
+
+| Tipo de pergunta | Tempo | Medidas |
+| --- | --- | --- |
+| lista de fatos conferidos | 0,05 s | 1 |
+| busca comum | 0,44 e 0,46 s | 2 |
+| Wikidata (população, área) | 0,50 e 0,71 s | 2 |
+| hora em outra cidade | 0,36 s | 1 |
+| ficha da Wikipédia | 1,0 a 2,4 s; metade até 1,6 s | 12 |
+| previsão do tempo | 2,26 s | 1 |
+
+- Na ficha, quase toda a espera é a Wikipédia montando o texto (0,8 a 1,6 s, medido com `curl` no celular). Achar o artigo leva 0,2 a 0,3 s. Pedir os dois juntos pouparia só isso. Rede móvel: não medida.
 
 **Sem teste automatizado:** interface em aparelho real, reconhecimento de voz, som da voz própria, modelo de IA, leitura de um arquivo real da Wikipédia offline, downloads reais, confirmação da conta Google.
 
@@ -247,6 +262,8 @@ Não desfaça estas soluções sem um motivo comprovado. Os caminhos curtos são
 ### A02. Resposta direta com ficha e Wikidata
 - **Problema:** a edição loja mostrava só o começo do artigo.
 - **Solução:** perguntas de um dado só usam a ficha do artigo; se faltar, o Wikidata. O artigo precisa ter o mesmo nome do assunto, ou um redirecionamento com esse nome. Se algo não combina, vale a busca comum.
+- **Como acha o artigo (0.14.4):** sugestões da Wikipédia; sem elas, o título exato ("Monte Everest" leva a "Monte Evereste") e depois a busca ("Finlandia"). Só quando não acha de primeira faz os pedidos a mais. "da Franca", "do Canada", "do Ira", "da Georgia" e "do Para" vão direto ao país ou estado (`ACCENTS`); "de Franca" continua sendo a cidade.
+- **Cuidado ao medir:** a Wikipédia recusa pedidos seguidos (429, com `Retry-After`). Um roteiro que conta a recusa como "não achou" dá resultado falso.
 - **Arquivos:** `Facts.kt`, `Answers.kt`.
 - **Resultado:** tabela da seção 3.6.
 - **Validação:** `FactsTest`, medição real e celular.
@@ -627,7 +644,6 @@ bash ./gradlew :app:testPessoalDebugUnitTest
 | N07 | Teste em outro celular | MÉDIA | exigido pelo passo a passo | aparelho | todos | instalar em celular com menos memória | roteiro básico sem falha |
 | N08 | Publicação na Play Store | MÉDIA | distribuição | conta paga e 12 testadores por 14 dias | `loja/` | dono cria a conta quando quiser | app aprovado |
 | N09 | Edição pessoal sem uso real | BAIXA | edição secundária | chaves do dono | `Answers.kt`, `Secrets.kt` | testar com chave real | resposta com fonte |
-| N10 | Demora da resposta direta | BAIXA | conforto | nada | `Facts.kt` | medir no celular: faz várias consultas em sequência | tempo registrado |
 | N14 | Sem integração contínua | BAIXA | regressões dependem de disciplina | aprovação | novo | avaliar no repositório público | testes a cada envio |
 
 ---
@@ -643,7 +659,7 @@ bash ./gradlew :app:testPessoalDebugUnitTest
 
 ### Médio prazo
 1. Testar o offline na versão atual (N05) e só então levar a leitura da ficha à Wikipédia baixada.
-2. Testar em outro celular (N07) e medir a demora (N10).
+2. Testar em outro celular (N07).
 3. Refazer as imagens (N06) na versão escolhida e publicar (N08).
 4. Ideias já anotadas: confirmar datas duvidosas, mostrar ritmo e tom em números, estado junto da cidade, atualizar bibliotecas, primeiro trecho de voz mais curto.
 
@@ -715,3 +731,5 @@ As versões sem commit próprio entraram no commit da versão seguinte indicada.
 | 2026-12-31 | 0.14.2, tag `v0.14.2` | 25 datas marcantes, sem internet | `Known`, `KnownTest`, `perguntas.txt` | loja 143 aprovados e 1 ignorado; pessoal 141; 24 de 24 perguntas de datas; aprovada no celular |
 | 2026-12-31 | 0.14.3, tag `v0.14.3` | 33 explicações de "por que" e "como", sem internet | `Known`, `KnownTest`, `perguntas.txt` | loja 145 aprovados e 1 ignorado; pessoal 141; aprovada no celular |
 | 2026-12-31 | sem versão nova | medição da pontualidade dos lembretes, P08 | `HANDOFF.md` | três lembretes na hora, com a tela apagada e a permissão ligada; depois, o dono relatou mais dois na hora e com som |
+| 2026-12-31 | sem versão nova | medição do tempo de resposta; achado o defeito dos nomes, corrigido na 0.14.4 | `HANDOFF.md` | 0,05 a 2,4 s no celular |
+| 2027-01-01 | 0.14.4, tag `v0.14.4` | acha o artigo com o nome sem acento ou por outro título; capital da Suíça | `Facts`, `FactsTest`, `perguntas.txt` | loja 148 aprovados e 1 ignorado; pessoal 141; 12 de 12 perguntas novas; aprovada no celular |

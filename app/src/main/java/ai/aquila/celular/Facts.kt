@@ -40,8 +40,8 @@ class Facts(private val http: Http) {
             val link = part("l")
             // obras: "O Pequeno Príncipe" leva o artigo no título, "a Mona Lisa" não
             val works = word in setOf("escreveu", "pintou", "dirigiu", "criou") && link.isNotEmpty()
-            if (works) page(link + subject)?.let { look(ask, it, link + subject, "", word, now) }?.let { return it }
-            return page(subject)?.let { look(ask, it, subject, link, word, now) }
+            if (works) byPrefix(link + subject)?.let { look(ask, it, link + subject, "", word, now) }?.let { return it }
+            return page(subject, link)?.let { look(ask, it, subject, link, word, now) }
         }
         return null
     }
@@ -68,14 +68,23 @@ class Facts(private val http: Http) {
         return JSONObject(result.body)
     }
 
+    /** As sugestões bastam quase sempre. Sem elas: o título exato ("Monte Everest" leva a "Monte Evereste") e a busca ("Finlandia", sem acento). */
+    private fun page(subject: String, link: String): Page? {
+        // "da França", mas "de Franca", a cidade
+        if (link.trim().trimEnd('s').lastOrNull()?.lowercaseChar() in setOf('a', 'o')) ACCENTS[fold(subject)]?.let { return find(it, "titles" to it) }
+        return byPrefix(subject) ?: find(subject, "titles" to subject) ?: find(subject, "generator" to "search", "gsrsearch" to subject, "gsrlimit" to "5")
+    }
+
+    private fun byPrefix(subject: String) = find(subject, "generator" to "prefixsearch", "gpssearch" to subject, "gpslimit" to "5")
+
     /** Só vale o artigo com o mesmo nome do assunto, ou um redirecionamento com esse nome. */
-    private fun page(subject: String): Page? {
+    private fun find(subject: String, vararg how: Pair<String, String>): Page? {
         val query = get(WIKI + query(
-            "action" to "query", "format" to "json", "formatversion" to "2", "generator" to "prefixsearch", "gpssearch" to subject, "gpslimit" to "5", "redirects" to "1",
+            "action" to "query", "format" to "json", "formatversion" to "2", *how, "redirects" to "1",
             "prop" to "pageprops|info", "inprop" to "url", "ppprop" to "wikibase_item|disambiguation",
         )).optJSONObject("query") ?: return null
         val wanted = fold(subject)
-        val pages = query.optJSONArray("pages")?.objects().orEmpty()
+        val pages = query.optJSONArray("pages")?.objects().orEmpty().filter { !it.optBoolean("missing") && !it.optBoolean("invalid") }
         val target = pages.find { fold(it.getString("title")) == wanted }
             ?: query.optJSONArray("redirects")?.objects().orEmpty().find { fold(it.optString("from")) == wanted }?.let { r -> pages.find { it.getString("title") == r.optString("to") } }
             ?: return null
@@ -98,6 +107,8 @@ class Facts(private val http: Http) {
         fun few(list: List<String>) = Value(list.map { it.trim() }.filter { it.any(Char::isLetter) }).takeIf { v -> v.names.isNotEmpty() && v.names.all { it.length <= 60 } }
         return when (ask.kind) {
             Kind.CAPITAL -> {
+                // Suíça: "Nenhuma (de jure); Berna (de facto)"
+                if (fold(raw).startsWith("nenhum")) return null
                 // depois da cidade vêm as coordenadas
                 val clean = raw.substringBefore('°').replace(Regex("[,\\s]*\\d+\\s*$"), "").replace("Washington, D.C.", "Washington D.C.")
                 val cities = clean.split(',').map { it.trim() }.filter { it.isNotEmpty() }
@@ -216,6 +227,8 @@ class Facts(private val http: Http) {
     companion object {
         private const val WIKI = "https://pt.wikipedia.org/w/api.php?"
         private const val DATA = "https://www.wikidata.org/w/api.php?"
+        /** Sem acento, estes nomes são de outro artigo ou de uma lista de sentidos. */
+        private val ACCENTS = listOf("França", "Irã", "Canadá", "Pará", "Geórgia").associateBy(::fold)
         private const val OF = "(?<l>d[aeo]s? |)"
         private const val THE = "(?<l>(?:o|a|os|as) |)"
         private const val S = "(?<s>.+)"

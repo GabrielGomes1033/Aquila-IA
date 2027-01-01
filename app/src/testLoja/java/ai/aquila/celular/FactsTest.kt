@@ -21,14 +21,26 @@ class FactsTest {
     private var labels = mapOf<String, String>()
     private var redirects = mapOf<String, String>()
 
+    private var exact = mapOf<String, String>()
+    private var found = mapOf<String, List<String>>()
+
     private val http = Http { raw, _, _ ->
         val url = URLDecoder.decode(raw, "UTF-8")
         urls += url
         fun arg(name: String) = Regex("[?&]$name=([^&]*)").find(url)?.groupValues?.get(1).orEmpty()
+        fun page(title: String) = JSONObject().put("title", title).put("fullurl", "https://pt.wikipedia.org/wiki/x").put("pageprops", JSONObject().put("wikibase_item", "Q1"))
         HttpResult(200, when {
+            "titles=" in url -> {
+                val wanted = arg("titles")
+                val title = exact[wanted] ?: wanted
+                val query = JSONObject().put("pages", JSONArray().put(if (title in boxes) page(title) else JSONObject().put("title", title).put("missing", true)))
+                exact[wanted]?.let { query.put("redirects", JSONArray().put(JSONObject().put("from", wanted).put("to", it))) }
+                JSONObject().put("query", query).toString()
+            }
+            "gsrlimit=5" in url -> JSONObject().put("query", JSONObject().put("pages", JSONArray().apply { found[arg("gsrsearch")].orEmpty().forEach { put(page(it)) } })).toString()
             "prefixsearch" in url -> {
                 val wanted = arg("gpssearch")
-                val title = redirects[wanted] ?: boxes.keys.find { fold(it) == fold(wanted) }
+                val title = redirects[wanted] ?: boxes.keys.find { fold(it) == fold(wanted) }.takeIf { wanted !in found }
                 val query = JSONObject()
                 if (title != null) query.put("pages", JSONArray().put(JSONObject().put("title", title).put("fullurl", "https://pt.wikipedia.org/wiki/x").put("pageprops", JSONObject().put("wikibase_item", "Q1"))))
                 redirects[wanted]?.let { query.put("redirects", JSONArray().put(JSONObject().put("from", wanted).put("to", it))) }
@@ -77,6 +89,33 @@ class FactsTest {
         urls.clear()
         for (q in listOf("qual a maior capital do Brasil?", "quem foi o primeiro presidente do Brasil?", "quem canta Evidências?", "onde fica o Monte Fuji?")) assertNull(q, ask(q))
         assertTrue(urls.toString(), urls.isEmpty())
+    }
+
+    /** Casos vistos no celular: as sugestões da Wikipédia não traziam o artigo. */
+    @Test fun findsTheArticleByOtherNames() {
+        boxes["Monte Evereste"] = row("Altitude", "8&nbsp;848,86 m")
+        exact = mapOf("Monte Everest" to "Monte Evereste")
+        assertEquals("A altura do Monte Everest é de 8.848,86 metros.", ask("qual a altura do Monte Everest")!!.text)
+        boxes["Finlândia"] = row("Capital", "Helsinque")
+        boxes["Finlandia Trophy"] = row("Capital", "errada")
+        found = mapOf("Finlandia" to listOf("Finlandia Trophy", "Finlândia"), "Narnia" to listOf("Finlandia Trophy"))
+        assertEquals("A capital da Finlândia é Helsinque.", ask("qual a capital da Finlandia")!!.text)
+        assertNull(ask("qual a capital de Narnia"))
+    }
+
+    @Test fun countryOrCityWithoutTheAccent() {
+        boxes["Franca"] = row("Prefeito(a)", "Fulano") + row("Capital", "errada")
+        boxes["França"] = row("Capital", "Paris")
+        assertEquals("A capital da França é Paris.", ask("qual a capital da Franca")!!.text)
+        assertEquals("A capital da França é Paris.", ask("qual a capital da França?")!!.text)
+        assertEquals("O prefeito de Franca é Fulano.", ask("quem é o prefeito de Franca?")!!.text)
+    }
+
+    @Test fun noOfficialCapital() {
+        boxes["Suíça"] = row("Capital", "Nenhuma (de jure); Berna (de facto)")
+        claims["P36"] = claim("""{"id":"Q70"}""")
+        labels = mapOf("Q70" to "Berna")
+        assertEquals("A capital da Suíça é Berna.", ask("qual a capital da Suica")!!.text)
     }
 
     @Test fun completesWithWikidata() {
