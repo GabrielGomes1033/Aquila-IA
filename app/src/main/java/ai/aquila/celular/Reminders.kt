@@ -14,9 +14,11 @@ import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
 import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 data class Reminder(val id: Long, val text: String, val at: LocalDateTime, val days: Set<DayOfWeek>) {
     /** Passou da hora e continua na lista porque o aviso não pôde aparecer. */
@@ -48,6 +50,16 @@ class Reminders(context: Context, private val user: Int = Profiles.active(contex
         alarms.cancel(pending(id))
         write { delete("reminders", "id = ?", arrayOf(id.toString())) }
     }
+
+    /** Só a próxima vez não avisa: o que se repete já fica marcado para a seguinte. */
+    fun skip(reminder: Reminder): Reminder {
+        val next = reminder.copy(at = nextOccurrence(reminder.at.toLocalTime(), reminder.days, reminder.at))
+        write { update("reminders", values(next.text, next.at, next.days), "id = ?", arrayOf(next.id.toString())) }
+        return next.also(::schedule)
+    }
+
+    /** O botão "Adiar" do aviso. O que se repete não muda: é um aviso a mais, só desta vez. */
+    fun snooze(text: String, now: LocalDateTime = LocalDateTime.now()) = add(text, now.plusMinutes(SNOOZE_MINUTES), emptySet())
 
     fun rescheduleAll() = all().forEach(::schedule)
 
@@ -102,10 +114,22 @@ class Reminders(context: Context, private val user: Int = Profiles.active(contex
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setContentIntent(open)
                 .setAutoCancel(true)
+                .addAction(button(R.string.reminder_done, DONE, reminder))
+                .addAction(button(R.string.reminder_snooze, SNOOZE, reminder))
                 .build(),
         )
         return true
     }
+
+    /** O lembrete de uma vez só já saiu do banco quando o aviso aparece: o botão leva o texto. */
+    private fun button(label: Int, action: String, reminder: Reminder) = Notification.Action.Builder(
+        null, context.inAppLanguage().getString(label),
+        PendingIntent.getBroadcast(
+            context, code(reminder.id),
+            Intent(context, ReminderReceiver::class.java).setAction(action).putExtra("user", user).putExtra("text", reminder.text).putExtra("shown", code(reminder.id)),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        ),
+    ).build()
 
     /** Sem a permissão do Android, o aviso pode atrasar até uma hora. */
     fun onTime() = Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()
@@ -143,6 +167,9 @@ class Reminders(context: Context, private val user: Int = Profiles.active(contex
     companion object {
         private const val CHANNEL = "reminders"
         private const val RANGE = 1_000_000
+        private const val SNOOZE_MINUTES = 10L
+        const val DONE = "ai.aquila.celular.DONE"
+        const val SNOOZE = "ai.aquila.celular.SNOOZE"
 
         /** De todos os perfis. Um que já passou da hora avisa em seguida. */
         fun rescheduleEveryone(context: Context) = Profiles(context).all().map { it.id }.ifEmpty { listOf(1) }.forEach { Reminders(context, it).rescheduleAll() }
@@ -153,7 +180,15 @@ class Reminders(context: Context, private val user: Int = Profiles.active(contex
 }
 
 class ReminderReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) = Reminders(context, intent.getIntExtra("user", 1)).fire(intent.getLongExtra("id", -1))
+    override fun onReceive(context: Context, intent: Intent) {
+        val reminders = Reminders(context, intent.getIntExtra("user", 1))
+        if (intent.action != Reminders.DONE && intent.action != Reminders.SNOOZE) return reminders.fire(intent.getLongExtra("id", -1))
+        // tocar em um botão não fecha o aviso sozinho
+        context.getSystemService(NotificationManager::class.java).cancel(intent.getIntExtra("shown", -1))
+        if (intent.action == Reminders.DONE) return
+        val at = reminders.snooze(intent.getStringExtra("text") ?: return).at
+        Toast.makeText(context, context.inAppLanguage().getString(R.string.reminder_snoozed, at.format(DateTimeFormatter.ofPattern("HH:mm"))), Toast.LENGTH_LONG).show()
+    }
 }
 
 /** O Android esquece os alarmes ao reiniciar e ao atualizar o aplicativo. Depois de "Forçar parada", quem remarca é a [MainActivity]. */

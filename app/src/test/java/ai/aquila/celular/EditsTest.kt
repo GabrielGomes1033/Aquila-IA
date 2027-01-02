@@ -46,7 +46,7 @@ class EditsTest {
             val before = reminders.all().map { it.copy(id = 0) }.toSet()
             val got = say(said)
             val touched = reminders.all().map { it.copy(id = 0) }.toSet() != before
-            val right = if (want == "-") !(Regex("^(?:Apag|Mud|Qual deles|Não achei)").containsMatchIn(got)) && (!touched || said.startsWith("me lembra")) else got.startsWith(want) && touched == want.startsWith("Mudei")
+            val right = if (want == "-") !(Regex("^(?:Apag|Mud|Qual deles|Não achei)").containsMatchIn(got)) && (!touched || said.startsWith("me lembra")) else got.startsWith(want) && touched == Regex("^(?:Mudei|Só desta|Não vou|I won)").containsMatchIn(want)
             if (right) null else "$said => $got"
         }
         assertTrue("${wrong.size} de ${lines.size}:\n${wrong.joinToString("\n")}", wrong.isEmpty())
@@ -96,9 +96,46 @@ class EditsTest {
         assertEquals("continua o assunto", "Mudei para quinta, 07/01 às 16:00: Ir ao dentista", say("muda para as 16h"))
         assertEquals(7, reminders.all().size); assertEquals(7, alarms())
         say("muda o lembrete do dentista"); say("cancela"); assertTrue("desistir não apaga", "Ir ao dentista" in texts())
-        say("adia a academia para amanhã"); assertTrue("não perde a repetição", reminders.all().any { it.text == "Academia" && it.days.size == 2 })
-        assertEquals("Mudei para toda semana: segunda, quarta às 19:00: Academia\nAntes era toda semana: segunda, quarta às 18:00.", say("para as 19h"))
         fill(); assertTrue("já passou" in say("muda a conta de luz para hoje às 8 da manhã")); assertEquals(15, reminders.all().first { "luz" in it.text }.at.hour)
+    }
+
+    private fun academia() = reminders.all().filter { it.text == "Academia" }.map { it.at to it.days.size }.toSet()
+
+    @Test fun changesOnlyOneTime() {
+        val next = LocalDateTime.of(2027, 1, 6, 18, 0)
+        assertEquals("Só desta vez, aviso amanhã às 18:00: Academia\nDepois continua toda semana: segunda, quarta às 18:00.", say("adia a academia para amanhã"))
+        assertEquals("segunda foi pulada, quarta continua", setOf(now.plusDays(1).withHour(18) to 0, next to 2), academia()); assertEquals(8, alarms())
+        fill(); say("pula a academia"); assertEquals(setOf(next to 2), academia()); assertEquals("nada a mais", 7, alarms())
+        fill(); say("muda o lembrete da academia dessa vez"); say("para as 19h")
+        assertEquals("a pergunta lembra que é só uma vez", setOf(LocalDateTime.of(2027, 1, 4, 19, 0) to 0, next to 2), academia())
+        // às 10h10, o de todo dia às 9h30 acabou de tocar
+        reminders.add("Água", now.plusDays(1).withHour(9).withMinute(30), DayOfWeek.entries.toSet())
+        assertTrue(say("adia a água 15 minutos").startsWith("Só desta vez, aviso hoje às 10:15: Água"))
+        assertEquals("o de amanhã não muda", setOf(now.plusMinutes(15), now.plusDays(1).withHour(9).withMinute(30)), reminders.all().filter { it.text == "Água" }.map { it.at }.toSet())
+    }
+
+    @Test fun buttonsOnTheNotification() {
+        val manager = app.getSystemService(android.app.NotificationManager::class.java)
+        shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        fun press(text: String, button: String): android.app.Notification {
+            val shown = shadowOf(manager).allNotifications.single { it.extras.getString("android.title") == text }
+            val intent = shadowOf(shown.actions.single { it.title == button }.actionIntent).savedIntent
+            ReminderReceiver().onReceive(app, intent)
+            return shown
+        }
+        reminders.all().forEach { reminders.delete(it.id) }
+        val real = LocalDateTime.now()
+        reminders.fire(reminders.add("Uma vez", real, emptySet()).id, real)
+        val daily = reminders.add("Todo dia", real.withSecond(0).withNano(0), DayOfWeek.entries.toSet())
+        reminders.fire(daily.id, real)
+        assertEquals(listOf("Feito", "Adiar 10 min"), press("Uma vez", "Adiar 10 min").actions.map { it.title.toString() })
+        val again = reminders.all().single { it.text == "Uma vez" }
+        assertTrue(again.days.isEmpty() && again.at >= real.plusMinutes(10) && again.at < real.plusMinutes(11))
+        assertEquals("só o outro continua na tela", listOf("Todo dia"), shadowOf(manager).allNotifications.map { it.extras.getString("android.title") })
+        press("Todo dia", "Feito")
+        assertTrue(shadowOf(manager).allNotifications.isEmpty())
+        assertEquals("feito não apaga a repetição", listOf(daily.id), reminders.all().filter { it.text == "Todo dia" }.map { it.id })
+        assertEquals(2, alarms())
     }
 
     @Test fun aNewReminderKeepsItsText() {

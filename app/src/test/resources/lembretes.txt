@@ -37,7 +37,7 @@ adianta a conta de luz em 2 horas|Mudei para hoje às 13:00: Pagar a conta de lu
 muda a conta de luz para daqui a 20 minutos|Mudei para hoje às 10:20: Pagar a conta de luz
 muda a academia para as 19h|Mudei para toda semana: segunda, quarta às 19:00: Academia
 muda a academia para toda terça|Mudei para toda semana: terça às 18:00: Academia
-adia a academia para amanhã|"Academia" se repete
+adia a academia para amanhã|Só desta vez, aviso amanhã às 18:00: Academia
 muda o lembrete do dentista|Mudo para quando? Ir ao dentista
 muda a conta de luz para hoje às 8 da manhã|-
 muda o lembrete de ligar para amanhã às 15h|Qual deles devo mudar?
@@ -117,3 +117,43 @@ joga uma moeda|-
 para de falar|-
 não preciso mais de você|-
 muda para inglês|-
+# só uma vez
+adia o remédio 30 minutos|Só desta vez, aviso hoje às 20:30: Tomar remédio
+muda o remédio para as 9 da noite só hoje|Só desta vez, aviso hoje às 21:00: Tomar remédio
+muda o remédio só hoje para as 22h|Só desta vez, aviso hoje às 22:00: Tomar remédio
+adia a academia para terça dessa vez|Só desta vez, aviso terça, 05/01 às 18:00: Academia
+muda a academia de segunda para terça|Só desta vez, aviso terça, 05/01 às 18:00: Academia
+muda a academia de quarta para quinta|"Academia" se repete
+adianta a academia em 1 hora|Só desta vez, aviso segunda, 04/01 às 17:00: Academia
+adia o remédio para amanhã|Não vou avisar hoje às 20:00: Tomar remédio.
+cancela o remédio só hoje|Não vou avisar hoje às 20:00: Tomar remédio.
+hoje não precisa me lembrar do remédio|Não vou avisar hoje às 20:00: Tomar remédio.
+não me lembra do remédio hoje|Não vou avisar hoje às 20:00: Tomar remédio.
+pula a academia|Não vou avisar segunda, 04/01 às 18:00: Academia.
+pula o remédio de hoje|Não vou avisar hoje às 20:00: Tomar remédio.
+cancela a academia dessa vez|Não vou avisar segunda, 04/01 às 18:00: Academia.
+cancela o dentista só dessa vez|Apago este lembrete? Ir ao dentista
+pula a academia só amanhã|"Academia" se repete
+muda a conta de luz só hoje para as 17h|Mudei para hoje às 17:00: Pagar a conta de luz
+pula essa música|-
+pula|-
+hoje não quero sair|-
+hoje não tem aula|-
+só hoje eu trabalhei dez horas|-
+não me lembro de nada hoje|-
+hoje pula o remédio|Não vou avisar hoje às 20:00: Tomar remédio.
+# quarto lote, escrito antes de testar
+por favor pula o remédio da noite só hoje|Não vou avisar hoje às 20:00: Tomar remédio.
+não precisa me avisar da academia dessa vez|Não vou avisar segunda, 04/01 às 18:00: Academia.
+cancela só hoje o lembrete do remédio|Não vou avisar hoje às 20:00: Tomar remédio.
+só hoje muda o remédio para as 22h|Só desta vez, aviso hoje às 22:00: Tomar remédio
+atrasa a academia em meia hora|Só desta vez, aviso segunda, 04/01 às 18:30: Academia
+passa a academia de segunda para domingo às 10|Só desta vez, aviso amanhã às 10:00: Academia
+me lembra do remédio mais tarde|-
+adia o remédio por uma hora só hoje|Só desta vez, aviso hoje às 21:00: Tomar remédio
+hoje eu não vou na academia|-
+skip the academia|I won't remind you
+pula o dentista|Apago este lembrete? Ir ao dentista
+muda o remédio das 8 da noite para as 9 só hoje|Só desta vez, aviso hoje às 21:00: Tomar remédio
+pula corda queima quantas calorias?|-
+pular refeição faz mal?|-

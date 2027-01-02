@@ -2,6 +2,7 @@ package ai.aquila.celular
 
 import java.time.DayOfWeek
 import java.time.Duration
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import kotlin.math.abs
@@ -21,6 +22,10 @@ class Edit(
     val target: String? = null,
     /** "adia 30 minutos": quanto somar ao horário de hoje do lembrete */
     val shift: Duration? = null,
+    /** "só hoje", "dessa vez": o que se repete continua como era depois */
+    val once: Boolean = false,
+    /** De que dia é essa vez, se a pessoa disse */
+    val day: LocalDate? = null,
 )
 
 /** As regras para achar e mudar um lembrete pela conversa, sem IA. Quem mexe no banco é o [Brain]. */
@@ -48,11 +53,47 @@ object Edits {
         "lembrete", "lembretes", "pedi", "criei", "marquei", "fiz", "tenho", "tinha", "mais", "esse", "este", "aquele", "the", "to", "of", "my", "about", "for", "at", "on", "reminder", "reminders", "all", "lembrar",
     )
 
+    private val ONCE = Regex(" (?:so|somente|apenas|por)(?: por)? (?:(hoje|amanha)|(?:n?essa|n?esta|dessa|desta|uma) vez)\\b| (?:dessa|desta) vez\\b| (?:just|only) (today|tomorrow|this time|once)\\b")
+    private val DAY_FIRST = Regex("^(?:so )?(hoje|amanha|today|tomorrow),? (?=(?:nao|pul|cancel|apag|mud|adi|atras|pass|don)[a-z]* )")
+    /** "não me lembra do remédio hoje", mas não "cancela o lembrete de hoje" */
+    private val DAY_LAST = Regex("(?<! de)(?<! da)(?<! do) (hoje|amanha|today|tomorrow)$")
+    private val NOT_TODAY = Regex("$LEAD(?:nao (?:precisa )?me (?:lembr|avis)(?:a|ar|e|es)|don'?t remind me)(?= |$) ?")
+    private val SKIP = Regex("${LEAD}(?:pul(?:a|ar|e)|skip)\\s+$THE(?:$NOUN\\b ?)?")
+
     fun read(said: String, now: LocalDateTime): Edit? {
+        var text = tidy(said)
+        val today = now.toLocalDate()
+        fun day(word: String?) = when (word) { "hoje", "today" -> today; "amanha", "tomorrow" -> today.plusDays(1); else -> null }
+        (DAY_FIRST.find(fold(text)) ?: ONCE.find(fold(text)))?.let { m ->
+            text = text.removeRange(m.range)
+            return plain(text, now)?.again(true, m.groupValues.drop(1).firstNotNullOfOrNull(::day))
+        }
+        val f = fold(text)
+        if (STOP.containsMatchIn(f) || NOT_TODAY.containsMatchIn(f)) DAY_LAST.find(f)?.let { m ->
+            val at = (STOP.find(f) ?: NOT_TODAY.find(f))!!.range.last + 1
+            return Edit(true, true, false, text.substring(minOf(at, m.range.first), m.range.first), once = true, day = day(m.groupValues[1]))
+        }
+        return plain(text, now)
+    }
+
+    private fun Edit.again(once: Boolean, day: LocalDate?) = Edit(delete, explicit, all, name, target, shift, once, day)
+
+    /** O dia de que a pessoa falou ao dizer qual lembrete: "a academia de quarta". */
+    fun dayIn(name: String, now: LocalDateTime) = whenIn(name, now).date
+
+    private fun tidy(said: String): String {
         val text = Talk.withoutGreeting(said).replace(Regex("\\s+"), " ").trim().trimEnd('.', '!', '?', ',', ' ')
             .replace(Regex("(?i)\\bpr[ao]s\\b"), "para as")
             .let { t -> Regex(" (?:por favor|please|pra mim|para mim)$").find(fold(t))?.let { t.substring(0, it.range.first) } ?: t }
+        return text
+    }
+
+    private fun plain(text: String, now: LocalDateTime): Edit? {
         val f = fold(text)
+        SKIP.find(f)?.let { m ->
+            val name = text.substring(m.range.last + 1)
+            return if (OTHER.containsMatchIn(fold(name))) null else Edit(true, false, false, name, once = true)
+        }
         STOP.find(f)?.let { return Edit(true, true, false, text.substring(it.range.last + 1)) }
         DROP.find(f)?.let { return Edit(true, true, it.groupValues[1].endsWith("s"), text.substring(it.range.last + 1)) }
         DELETE.find(f)?.let { m ->
@@ -143,18 +184,23 @@ object Edits {
     fun time(w: When, old: LocalTime): LocalTime {
         // "amanhã de manhã", para o que era às 15h
         val said = w.time ?: return if (w.part == null || inPart(old.hour, w.part)) old else LocalTime.of(w.part.defaultHour, 0)
-        if (!w.ambiguous) return said
+        // com outro dia, "às 10" é de manhã, como ao criar um lembrete
+        if (!w.ambiguous || w.date != null && said.hour >= 5) return said
         fun far(t: LocalTime) = abs(Duration.between(old, t).toMinutes())
         return listOf(said, said.plusHours(12)).minByOrNull(::far)!!
     }
 
-    /** O novo horário de um lembrete, ou null quando não dá para mudar assim: o que se repete só muda de hora ou de dias. */
-    fun moved(old: Reminder, target: String?, shift: Duration?, now: LocalDateTime): Reminder? {
-        if (shift != null) return if (old.days.isNotEmpty()) null else old.copy(at = (if (old.missed(now) && !shift.isNegative) now.withSecond(0).withNano(0) else old.at).plus(shift))
+    /** Vale só para uma vez? "Adia 30 minutos" e "muda para amanhã" não mexem nas outras. */
+    fun isOnce(target: String?, shift: Duration?, now: LocalDateTime) =
+        shift != null || target != null && WhenParser(target, now).parse().let { it.days.isEmpty() && (it.date != null || it.duration != null) }
+
+    /** O novo horário de um lembrete. */
+    fun moved(old: Reminder, target: String?, shift: Duration?, now: LocalDateTime): Reminder {
+        if (shift != null) return old.copy(at = (if (old.missed(now) && !shift.isNegative) now.withSecond(0).withNano(0) else old.at).plus(shift))
         val w = WhenParser(target!!, now).parse()
         val time = time(w, old.at.toLocalTime())
         if (w.days.isNotEmpty()) return old.copy(at = nextOccurrence(time, w.days, now), days = w.days)
-        if (old.days.isNotEmpty()) return if (w.date != null || w.duration != null) null else old.copy(at = nextOccurrence(time, old.days, now))
+        if (old.days.isNotEmpty() && w.date == null && w.duration == null) return old.copy(at = nextOccurrence(time, old.days, now))
         val today = now.toLocalDate()
         if (w.duration != null) return old.copy(at = if (wholeDays(w.duration) != null) today.plusDays(wholeDays(w.duration)!!).atTime(time) else now.plus(w.duration).withSecond(0).withNano(0))
         val day = w.date ?: old.at.toLocalDate().coerceAtLeast(today)
@@ -162,18 +208,24 @@ object Edits {
         val at = day.atTime(time).let { if (it <= now && w.ambiguous && day.atTime(w.time!!.plusHours(12)) > now) day.atTime(w.time.plusHours(12)) else it }
         return old.copy(at = at)
     }
+
+    /** O que se repete acabou de avisar? Então "adia 10 minutos" é sobre esse aviso, e não sobre o de amanhã. */
+    fun justFired(r: Reminder, now: LocalDateTime) = now.toLocalDate().atTime(r.at.toLocalTime()).let { it <= now && it >= now.minusHours(1) && it < r.at && it.dayOfWeek in r.days }
+
+    /** Este momento já é uma das vezes do lembrete? */
+    fun isTurn(r: Reminder, at: LocalDateTime) = at > r.at && at.dayOfWeek in r.days && at.toLocalTime() == r.at.toLocalTime()
 }
 
 /** O que a AQUILA espera ouvir sobre os lembretes que mostrou. Cada grupo é um lembrete, com um ou mais horários. */
-class EditWait(val step: Step, val groups: List<List<Long>>, val target: String? = null, val shift: Duration? = null) {
+class EditWait(val step: Step, val groups: List<List<Long>>, val target: String? = null, val shift: Duration? = null, val once: Boolean = false, val day: LocalDate? = null) {
     enum class Step { CONFIRM, PICK_DELETE, PICK_CHANGE, WHEN }
 
-    fun save() = listOf(step.name, groups.joinToString(";") { it.joinToString(",") }, target.orEmpty(), shift?.seconds?.toString().orEmpty()).joinToString("|")
+    fun save() = listOf(step.name, groups.joinToString(";") { it.joinToString(",") }, target.orEmpty(), shift?.seconds?.toString().orEmpty(), if (once) "1" else "", day?.toString().orEmpty()).joinToString("|")
 
     companion object {
         fun load(saved: String?): EditWait? {
-            val p = saved?.split('|')?.takeIf { it.size == 4 } ?: return null
-            return EditWait(Step.valueOf(p[0]), p[1].split(';').map { g -> g.split(',').map(String::toLong) }, p[2].ifEmpty { null }, p[3].toLongOrNull()?.let(Duration::ofSeconds))
+            val p = saved?.split('|')?.takeIf { it.size == 6 } ?: return null
+            return EditWait(Step.valueOf(p[0]), p[1].split(';').map { g -> g.split(',').map(String::toLong) }, p[2].ifEmpty { null }, p[3].toLongOrNull()?.let(Duration::ofSeconds), p[4].isNotEmpty(), p[5].ifEmpty { null }?.let(LocalDate::parse))
         }
     }
 }

@@ -41,6 +41,7 @@ O código é livre sob a [GPL-3.0](LICENSE), exigida pela `libkiwix`.
 | timer de 10 minutos | set a 10 minute timer |
 | me lembra de pagar a conta amanhã às 9 | remind me to call mom at 5 pm |
 | quais são meus lembretes | show my reminders |
+| adia o remédio 30 minutos, pula a academia dessa vez | skip the gym |
 | cancela o lembrete do dentista | delete the reminder to call mom |
 | muda o remédio das 8 da noite para as 9 | move the dentist to 10 am |
 | como está meu dia?, o que eu tenho amanhã? | how is my day? |

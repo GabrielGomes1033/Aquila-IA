@@ -23,6 +23,9 @@
     <string name="assistant_help">Escolha a AQUILA como assistente digital. Depois, no Samsung, ajuste o botão lateral para abrir o assistente ao segurar.</string>
     <string name="assistant_open">Escolher assistente</string>
     <string name="channel">Lembretes</string>
+    <string name="reminder_done">Feito</string>
+    <string name="reminder_snooze">Adiar 10 min</string>
+    <string name="reminder_snoozed">Aviso de novo às %1$s</string>
     <string name="searching">Pesquisando…</string>
     <string name="ai">Inteligência artificial (Groq)</string>
     <string name="ai_help">Responde às perguntas. A conta tem um plano grátis. Suas perguntas vão para a Groq, nos Estados Unidos, com até duas perguntas e respostas anteriores para manter o assunto.</string>

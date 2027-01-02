@@ -12,6 +12,7 @@ import android.view.KeyEvent
 import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
@@ -204,11 +205,62 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         if (found.isEmpty()) return if (!asked.explicit) null else Reply(
             (if (pt) "Não achei esse lembrete. Os que você tem:" else "I couldn't find that reminder. The ones you have:") + Reminders.together(all).joinToString("") { "\n• " + describe(it, lang, now) }, lang)
         val groups = Reminders.together(found)
+        val repeats = found.all { it.days.isNotEmpty() }
+        val day = asked.day ?: if (repeats) Edits.dayIn(asked.name, now) else null
+        // "só hoje" em um lembrete de uma vez só não muda nada no pedido
+        val once = repeats && (asked.once || !asked.delete && Edits.isOnce(asked.target, asked.shift, now))
+        if (asked.delete && once && (groups.size == 1 || asked.all)) return skip(groups, day, lang, now)
         if (asked.delete && (groups.size == 1 || asked.all)) return confirm(groups, groups.size == Reminders.together(all).size && groups.size > 1, lang, now)
-        // um lembrete com vários horários: para mudar, é preciso saber qual deles
-        val each = if (asked.delete || groups.size > 1) groups else if (asked.target != null && WhenParser(asked.target, now).parse().times.size > 1 || found[0].days.isNotEmpty() && (asked.shift != null || asked.target == null)) groups else found.map(::listOf)
-        if (each.size == 1) return change(each[0], asked.target, asked.shift, lang, now)
-        return pick(EditWait(if (asked.delete) EditWait.Step.PICK_DELETE else EditWait.Step.PICK_CHANGE, each.map { g -> g.map { it.id } }, asked.target, asked.shift), each, "", lang, now)
+        // um lembrete com vários horários: para mudar todas as vezes, é preciso saber qual deles
+        val whole = asked.delete || groups.size > 1 || once || found[0].days.isNotEmpty() && asked.target == null || asked.target != null && WhenParser(asked.target, now).parse().times.size > 1
+        val each = if (whole) groups else found.map(::listOf)
+        if (each.size == 1) return change(each[0], asked.target, asked.shift, once, day, lang, now)
+        return pick(EditWait(if (asked.delete) EditWait.Step.PICK_DELETE else EditWait.Step.PICK_CHANGE, each.map { g -> g.map { it.id } }, asked.target, asked.shift, asked.once, day), each, "", lang, now)
+    }
+
+    /** O que se repete só guarda a próxima vez: é a única que dá para pular ou mudar sozinha. */
+    private fun onlyNext(mine: List<Reminder>, lang: Lang, now: LocalDateTime) = mine.minBy { it.at }.let { next ->
+        Reply(if (lang == Lang.PT) "\"${next.text}\" se repete, e de uma vez só eu consigo mudar a próxima: ${moment(next.at, emptySet(), lang, now)}." else
+            "\"${next.text}\" repeats, and the only single time I can change is the next one: ${moment(next.at, emptySet(), lang, now)}.", lang)
+    }
+
+    private fun skip(groups: List<List<Reminder>>, day: LocalDate?, lang: Lang, now: LocalDateTime): Reply {
+        val pt = lang == Lang.PT
+        val lines = groups.map { mine ->
+            val on = day ?: mine.minOf { it.at }.toLocalDate()
+            val turns = mine.filter { it.at.toLocalDate() == on }.sortedBy { it.at }
+            if (turns.isEmpty()) return onlyNext(mine, lang, now)
+            turns to mine
+        }.map { (turns, mine) ->
+            val skipped = moment(turns[0].at, emptySet(), lang, now, turns.map { it.at.toLocalTime() })
+            turns.forEach { reminders.skip(it) }
+            val ids = mine.map { it.id }
+            val next = reminders.all().filter { it.id in ids }.minOf { it.at }
+            if (pt) "Não vou avisar $skipped: ${mine[0].text}.\nO próximo aviso é ${moment(next, emptySet(), lang, now)}." else "I won't remind you $skipped: ${mine[0].text}.\nThe next one is ${moment(next, emptySet(), lang, now)}."
+        }
+        return Reply(lines.joinToString("\n"), lang)
+    }
+
+    /** Muda só uma vez do que se repete: pula a próxima e cria um aviso único no lugar. */
+    private fun changeOnce(mine: List<Reminder>, target: String?, shift: Duration?, day: LocalDate?, lang: Lang, now: LocalDateTime): Reply {
+        val pt = lang == Lang.PT
+        val fired = mine.filter { Edits.justFired(it, now) }.maxByOrNull { it.at.toLocalTime() }
+        val again = fired != null && shift != null && !shift.isNegative && (day == null || day == now.toLocalDate())
+        val old = if (again) fired!! else mine.filter { day == null || it.at.toLocalDate() == day }.minByOrNull { it.at } ?: return onlyNext(mine, lang, now)
+        val w = target?.let { WhenParser(it, now).parse() }
+        val at = when {
+            again -> now.withSecond(0).withNano(0).plus(shift)
+            w != null && w.date == null && w.duration == null -> old.at.toLocalDate().atTime(Edits.time(w, old.at.toLocalTime()))
+            else -> Edits.moved(old, target, shift, now).at
+        }
+        if (at <= now) return Reply(talker.say(Say.PASSED, lang), lang)
+        if (!again && Edits.isTurn(old, at)) return skip(listOf(listOf(old)), null, lang, now)
+        // "para as 9 de amanhã", com outro aviso antes: não dá para saber qual das vezes muda
+        if (!again && shift == null && at.toLocalDate() > old.at.toLocalDate() && at.dayOfWeek in old.days) return onlyNext(mine, lang, now)
+        if (!again) reminders.skip(old)
+        about(Topic.REMINDER, "${reminders.add(old.text, at, emptySet()).id}")
+        return Reply(if (pt) "Só desta vez, aviso ${moment(at, emptySet(), lang, now)}: ${old.text}\nDepois continua ${moment(old.at, old.days, lang, now)}." else
+            "Just this once, I'll remind you ${moment(at, emptySet(), lang, now)}: ${old.text}\nAfter that it stays ${moment(old.at, old.days, lang, now)}.", lang, needsNotifications = true)
     }
 
     private fun pick(wait: EditWait, groups: List<List<Reminder>>, start: String, lang: Lang, now: LocalDateTime): Reply {
@@ -238,20 +290,18 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         }, lang)
     }
 
-    private fun change(mine: List<Reminder>, target: String?, shift: Duration?, lang: Lang, now: LocalDateTime): Reply {
+    private fun change(mine: List<Reminder>, target: String?, shift: Duration?, once: Boolean, day: LocalDate?, lang: Lang, now: LocalDateTime): Reply {
         val pt = lang == Lang.PT
         val old = mine[0]
-        val fixed = { Reply(if (pt) "\"${old.text}\" se repete, e eu só sei mudar todas as vezes. Diga a nova hora, como \"para as 9\", ou os dias, como \"para toda terça\"." else
-            "\"${old.text}\" repeats, and I can only change every one. Say the new time, like \"to 9\", or the days, like \"to every Tuesday\".", lang, asks = true) }
         if (target == null && shift == null) {
-            edit = EditWait(EditWait.Step.WHEN, listOf(mine.map { it.id }))
+            edit = EditWait(EditWait.Step.WHEN, listOf(mine.map { it.id }), once = once, day = day)
             return Reply((if (pt) "Mudo para quando? " else "Change it to when? ") + describe(mine, lang, now) + ".", lang, asks = true)
         }
         val w = target?.let { WhenParser(it, now).parse() }
         if (w?.badDate == true) return run(Command.BadDate, target, lang, now)
         if (w != null && w.times.size > 1 && w.duration == null) return retime(mine, w, lang, now)
+        if (old.days.isNotEmpty() && (once || Edits.isOnce(target, shift, now))) return changeOnce(mine, target, shift, day, lang, now)
         val new = Edits.moved(old, target, shift, now)
-        if (new == null) { edit = EditWait(EditWait.Step.WHEN, listOf(mine.map { it.id })); return fixed() }
         if (new.at <= now) return Reply(talker.say(Say.PASSED, lang), lang)
         val id = reminders.add(new.text, new.at, new.days).id
         reminders.delete(old.id)
@@ -283,20 +333,21 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         if (groups.isEmpty() || wait.step == EditWait.Step.CONFIRM) return null
         if (wait.step == EditWait.Step.WHEN) {
             val target = input.trim(' ', '.', '!', '?').replace(Regex("(?i)^(?:(?:muda|mude|change) )?(?:(?:para|pra|pro|to) )?"), "")
-            return if (Edits.isWhen(target, now)) change(groups[0], target, null, lang, now) else null
+            return if (Edits.isWhen(target, now)) change(groups[0], target, null, wait.once, wait.day, lang, now) else null
         }
         val delete = wait.step == EditWait.Step.PICK_DELETE
-        if (delete && Edits.ALL.matches(short)) return erase(groups, lang)
+        fun gone(which: List<List<Reminder>>) = if (wait.once && which.flatten().all { it.days.isNotEmpty() }) skip(which, wait.day, lang, now) else erase(which, lang)
+        if (delete && Edits.ALL.matches(short)) return gone(groups)
         // a posição é a da lista mostrada, mesmo que um já tenha saído dela
         val at = Edits.position(input, wait.groups.size)
         val chosen = if (at != null) groups.filter { g -> g[0].id in wait.groups[at] } else if (!Edits.names(short, now)) emptyList() else {
             val ids = Edits.find(input.trim(' ', '.', '!', '?'), groups.flatten(), now).map { it.id }
             groups.filter { g -> g.any { it.id in ids } }
         }
-        if (chosen.size == 1) return if (delete) erase(chosen, lang) else change(chosen[0], wait.target, wait.shift, lang, now)
+        if (chosen.size == 1) return if (delete) gone(chosen) else change(chosen[0], wait.target, wait.shift, wait.once, wait.day, lang, now)
         if (chosen.isEmpty() && !Edits.isPick(input) && !YES.matches(short)) return null
         val left = chosen.ifEmpty { groups }
-        return pick(EditWait(wait.step, left.map { g -> g.map { it.id } }, wait.target, wait.shift), left, if (chosen.isEmpty()) (if (pt) "Não entendi qual. " else "I didn't get which one. ") else "", lang, now)
+        return pick(EditWait(wait.step, left.map { g -> g.map { it.id } }, wait.target, wait.shift, wait.once, wait.day), left, if (chosen.isEmpty()) (if (pt) "Não entendi qual. " else "I didn't get which one. ") else "", lang, now)
     }
 
     /** Frases que só fazem sentido com o assunto anterior. */
