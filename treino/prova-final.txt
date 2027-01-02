@@ -1,0 +1,66 @@
+# Segunda prova, escrita depois do primeiro treino e antes das melhorias. Serve só para a nota final: não ajuste o treino por ela.
+comida/bom|o peixe que meu pai assou ficou de lamber os beiços
+comida/ruim|o café saiu fraco e frio
+comida/neutro|coloquei a água do arroz para ferver
+comida/ruim|a coxinha veio sem recheio
+trabalho/ruim|o patrão descontou meu dia
+trabalho/bom|meu currículo foi selecionado
+trabalho/neutro|hoje entro no serviço às duas
+trabalho/ruim|cortaram metade do setor
+estudo/ruim|levei bomba em geografia
+estudo/bom|a professora elogiou minha redação
+estudo/neutro|falta um semestre para eu me formar
+dinheiro/ruim|a gasolina subiu outra vez
+dinheiro/bom|consegui limpar meu nome
+dinheiro/ruim|não sei como vou pagar a escola do menino
+saude/ruim|a minha vista está embaçada
+saude/bom|o tumor era benigno
+saude/neutro|vou fazer um ultrassom na terça
+luto/ruim|enterramos meu sogro hoje
+luto/ruim|minha cachorrinha partiu depois de quinze anos
+familia/bom|meu neto veio passar as férias comigo
+familia/ruim|minha filha mais velha não me liga
+familia/neutro|minha cunhada trouxe os sobrinhos
+amor/bom|ele me mandou flores no trabalho
+amor/ruim|minha esposa quer o divórcio
+amor/neutro|faz tempo que não namoro
+amizade/bom|a galera fez uma vaquinha para me ajudar
+amizade/ruim|uma amiga espalhou o meu segredo
+bicho/bom|o gatinho já está ronronando no meu colo
+bicho/ruim|minha cadela está mancando
+casa/ruim|o encanador não resolveu o vazamento
+casa/neutro|troquei as cortinas da sala
+casa/ruim|o quintal está cheio de mato
+transito/ruim|o trem parou entre duas estações
+transito/ruim|guincharam minha moto
+transito/neutro|estou a caminho do centro
+clima/ruim|a enchente tomou a rua
+clima/bom|que tarde fresquinha
+lazer/bom|estou apaixonada por esse livro
+lazer/ruim|o filme era tão parado que eu dormi
+lazer/neutro|coloquei um samba para tocar
+esporte/ruim|o goleiro tomou um frango
+esporte/bom|ganhei a corrida do bairro
+viagem/ruim|minha mala não apareceu na esteira
+viagem/bom|a pousada tinha uma vista linda
+viagem/neutro|a passagem é para o dia vinte
+festa/bom|cantaram parabéns para mim no serviço
+festa/neutro|falta comprar os balões e as velinhas
+cansaco/ruim|minhas pernas não aguentam mais nada hoje
+cansaco/ruim|virei a noite acordado
+aparencia/ruim|a tinta manchou meu cabelo
+compras/ruim|paguei e o produto nunca chegou
+compras/bom|o casaco estava pela metade do preço
+sentimento/ruim|parece que nada me anima
+sentimento/bom|acordei de bem com a vida
+problema/ruim|levaram a bolsa da minha mãe
+problema/ruim|meu vizinho foi atropelado
+sonho/neutro|penso em montar um food truck
+crianca/ruim|o bebê não parou de chorar
+crianca/bom|minha menina já sabe escrever o nome
+tecnologia/ruim|a tela do notebook ficou preta
+tecnologia/ruim|esqueci a senha do banco no aplicativo
+pesquisa/neutro|vida de chiquinha gonzaga
+pesquisa/neutro|como funciona a bomba atômica
+pesquisa/neutro|maior deserto do planeta
+pesquisa/neutro|guerra dos farrapos

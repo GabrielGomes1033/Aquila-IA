@@ -106,7 +106,7 @@ class Answers(
             return fromSaved(old, lang, null)
         }
         synchronized(history) { history.removeAll { it.third < now.minusMinutes(10) } }
-        if (question.chat) return chat(question.text, lang, now)
+        if (question.chat) return chat(question.text, lang, now, question.ready)
         if (!services && question.city == null) return local(question, if (localOnly()) (if (pt) "Só com o celular." else "On this phone only.") else null, lang, now, online = !localOnly())
             ?: if (localOnly() && offline?.hasWiki != true && offline?.hasModel != true) Answer(
                 if (pt) "Com \"Usar só o celular\" ligado, preciso de uma Wikipédia ou do modelo de IA para responder. Baixe no menu, ou desligue essa opção."
@@ -135,7 +135,7 @@ class Answers(
     }
 
     /** Conversa: vai direto para a IA, sem Wikipédia nem busca na internet, e não é salva. */
-    private fun chat(text: String, lang: Lang, now: LocalDateTime): Answer {
+    private fun chat(text: String, lang: Lang, now: LocalDateTime, ready: String? = null): Answer {
         val pt = lang == Lang.PT
         val style = style() ?: Style()
         val system = "$CHAT_PROMPT ${if (services) "" else SAFE_PROMPT}Agora são ${now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))}. " +
@@ -152,7 +152,7 @@ class Answers(
         }
         val before = history.lastOrNull()?.let { "Conversa anterior: ${it.first} ${it.second.take(300)}\n\n" }.orEmpty()
         val reply = offline?.takeIf { it.hasModel }?.generate(system, before + text, 300)?.trim()
-        if (reply.isNullOrEmpty()) return Answer(SmallTalk.reply(text, lang))
+        if (reply.isNullOrEmpty()) return Answer(ready ?: SmallTalk.reply(text, lang))
         return Answer(reply, note = byAi(pt).takeIf { !services }, about = text)
     }
 

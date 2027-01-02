@@ -1,0 +1,593 @@
+# Frases que treinam a rede da AQUILA. [assunto/tom] e, abaixo, uma receita por linha: {a|b} vira uma das opções; {a|} pode sumir.
+# Escritas para este projeto. Nada foi copiado de conversas reais nem de outro modelo. Não ponha dados pessoais.
+[comida/bom]
+{o|esse|nosso} {almoço|jantar|café|lanche|churrasco|bolo|doce|feijão|prato|molho} {ficou|estava|está|saiu} {uma delícia|gostoso|muito bom|ótimo|perfeito|divino|no ponto}
+{a|essa|nossa} {comida|janta|sopa|torta|lasanha|feijoada|salada|sobremesa|carne|massa} {ficou|estava|está|saiu} {uma delícia|gostosa|muito boa|ótima|perfeita|divina|no ponto}
+{fiz|assei|preparei|inventei} {um bolo|uma torta|um pão|um doce|uma lasanha|brigadeiro|uma receita nova} e {ficou bom|deu certo|todo mundo gostou|acabou rapidinho|ficou uma delícia}
+{comi|provei|experimentei} {uma coxinha|um pastel|um hambúrguer|um sushi|uma tapioca|um açaí|um sorvete} {delicioso|maravilhosa|muito bom|sem igual}
+{fomos|fui} {num|em um|a um} {restaurante|boteco|rodízio} {muito bom|ótimo|maravilhoso|delicioso}
+{adoro|amo} {comer|cozinhar|chocolate|pão de queijo|comida caseira|cheiro de café|feijão com arroz|doce de leite}
+{minha mãe|minha tia|minha avó|minha vizinha|meu marido} {cozinha|faz comida} {muito bem|como ninguém}
+aprendi a fazer {pão|nhoque|arroz soltinho|feijoada|bolo de cenoura|macarrão}
+[comida/ruim]
+{o|meu} {bolo|feijão|arroz|pão|frango|almoço|jantar|bife|doce} {queimou|ficou cru|ficou salgado|estragou|ficou duro|deu errado|ficou sem gosto|solou|azedou}
+{a|minha} {comida|carne|sopa|torta|massa|janta|receita} {queimou|ficou crua|ficou salgada|estragou|ficou dura|deu errado|ficou sem gosto|azedou}
+{o|a} {lanche|comida|pedido|marmita|hambúrguer|entrega} {veio|chegou} {frio|fria|errado|errada|faltando|atrasado|uma hora depois}
+{estou|to} {sem comer|sem apetite|com fome e não tem nada em casa|enjoado de comer a mesma coisa}
+{não gostei|detestei|odiei} {da comida|do almoço|do restaurante|do jantar|do tempero|do lanche}
+{o|aquele} restaurante {estava lotado|era péssimo|demorou demais|é caro e ruim}
+acabou {o gás|o arroz|o café|o açúcar} {bem|} {na hora do almoço|no meio da receita}
+{passei mal com|me fez mal} {a comida|o lanche|a maionese}
+[comida/neutro]
+{vou|estou|vamos} {fazer|fazendo|preparando|preparar|cozinhar|cozinhando} {arroz|feijão|o almoço|a janta|um bolo|uma sopa|um café|macarrão|um lanche|carne moída}
+{hoje|no almoço|na janta} {tem|teve|vai ter|vai ser|foi} {feijoada|peixe|strogonoff|frango|arroz com ovo|sopa|lasanha|salada|churrasco|macarronada|cuscuz}
+{era|foi|é|são} {feijoada|lasanha|peixe frito|bolo de chocolate|uma torta de limão|macarrão|carne assada|arroz e feijão|pão de queijo}
+{estou|to} {tomando|comendo|bebendo} {café|um lanche|chá|uma fruta|pão com manteiga|um suco|bolacha|sopa}
+{já|} {almocei|jantei|lanchei|tomei café|comi} {agora|cedo|faz pouco|hoje}
+{estou|to} com {vontade|desejo} de {comer doce|comer pizza|comer um hambúrguer|tomar sorvete|chocolate}
+não sei o que {fazer|cozinhar|comer} {no almoço|no jantar|hoje}
+{coloquei|pus} {alho|cebola|pimenta|leite condensado|queijo} {na receita|no molho|na massa}
+[trabalho/bom]
+{fui|acabei de ser} {promovido|promovida|contratado|contratada|efetivado|elogiada no trabalho|elogiado pelo chefe}
+{consegui|arrumei|arranjei} {um emprego|um trabalho novo|o emprego|uma vaga|um bico|um cliente novo|um estágio}
+meu {chefe|patrão|gerente|supervisor} {me elogiou|é gente boa|me deu aumento|me deu folga|reconheceu meu esforço|aprovou minha ideia}
+{gosto|adoro|amo} {do meu trabalho|meu emprego|o que eu faço|minha equipe|minha profissão}
+{a reunião|a entrevista|a apresentação|o plantão|o expediente|o projeto} {foi ótima|foi muito bem|deu certo|foi bom|foi tranquilo|rendeu bastante}
+{bati|batemos} a meta {do mês|da semana|de vendas|}
+{recebi|ganhei|vou ter} {um aumento|uma promoção|um bônus|uma folga|um elogio no serviço}
+{vendi|entreguei|terminei} {muito hoje|o projeto|o relatório|todos os pedidos|a encomenda do cliente}
+{minha loja|meu negócio|meu comércio|minha empresa} {está crescendo|vendeu bem|está dando certo|abriu hoje}
+[trabalho/ruim]
+meu {chefe|patrão|gerente|supervisor|encarregado} {é muito chato|grita com todo mundo|me cobra demais|não me respeita|brigou comigo|não me valoriza|me humilhou|não paga direito|cortou minha folga|não gosta de mim}
+{fui|acabei de ser} {demitido|demitida|dispensado|dispensada|rebaixado|mandada embora|advertido no trabalho}
+{perdi|estou sem|não arrumo|não consigo} {o emprego|emprego|meu emprego|trabalho|serviço}
+{odeio|não aguento|detesto|cansei de} {meu trabalho|meu emprego|meu serviço|essa empresa|trabalhar aqui|meu chefe}
+{a empresa|a firma|a fábrica|a loja} {está demitindo|vai fechar|não pagou|atrasou o pagamento|faliu|cortou o vale}
+{me fizeram|tive que|vou ter que} {trabalhar no feriado|fazer hora extra|trabalhar no domingo|cobrir o turno de outro|trabalhar doente}
+{trabalho|trabalhei} {demais|de graça|sem parar|que nem um louco} {e ninguém reconhece|e ganho pouco|}
+{meu colega|a colega|um cara do trabalho|minha colega de trabalho} {fala mal de mim|não faz nada|me prejudicou|roubou minha ideia|joga tudo para mim}
+{a entrevista|a reunião|o plantão|o expediente} {foi péssima|foi horrível|foi cansativo|não deu certo|não acabava nunca}
+{não me chamaram|não passei} {na entrevista|para a vaga|no processo seletivo}
+[trabalho/neutro]
+{tenho|vou ter|tive} {uma reunião|uma entrevista|plantão|um treinamento|uma entrevista de emprego|expediente} {amanhã|hoje|cedo|na segunda|de manhã|ontem}
+{trabalhei|vou trabalhar|estou trabalhando} {hoje|até tarde|de casa|no sábado|o dia todo|à noite|de manhã}
+{estou|to} {procurando emprego|no trabalho|no serviço|pensando em mudar de emprego|pensando em procurar outro trabalho|mandando currículo|fazendo um relatório|na empresa}
+{trabalho|eu trabalho} {com vendas|de motorista|como professora|num escritório|na cozinha de um restaurante|com costura|de pedreiro|na área da saúde|em loja}
+{vou pedir|pensei em pedir|queria pedir} {demissão|um aumento|férias|folga|transferência}
+{meu turno|o expediente|meu plantão} {começa|termina|acaba} {cedo|às seis|de noite|daqui a pouco}
+{comecei|começo} {no emprego novo|a trabalhar} {hoje|segunda|ontem|semana que vem}
+o {gerente|chefe|cliente|patrão} {ligou|vem hoje|pediu um relatório|marcou uma conversa|quer falar comigo}
+[estudo/bom]
+{tirei|ganhei} {dez|nota alta|nove|uma nota ótima|a maior nota} {na prova|em matemática|no trabalho|na apresentação|}
+{passei|fui aprovado|fui aprovada} {na prova|de ano|no concurso|na faculdade|no enem|no curso|na residência}
+{me formei|terminei a faculdade|concluí o curso|peguei meu diploma|acabei o ensino médio|entreguei o tcc}
+{a aula|a palestra|o curso|a matéria} {foi ótima|é interessante|está sendo bom|foi muito legal|é fácil}
+{o|a|meu|minha} {professor|professora} {é ótimo|é legal|explica bem|é muito boa|me elogiou|é paciente}
+{estou|to} {aprendendo inglês|adorando o curso|indo bem na escola|gostando da faculdade|entendendo a matéria}
+{finalmente|} {entendi|aprendi} {a matéria|a fração|matemática|o conteúdo|a conta de dividir}
+[estudo/ruim]
+{tirei|levei} {nota baixa|zero|nota vermelha|dois|uma nota péssima} {na prova|em matemática|em português|}
+{reprovei|fui reprovado|fui reprovada|não passei|rodei} {na prova|de ano|no concurso|no enem|em física|na matéria|no vestibular}
+{não entendo|não consigo entender|não sei nada de|odeio} {matemática|física|a matéria|inglês|química|português|biologia|a aula}
+{o|a|meu|minha} {professor|professora} {é chato|explica mal|não gosta de mim|pegou no meu pé|deu muita lição|gritou comigo}
+{a prova|a aula|o curso|a faculdade|a escola} {foi difícil|está puxada|é muito difícil|é chata|está me matando|foi horrível}
+{não consigo|não consegui} {estudar|me concentrar nos estudos|terminar o tcc|acompanhar a aula}
+{larguei|tranquei|vou largar|parei} {a faculdade|o curso|os estudos|a escola}
+{fui|me saí} {mal|muito mal|péssimo} {na prova|no seminário|na apresentação da escola|no teste}
+[estudo/neutro]
+{tenho|vou ter|tive} {prova|aula|um seminário|lição de casa|trabalho da escola|um curso|apresentação na faculdade} {amanhã|hoje|na sexta|de noite|semana que vem}
+{estou|to} {estudando|na faculdade|na escola|fazendo um curso|fazendo lição|escrevendo o tcc|lendo a apostila|estudando para o concurso}
+{vou|comecei a|quero|preciso} {estudar|fazer faculdade|fazer um curso|estudar inglês|voltar a estudar|fazer o enem}
+{faço|curso|estudo} {direito|enfermagem|pedagogia|engenharia|administração|informática|veterinária|o terceiro ano}
+{a aula|o curso|o semestre|a faculdade} {começa|termina|volta} {amanhã|segunda|em fevereiro|à noite}
+{o professor|a professora} {passou lição|faltou|marcou prova|pediu um trabalho|ele explica a matéria}
+[dinheiro/bom]
+{paguei|quitei|terminei de pagar} {todas as contas|a dívida|o carro|o empréstimo|a casa|o cartão}
+{recebi|caiu|entrou} {o salário|meu pagamento|um dinheiro extra|o décimo terceiro|a restituição|um dinheirinho}
+{consegui|estou conseguindo} {guardar dinheiro|economizar|poupar|um desconto|sair das dívidas|pagar tudo}
+{ganhei|achei} {cem reais|um dinheiro|na loteria|na rifa|um desconto|cinquenta reais na rua}
+{sobrou|está sobrando} {dinheiro|um dinheiro|uma grana} {este mês|no fim do mês|}
+[dinheiro/ruim]
+{estou|to|fiquei} {sem dinheiro|sem grana|endividado|endividada|devendo|no vermelho|apertado de dinheiro|com o nome sujo|duro|quebrada}
+{a conta|o boleto|a fatura|o aluguel} {de luz|do cartão|do mercado|da água|do gás|} {veio alta|veio caro|está atrasado|venceu|aumentou|subiu de novo}
+{o dinheiro|o salário|a grana|meu salário} {não dá|acabou|não chega no fim do mês|é pouco|não rende|está curto}
+{tudo|o mercado|a gasolina|o gás|a carne|o aluguel} {está|tá|ficou} {muito caro|caro|um absurdo|pela hora da morte}
+{não consigo|não consegui|não tenho como} {pagar as contas|pagar o aluguel|guardar dinheiro|pagar o boleto|pagar a dívida}
+{meu amigo|meu primo|ele|um conhecido} {me deve dinheiro|não me pagou|pegou dinheiro emprestado e sumiu}
+{esqueci de|não deu para} pagar {o aluguel|a luz|o boleto|o cartão|a internet}
+{falta|faltou|está faltando} {dinheiro|grana|verba} {para tudo|para o aluguel|no fim do mês|para pagar a conta|}
+gastei {demais|muito|tudo|mais do que podia} {este mês|no cartão|ontem|}
+o banco {me negou o empréstimo|está me cobrando|cobrou juros|bloqueou minha conta}
+[dinheiro/neutro]
+{preciso|tenho que|vou} {pagar as contas|pagar o boleto|pagar o aluguel|ir ao banco|sacar dinheiro|fazer um empréstimo|economizar}
+{estou|to} {fazendo as contas|juntando dinheiro|guardando dinheiro|pagando parcelado|organizando o orçamento}
+{recebo|o pagamento cai|o boleto vence} {dia cinco|amanhã|no fim do mês|na sexta|semana que vem}
+{emprestei|pedi} {dinheiro|uma grana|cem reais} {para o meu irmão|a um amigo|emprestado|para minha mãe}
+{abri|fiz} {uma conta no banco|uma poupança|um cartão novo|um investimento}
+[saude/bom]
+{o exame|os exames|a cirurgia|a consulta|o tratamento|a operação} {deu normal|deu tudo certo|foi um sucesso|correu bem|não deu nada|está funcionando}
+{minha mãe|meu pai|meu filho|minha avó|meu avô|ela|ele|minha irmã} {melhorou|saiu do hospital|está melhor de saúde|teve alta|se recuperou|sarou|está curada}
+{estou|to} {melhor da gripe|curado|curada|me sentindo melhor da dor|recuperado|sem dor|mais saudável}
+{a dor|a febre|a tosse|a gripe|a enxaqueca} {passou|sumiu|melhorou|foi embora|baixou}
+{parei de|consegui parar de} {fumar|beber|tomar remédio}
+{perdi|emagreci} {cinco quilos|dez quilos} {com a dieta|e me sinto melhor}
+{o remédio|o médico|a fisioterapia} {ajudou|fez efeito|me ajudou muito|é ótimo}
+[saude/ruim]
+{estou|to|acordei|fiquei} com {dor de cabeça|dor nas costas|febre|gripe|tosse|dor de dente|dor de barriga|enjoo|tontura|dor no joelho|a garganta doendo|alergia|sinusite}
+{meu|minha} {filho|filha|mãe|pai|avó|avô|marido|esposa|irmã|neto} {está doente|está com febre|está internado|foi internada|está com dor|passou mal|está gripado|vai operar|piorou|está com tosse|está vomitando}
+{minha|a} {cabeça|coluna|garganta|perna|barriga|pressão} {está doendo|dói muito|não para de doer|subiu|está me incomodando}
+{estou|to} {doente|resfriado|gripada|passando mal|enjoado|com a pressão alta|com muita dor|fraco}
+{descobri|o médico disse|falaram} {que tenho diabetes|que estou com anemia|que vou precisar operar|que é grave|que tenho pressão alta}
+{o exame|a ressonância|o resultado} {deu alterado|não deu bom|mostrou um problema}
+{os médicos|o médico} {não sabem o que é|não descobriu o que tenho|não me atendeu|me deu mais remédio}
+{machuquei|torci|quebrei|cortei|queimei} {o pé|a mão|o braço|o dedo|o joelho|o tornozelo}
+{a dor|a febre|a tosse} {não passa|voltou|piorou|não baixa|está forte}
+[saude/neutro]
+{tenho|marquei|vou ter} {consulta|um exame|médico|dentista|fisioterapia|uma cirurgia|exame de sangue} {amanhã|hoje|na quarta|cedo|semana que vem|}
+{já|} {tomei|dei|vou tomar|dei a ela|preciso tomar} {o remédio|um remédio|o antibiótico|um chá|a vacina|o xarope}
+{fui|vou|estou indo} {ao médico|ao hospital|ao posto|ao dentista|na consulta|tomar vacina}
+{estou|to|comecei} {de dieta|fazendo fisioterapia|em tratamento|na fila do hospital|tomando vitamina|fazendo terapia}
+{ele|ela|o bebê|meu filho} {dormiu agora|está descansando|tomou o remédio|está de repouso}
+[luto/ruim]
+{meu|minha} {avô|avó|pai|mãe|tio|tia|amigo|amiga|primo|sogro|irmão|cachorro|gata|vizinho} {morreu|faleceu|partiu|nos deixou|se foi} {ontem|hoje|semana passada|mês passado|de repente|faz um ano|}
+{perdi|perdemos} {meu pai|minha mãe|minha avó|um amigo|meu irmão|meu filho|uma pessoa querida|meu cachorro}
+{estou|to|voltei} {de luto|do velório|no velório|do enterro|no cemitério}
+{o velório|o enterro|a missa de sétimo dia} {foi hoje|é amanhã|foi muito triste|vai ser hoje|foi difícil}
+{ainda não acredito que|faz um ano que|não aceito que} {ele morreu|ela se foi|ele partiu|ela morreu}
+{sinto falta|sinto saudade|lembrei} {do meu pai que morreu|da minha avó que já partiu|de quem já se foi}
+[familia/bom]
+{passei|vou passar} {o dia|a tarde|o domingo|o natal|o fim de semana} com {minha família|meus pais|minha avó|meus irmãos|meu pai|ela}
+{amo|adoro} {minha família|minha mãe|meus irmãos|minha avó|estar com meus pais|meus sobrinhos}
+{minha|a minha} {mãe|avó|irmã|tia|família|sogra} {é maravilhosa|me ajuda muito|é tudo para mim|é muito querida|me deu força|faz um café ótimo|me fez uma surpresa}
+{meu|o meu} {pai|avô|irmão|tio|sogro} {é maravilhoso|me ajuda muito|é meu herói|é muito engraçado|me deu força|veio me ver}
+{a família|todo mundo|a família inteira} {se reuniu|veio para o almoço|está unida|está bem}
+{fiz as pazes|me acertei} com {meu irmão|minha mãe|meu pai|minha irmã}
+{meu sobrinho|minha sobrinha|meu neto|minha neta} {nasceu|é a coisa mais linda|veio me visitar}
+[familia/ruim]
+{briguei|discuti|me desentendi} com {minha mãe|meu pai|minha irmã|meu irmão|minha sogra|meu cunhado|minha família|meus pais}
+{minha|a minha} {mãe|irmã|sogra|tia|cunhada|família} {não me entende|não fala comigo|me critica|é difícil|brigou comigo|está brava comigo|só reclama|me julga}
+{meu|o meu} {pai|irmão|sogro|tio|cunhado|primo} {não me entende|não fala comigo|me critica|bebe demais|brigou comigo|sumiu|pegou minhas coisas|não me ajuda|não me devolveu o dinheiro|mentiu para mim}
+{meus pais|eles|meus tios} {estão se separando|brigam muito|não se falam|não me apoiam|vão se divorciar}
+{sinto falta|estou com saudade|tenho saudade} {da minha mãe|do meu pai|da minha família|dos meus irmãos|da minha irmã}
+{minha família|lá em casa|a família} {está brigada|é complicada|só tem briga|está triste|não se junta mais|ninguém se entende}
+[familia/neutro]
+{minha|a minha} {mãe|irmã|tia|prima|sogra|avó} {vem aqui hoje|mora longe|me ligou|está aqui em casa|que fez|vem almoçar|chegou|mora comigo|chega amanhã}
+{meu|o meu} {pai|irmão|tio|primo|sogro|avô} {vem aqui hoje|mora longe|me ligou|está aqui em casa|que fez|vem almoçar|chegou|mora comigo|chega amanhã}
+{vou|estou indo} {visitar minha mãe|na casa da minha avó|ver meu pai|na casa da minha tia|buscar minha irmã}
+{tenho|somos em|eu tenho} {dois irmãos|três irmãos|uma irmã|muitos primos|uma família grande}
+{dormi|fiquei|fui} na casa {da minha mãe|da minha tia|dos meus pais|do meu irmão}
+ele {é a cara do pai|parece com a mãe|é o mais velho|puxou o avô}
+[amor/bom]
+{estou|to} {apaixonado|apaixonada|namorando|gostando de alguém|gostando de uma menina|amando|noiva}
+{meu|minha} {namorado|namorada|marido|esposa|noivo} {me fez uma surpresa|é um amor|me pediu em casamento|me trouxe flores|é carinhoso|é incrível|cozinhou para mim}
+{conheci|estou conversando com|encontrei} {uma pessoa especial|um rapaz legal|uma moça linda|alguém interessante}
+{fizemos|completamos|hoje fazemos} {cinco anos de casados|um ano de namoro|aniversário de casamento|dois meses juntos}
+{a gente|nós} {se fala todo dia|se dá muito bem|vai casar|se ama|voltou a namorar|se beijou}
+{o encontro|o nosso jantar romântico|o primeiro beijo} {foi lindo|foi ótimo|foi perfeito}
+[amor/ruim]
+{meu|minha} {namorado|namorada|marido|esposa|noivo|ex} {terminou comigo|me traiu|não me dá atenção|está frio comigo|me largou|mentiu para mim|é ciumento|não responde minhas mensagens|está distante|foi embora}
+{terminei|terminamos|acabou|acabei} {o namoro|meu casamento|com meu namorado|o noivado|tudo entre nós}
+{fui|me sinto} {traído|traída|rejeitado|trocada por outra|abandonado por quem amo}
+{levei um fora|ela não gosta de mim|ele não me ama mais|ele não me quer|ela me trocou por outro}
+{briguei|discuti} com {meu marido|minha esposa|meu namorado|minha namorada}
+{não consigo esquecer|ainda gosto|sinto falta} {do meu ex|da minha ex|do meu namorado|dela}
+{estou|to} {me separando|me divorciando|com o coração partido|sofrendo por amor|com ciúmes}
+[amor/neutro]
+{tenho|vou ter|marquei} {um encontro|um jantar com ela|um encontro com um rapaz} {hoje|amanhã|no sábado|}
+{estou|sou} {solteiro|solteira|casado|casada|viúva|separado}
+{queria|quero} {namorar|casar|encontrar alguém|um amor|falar com ela|me declarar}
+{não sei se|será que} {ela gosta de mim|ele gosta de mim|devo me declarar|conto o que sinto}
+{meu marido|minha esposa|meu namorado|minha namorada} {está viajando|chega hoje|está dormindo|mora em outra cidade|trabalha à noite}
+[amizade/bom]
+{encontrei|revi|visitei} {um amigo|uma amiga|meus amigos|um velho amigo|minha melhor amiga|um colega de escola} {hoje|ontem|depois de anos|na rua|}
+{meu|minha} {amigo|amiga|melhor amiga|vizinho|vizinha} {me ajudou|é demais|me deu um presente|me deu um bolo|me fez rir|é muito gentil|é como um irmão}
+{saí|vou sair|me diverti} com {meus amigos|a turma|as amigas|o pessoal|a galera}
+{fiz|tenho} {amigos novos|uma amizade nova|amigos maravilhosos|ótimos amigos}
+{a vizinha|o vizinho|uma colega} {me deu|trouxe|me mandou} {um pedaço de bolo|uma planta|um doce|uma torta}
+[amizade/ruim]
+{meu|minha} {amigo|amiga|melhor amigo|melhor amiga} {sumiu|se afastou|me traiu|me decepcionou|não fala comigo|mentiu para mim|mudou de país|foi morar longe|falou mal de mim|não me responde}
+{briguei|discuti} com {meu amigo|minha amiga|meu melhor amigo|o pessoal}
+{não tenho|estou sem|perdi} {amigos|nenhum amigo|meus amigos|com quem conversar|ninguém para sair}
+{meus amigos|as meninas|o pessoal} {sumiram|não me chamam|saíram sem mim|me deixaram de lado|não ligam para mim}
+{sinto falta|estou com saudade} {dos meus amigos|da minha amiga|da turma|do meu amigo}
+{ninguém me chama para sair|ninguém me liga|fui excluído do grupo|me deixaram de fora}
+[amizade/neutro]
+{vou|combinei de|estou indo} {sair com um amigo|encontrar uma amiga|encontrar o pessoal|visitar um amigo}
+{meu amigo|minha amiga|um colega} {vem aqui|me ligou|me mandou mensagem|mora perto|está aqui|perguntou de você}
+{conversei|falei} com {um amigo|minha amiga|a vizinha|um conhecido} {hoje|ontem|no telefone|}
+[bicho/bom]
+{adotei|ganhei|comprei|resgatei} {um cachorro|um gato|uma gatinha|um filhote|um passarinho|um coelho|uma cachorrinha}
+{meu|o meu} {cachorro|gato|cão|filhote|coelho} {é lindo|é muito esperto|aprendeu a sentar|dorme comigo|me recebeu com festa|é carinhoso|melhorou|voltou para casa}
+{minha|a minha} {cachorra|gata|cadela|tartaruga} {é linda|é muito esperta|teve filhotes|dorme comigo|é carinhosa|melhorou|me faz companhia}
+{amo|adoro} {animais|cachorro|gatos|meu cachorro|minha gata|brincar com o cachorro}
+[bicho/ruim]
+{meu|o meu} {cachorro|gato|cão|passarinho|peixe|coelho} {fugiu|está doente|sumiu|não come|comeu meu sapato|me mordeu|rasgou o sofá|fez xixi na sala|late a noite toda|foi atropelado|destruiu tudo}
+{minha|a minha} {cachorra|gata|cadela} {fugiu|está doente|sumiu|não come|me arranhou|rasgou o sofá|derrubou tudo|foi atropelada|está triste}
+{o cachorro|o gato|a gata} {do vizinho|lá de casa} {não para de latir|sumiu|estragou meu jardim|está machucado}
+[bicho/neutro]
+{vou|preciso|estou} {levar o cachorro no veterinário|passear com o cachorro|passeando com o cachorro|dar comida para o gato|comprar ração|dar banho no gato|vacinar o cachorro}
+{tenho|eu tenho|lá em casa tem} {um cachorro|dois gatos|um papagaio|uma cachorra|três cachorros|um aquário}
+{o nome dele|o nome dela|o meu cachorro} {é thor|é mel|é bolinha|se chama rex|é vira-lata}
+{o gato|o cachorro|a cachorra} {está dormindo|está no quintal|está do meu lado|pede colo}
+[casa/bom]
+{arrumei|limpei|organizei|pintei|faxinei} {a casa|o quarto|o armário|a cozinha|a sala} e {ficou lindo|ficou ótimo|estou orgulhosa|ficou cheirosa}
+{mudei|nos mudamos|vou mudar} para {uma casa nova|um apartamento maior|a casa própria}
+{a obra|a reforma|a mudança|a pintura|a faxina} {terminou|ficou linda|acabou|ficou ótima|deu certo}
+{minha|a minha} {casa|horta|planta|orquídea|cozinha} {está linda|floresceu|está arrumada|ficou pronta|está crescendo}
+{plantei|colhi} {uma horta|tomate|umas flores|alface|uma roseira} {no quintal|na varanda|}
+{troquei|montei|consertei} {o sofá|a torneira|o armário|a cama|o chuveiro} {e ficou bom|sozinho|e deu certo}
+[casa/ruim]
+{a|minha} {geladeira|torneira|máquina de lavar|porta|janela|parede|descarga} {quebrou|está vazando|estragou|parou de funcionar|queimou|emperrou|está mofada}
+{o|meu} {chuveiro|fogão|telhado|vaso|ralo|cano|teto|ventilador} {quebrou|está vazando|entupiu|estragou|parou de funcionar|queimou|estourou|está pingando}
+{a casa|meu quarto|a cozinha|a sala} {está uma bagunça|está suja|alagou|está cheia de formiga|encheu de água|está um caos}
+{faltou|acabou|estamos sem|caiu} {luz|água|energia|a luz|a água|gás} {aqui em casa|aqui|no bairro|}
+{molhou|sujou|manchou} {a roupa|a roupa toda|o sofá|o colchão|a casa toda|o tapete}
+{choveu|a chuva entrou} e {molhou a roupa|molhou tudo|alagou a casa|molhou a cama|estragou o teto}
+{o vizinho|a vizinha|os vizinhos} {faz muito barulho|ouve som alto|faz obra cedo|não deixa dormir|reclama de tudo}
+{a obra|a reforma|a mudança} {não acaba nunca|atrasou|está um inferno|deu problema}
+{apareceu|tem|achei} {barata|rato|cupim|um vazamento|mofo|infiltração} {na cozinha|no quarto|em casa|na parede}
+[casa/neutro]
+{estou|to|vou|preciso} {arrumar a casa|limpando a casa|lavando roupa|lavar a louça|varrendo o quintal|arrumando o quarto|passar roupa|estendendo roupa|fazendo faxina|regar as plantas}
+{lavei|passei|arrumei|limpei} {a louça|a roupa|a casa|o banheiro|o quintal|o chão} {hoje|de manhã|agora|}
+{estou|to|fiquei} em casa {sozinho|o dia todo|hoje|de boa|}
+{vou|quero|estou pensando em} {pintar a sala|trocar o sofá|mudar de casa|alugar um apartamento|fazer uma reforma}
+{moro|eu moro} {sozinho|num apartamento|numa casa pequena|de aluguel|no centro|em bairro tranquilo}
+{a casa|o bairro|a rua} {é antiga|é tranquila|fica perto do mercado|tem quintal|tem dois quartos}
+[transito/bom]
+{tirei|passei na prova da|peguei} {a carteira|a habilitação|minha cnh|carta de moto}
+{comprei|troquei de} {um carro|uma moto|carro|um carro novo|uma bicicleta}
+{cheguei|o ônibus chegou|o uber chegou} {rápido|cedo|na hora} {hoje|sem trânsito|}
+{o trânsito|a estrada|o caminho} {estava livre|estava tranquilo|foi rápido|estava bom}
+{aprendi|estou aprendendo} a {dirigir|andar de moto|andar de bicicleta|estacionar}
+[transito/ruim]
+{o|meu} {ônibus|trem|metrô|uber|táxi} {atrasou|estava lotado|quebrou|não passou|demorou muito|estava cheio|não parou no ponto|cancelou}
+{peguei|estou preso|fiquei parada|fiquei} {no trânsito|um trânsito horrível|num engarrafamento|duas horas no trânsito|em um congestionamento}
+{meu carro|minha moto|o carro|a bicicleta} {quebrou|não pega|está na oficina|foi guinchado|furou o pneu|ferveu|bateu|ficou sem gasolina|morreu na subida}
+{bati|arranharam|bateram} {o carro|no meu carro|a moto|meu carro|na traseira de um carro}
+{perdi|quase perdi} {o ônibus|o trem|a hora|o último ônibus} {e cheguei atrasado|hoje|}
+{levei|tomei} {uma multa|multa de velocidade|duas multas}
+{o guincho|o mecânico|o motorista} {demorou|cobrou caro|foi grosso|não veio|demorou três horas}
+[transito/neutro]
+{estou|to} {no ônibus|no metrô|no carro|na estrada|no ponto de ônibus|esperando o uber|indo para casa|no trânsito|a caminho}
+{vou|fui|voltei} {de ônibus|de carro|a pé|de metrô|de bicicleta|de moto} {para o centro|hoje|para casa|}
+{preciso|tenho que|vou} {levar o carro na oficina|abastecer|lavar o carro|trocar o pneu|vender o carro|trocar o óleo}
+{vendi|estou vendendo} {meu carro|a moto|o carro|minha bicicleta}
+[clima/bom]
+{o dia|o tempo|o céu|o sol} {está lindo|está bonito|está ótimo|abriu|ficou gostoso|está agradável}
+{que|adoro} {dia lindo|friozinho bom|solzinho gostoso|dia de sol|cheiro de chuva|barulho de chuva|frio|calor}
+{finalmente|} {choveu|refrescou|saiu sol|parou de chover|deu uma esfriada boa}
+[clima/ruim]
+{está|tá|que|hoje está} {muito quente|um calor horrível|frio demais|muito abafado|um frio danado|um calor infernal|um tempo feio}
+{não aguento|odeio|não suporto} {esse calor|esse frio|essa chuva|dia nublado|tanto calor|tempo seco}
+{a chuva|o temporal|o vento|a tempestade} {não para|derrubou uma árvore|alagou a rua|foi forte|estragou meu dia|assustou todo mundo}
+{choveu|está chovendo} {demais|sem parar|muito forte|a semana inteira}
+[clima/neutro]
+{está|tá|começou} {chovendo|nublado|ventando|a chover|frio|calor|garoando|esfriando}
+{hoje|aqui|ontem} {choveu|fez sol|fez frio|esfriou|ventou|garoou|esquentou}
+{parece que|acho que} {vai chover|vai esfriar|vem chuva|vai fazer sol}
+[lazer/bom]
+{o filme|o livro|o jogo|o show|o desenho|o seriado} {é muito bom|foi ótimo|me fez chorar|é incrível|foi demais|é engraçado|me prendeu}
+{a série|a novela|a música|a peça|a exposição} {é muito boa|foi ótima|é linda|é incrível|é emocionante|está boa}
+{adoro|amo|gosto de} {ler|ouvir música|ver filmes|dançar|jogar|assistir novela|pintar|tocar violão|pescar|fazer crochê|cantar}
+{zerei|terminei|ganhei} {o jogo|um livro ótimo|a série|no xadrez|a fase difícil|no dominó}
+{fui|fomos} {ao cinema|num show|ao parque|ao teatro|na praia|ao museu} e {foi ótimo|adorei|foi divertido|me diverti}
+{ouvi|descobri} {uma música linda|uma banda boa|um podcast ótimo|uma canção antiga que eu adoro}
+[lazer/ruim]
+{o filme|o livro|o jogo|o show|o final|o episódio} {foi chato|é ruim|foi cancelado|me decepcionou|é péssimo|não prestou|é parado demais}
+{a série|a novela|a música|a peça} {é chata|é ruim|foi cancelada|me decepcionou|é péssima|ficou sem graça|acabou mal}
+{não gostei|detestei} {do filme|da série|do livro|do final do filme|do show|da novela|do episódio}
+{não achei|não consegui} {ingresso|ingresso para o show|entrar no cinema|nada bom para assistir}
+{estou|to} {entediado|entediada|sem nada para fazer|no tédio|sem ideia do que fazer}
+[lazer/neutro]
+{estou|to|vou} {vendo um filme|assistindo uma série|ouvindo música|lendo um livro|jogando|ver a novela|tocar violão|assistir televisão|vendo tv|pintando|fazendo crochê|ler um pouco}
+{a novela|a série|o filme|o show|o programa} {acabou ontem|começa hoje|é de suspense|passa à noite|é de comédia|vai acabar|estreou}
+{vou|fui|vamos} {ao cinema|ao parque|na praça|ao shopping|ao teatro|na piscina|à praia} {hoje|no domingo|ontem|amanhã|}
+{comecei|terminei} {um livro|uma série|um jogo novo|um quebra-cabeça|um crochê}
+{o que fazer|não sei o que fazer|estou pensando no que fazer|sem planos} {no fim de semana|no feriado|no domingo|hoje à noite}
+[esporte/bom]
+{meu time|o brasil|a seleção|o time da escola|nosso time} {ganhou|venceu|classificou|goleou|fez um golaço|está na final|subiu de divisão}
+{ganhei|ganhamos|venci} {o campeonato|a partida|uma medalha|o jogo de futebol|a corrida|no vôlei}
+{corri|nadei|pedalei|caminhei} {cinco quilômetros|uma hora|dez voltas|bastante} {hoje|e me senti ótimo|sem cansar|}
+{fiz|marquei} {um gol|dois gols|uma cesta|o gol da vitória}
+{o treino|o jogo de ontem|a pelada|a academia} {foi ótimo|rendeu|foi muito bom|está dando resultado}
+[esporte/ruim]
+{meu time|o brasil|a seleção|nosso time} {perdeu|foi eliminado|empatou|caiu|levou gol no fim|está jogando mal|foi rebaixado|tomou de três}
+{perdi|perdemos} {o campeonato|a partida|o jogo de futebol|a corrida|no vôlei|a final}
+{o juiz|o técnico|o goleiro} {roubou|errou|é muito ruim|falhou feio|não prestou}
+{não consigo|faz tempo que não} {ir na academia|treinar|correr|ter disciplina para treinar|faço exercício}
+{me machuquei|torci o pé} {no futebol|treinando|na corrida|jogando bola}
+[esporte/neutro]
+{hoje|amanhã|domingo|daqui a pouco} {tem jogo|tem jogo do brasil|tem treino|jogo bola|tem campeonato|tem pelada}
+{estou|to|vou} {vendo o jogo|indo para a academia|treinar|jogar bola|correr no parque|caminhar|nadar|assistindo ao futebol|fazer musculação}
+{comecei|voltei} {na academia|a treinar|a correr|no pilates|no judô|na natação}
+{torço|eu torço} {para o flamengo|para o corinthians|para o santos|para o grêmio|para o palmeiras|para o bahia}
+[viagem/bom]
+{vou|vamos} {viajar|conhecer a praia|para a bahia|para o rio|acampar|conhecer outro país|passar uns dias no sítio} {nas férias|amanhã|mês que vem|no feriado|}
+{a viagem|o passeio|o hotel|a praia|as férias} {foi ótima|foi incrível|é lindo|foi maravilhoso|foram ótimas|deu certo|foi inesquecível}
+{estou|entrei|to} de férias
+{conheci|visitei} {gramado|salvador|o rio de janeiro|uma cachoeira|uma cidade linda|o pantanal}
+{comprei|ganhei} {as passagens|uma viagem|a passagem para o rio}
+[viagem/ruim]
+{o voo|a viagem|o passeio|o ônibus de viagem} {atrasou|foi cancelado|foi cancelada|foi péssima|deu errado|foi cansativa}
+{perdi|perderam|extraviaram} {o voo|minha mala|a bagagem|o passaporte|a conexão}
+{o hotel|a pousada} {era horrível|era suja|cobrou a mais|não tinha reserva|era longe de tudo}
+{não vou poder|não deu para} {viajar|ir à praia|tirar férias}
+[viagem/neutro]
+{estou|to} {no aeroporto|na rodoviária|fazendo a mala|planejando uma viagem|viajando|no hotel|voltando de viagem|olhando passagens}
+{viajo|embarco|volto de viagem} {amanhã|na sexta|hoje à noite|semana que vem}
+{quero|queria|penso em} {viajar|conhecer o nordeste|ir para a praia|visitar portugal|tirar férias}
+[festa/bom]
+{a festa|o casamento|o churrasco|o natal|a formatura|o aniversário} {foi lindo|foi ótima|foi animado|estava maravilhoso|foi demais|foi emocionante}
+{hoje é|amanhã é|semana que vem é} {meu aniversário|aniversário da minha mãe|aniversário do meu filho|o casamento da minha irmã|a formatura dela}
+{ganhei|recebi} {um presente|flores|uma surpresa|uma festa surpresa|um cartão lindo}
+{minha|a minha} {filha|irmã|amiga|prima} vai {casar|se formar|fazer quinze anos|noivar}
+{o vestido|o bolo da festa|a decoração|o convite} {ficou lindo|ficou linda|está perfeito|ficou maravilhoso}
+[festa/ruim]
+{a festa|o casamento|o churrasco|o natal|o aniversário} {foi chato|foi cancelado|deu briga|foi um desastre|não teve graça|foi triste}
+{ninguém|quase ninguém} {lembrou do meu aniversário|veio na festa|me deu parabéns|apareceu na minha festa}
+{não fui|não me} {convidado para a festa|convidaram para o casamento|chamaram para o aniversário}
+vou passar {o natal|o ano novo|meu aniversário} sozinh{o|a}
+[festa/neutro]
+{estou|to|vou} {planejando uma festa|organizando o aniversário|fazer uma festa|fazer um churrasco|mandando os convites|enchendo balão|escolhendo o bolo da festa}
+{tenho|vou a|fui a} {um casamento|uma festa|um aniversário|um churrasco|uma formatura|um batizado} {hoje|no sábado|ontem|amanhã|}
+{o casamento|a festa|o aniversário|a cerimônia} é {no mês que vem|no sábado|amanhã|em maio|daqui a pouco}
+{vai ter|vão} {muita gente na festa|uns cem convidados|música na festa|bolo e refrigerante}
+[cansaco/bom]
+{dormi|descansei} {muito bem|bastante|bem|a noite toda|até tarde|oito horas}
+{acordei|estou} {descansado|descansada|disposto|cheia de energia|renovada}
+{tirei|tirei uma} {um cochilo bom|o dia para descansar|soneca e acordei novo}
+[cansaco/ruim]
+{estou|to|ando|me sinto} {cansado|cansada|exausto|exausta|esgotado|morta de sono|com sono|acabada|sem energia|sobrecarregado|só o pó}
+{não consigo|não consegui} {dormir|descansar|pegar no sono|dormir direito|parar um minuto}
+{dormi|estou dormindo} {mal|pouco|só três horas|muito pouco|mal demais}
+{acordei|passei a noite} {cansado|de madrugada|acordada|em claro|várias vezes à noite|cedo demais}
+{que|minha vida está|essa semana foi uma} {semana puxada|correria|dia cansativo|cansaço}
+{tive|tenho tido} {pesadelo|insônia|uma noite horrível}
+[cansaco/neutro]
+{vou|já vou} {dormir|deitar|descansar|tirar um cochilo|para a cama}
+{acordei|levantei} {agora|cedo|às seis|tarde|faz pouco}
+{estou|to} {deitado|deitada|na cama|descansando|acordada ainda}
+[aparencia/bom]
+{cortei|pintei|arrumei|alisei|mudei} {o cabelo|meu cabelo|as unhas|a barba} e {adorei|ficou lindo|gostei|ficou ótimo}
+{estou|me achei|me sinto} {bonito|bonita|linda|elegante|mais magra} {hoje|nessa roupa|com o cabelo novo|}
+{minha|a} {roupa|maquiagem|unha|pele|sobrancelha} {ficou linda|ficou ótima|está bonita|ficou perfeita}
+{me elogiaram|disseram que estou} {pelo cabelo|bonita|mais jovem|pela roupa}
+[aparencia/ruim]
+{cortei|pintei|fiz} {o cabelo|a sobrancelha|a unha|a franja} e {ficou horrível|odiei|ficou torto|me arrependi|estragou}
+{estou|me acho|me sinto} {feio|feia|gordo|gorda|horrorosa|velho|magro demais|careca}
+{não gosto|tenho vergonha} {do meu corpo|do meu cabelo|do meu nariz|da minha aparência|de mim no espelho}
+{meu cabelo|minha pele|meu rosto} {está caindo|está horrível|está cheio de espinha|está ressecado}
+{nenhuma roupa me serve|engordei|a calça não fecha|não tenho roupa para sair}
+[aparencia/neutro]
+{vou|quero|estou pensando em} {cortar o cabelo|pintar o cabelo|fazer a unha|fazer a barba|fazer uma tatuagem|ao salão|mudar o visual}
+{não sei que roupa|não sei o que|estou escolhendo o que|escolhi o que vou} {usar|vestir|colocar}
+{cortei|pintei|fiz} {o cabelo|as unhas|o cabelo de azul|a barba|uma tatuagem} {hoje|ontem|}
+[compras/bom]
+{comprei|ganhei|estou com} {uma roupa nova|um sapato|uma bolsa|um celular novo|um relógio|um perfume|uma blusa linda|um vestido|uma televisão|um sofá}
+{achei|aproveitei|peguei} {uma promoção|um preço bom|tudo em promoção|uma liquidação}
+{minha|a} {encomenda|compra|entrega} {chegou|chegou antes do prazo|veio certinha}
+{o sapato|a roupa|a calça|a blusa} {serviu|ficou ótima em mim|é confortável|ficou perfeita}
+[compras/ruim]
+{o sapato|o tênis|a roupa|a calça|a blusa|a camisa|a sandália} {ficou apertado|ficou pequena|não serviu|ficou largo|rasgou|descosturou|me deu bolha|aperta}
+{ficou|está|veio} {apertado|pequeno|grande demais|do tamanho errado|com defeito|largo demais}
+{minha|a} {encomenda|compra|entrega} {não chegou|atrasou|veio errada|veio com defeito|sumiu|chegou amassada}
+{a loja|o site|o vendedor} {não quer trocar|me enganou|não devolveu meu dinheiro|me atendeu mal|não responde}
+{comprei|paguei} {errado|caro demais|e me arrependi|uma coisa que não presta}
+[compras/neutro]
+{vou|preciso|tenho que|fui} {ao mercado|comprar pão|à feira|ao shopping|fazer compras|na padaria|comprar uma roupa|no supermercado|comprar um presente|na loja|comprar remédio na farmácia}
+{estou|to} {no mercado|na fila do caixa|no shopping|fazendo a lista de compras|olhando as lojas|na feira|procurando um presente}
+{pedi|encomendei} {pela internet|um livro|uma roupa pela internet|um presente}
+{acho que|} {vou trocar|vou devolver|vou comprar outro|vou comprar}
+[sentimento/bom]
+{estou|to|me sinto|hoje estou} {feliz|muito feliz|bem|animado|animada|em paz|tranquila|leve|grato|realizada|contente|orgulhoso de mim|de bom humor}
+{hoje|ontem} {foi um dia bom|foi um dia ótimo|eu sorri muito|me senti bem|tudo deu certo|foi maravilhoso}
+{que|estou com uma} {alegria|dia bom|felicidade|sensação boa|alívio}
+{a vida|tudo|minha vida} {está boa|está dando certo|está melhorando|está ótima|é bonita}
+[sentimento/ruim]
+{estou|to|me sinto|ando|hoje estou} {triste|muito triste|sozinho|sozinha|ansioso|ansiosa|angustiado|desanimada|deprimida|nervoso|com medo|preocupado|chateada|para baixo|perdido|sem chão|irritada|mal|abalado|inseguro}
+{sinto|tenho sentido|tenho} {um aperto no peito de tristeza|uma angústia|uma tristeza|solidão|muito medo|culpa|vergonha|raiva|ansiedade|vontade de chorar}
+{chorei|tenho vontade de chorar|só choro} {muito|hoje|à noite|o dia todo|escondido}
+{nada|tudo} {dá certo para mim|tem graça|dá errado comigo|faz sentido}
+{ninguém|parece que ninguém} {me entende|liga para mim|se importa comigo|me escuta|gosta de mim|percebe}
+{tenho medo|estou com medo} {de falhar|de ficar sozinho|do futuro|de não conseguir|de falar em público|de perder tudo|de decepcionar}
+{não sei|} {o que fazer da vida|estou perdido na vida|não me sinto bem|não estou bem|não me reconheço mais}
+[sentimento/neutro]
+{estou|to|ando|fiquei} {pensativo|pensativa|meio calado|refletindo|normal|mais ou menos|emotivo|curiosa}
+{estive pensando|fiquei pensando|ando pensando} {na vida|no passado|em muita coisa|no futuro|em tudo}
+{lembrei|estava lembrando} {da minha infância|do passado|de um sonho|de quando eu era pequeno}
+[problema/ruim]
+{fui|minha mãe foi|meu irmão foi|meu amigo foi} {assaltado|roubada|enganado|preso|ameaçado|agredida|processado|vítima de um golpe}
+{roubaram|levaram|furtaram|clonaram|invadiram} {meu celular|minha carteira|a casa|minha conta|minha moto|meu whatsapp|a loja}
+{perdi|esqueci|sumiram} {a chave|minha carteira|os documentos|meu documento|a bolsa no ônibus|o celular no uber|minhas chaves}
+{caí|quase caí|tropecei|escorreguei} {na rua|na escada|no banheiro|e me machuquei|na calçada}
+{teve|aconteceu|vi|presenciei} {um acidente|uma briga|um assalto|uma tragédia|um tiroteio|um incêndio} {na rua|aqui perto|hoje|no bairro|}
+{estou|to} {com um problema sério|numa enrascada|com problema na justiça|sendo ameaçado}
+{deu tudo errado|aconteceu uma coisa ruim|que susto|ninguém esperava isso|foi um choque para todos|todo mundo ficou abalado|a polícia veio aqui}
+caí num golpe {do pix|na internet|por telefone|}
+[sonho/bom]
+{realizei|estou realizando|consegui realizar} {um sonho|meu sonho|o sonho da casa própria|um objetivo antigo}
+{abri|inaugurei|comecei} {meu negócio|minha padaria|minha loja|meu próprio salão|uma empresa|meu canal}
+{meu plano|meu projeto pessoal|meu livro} {está dando certo|saiu do papel|ficou pronto|está quase pronto}
+{publiquei|terminei de escrever|gravei} {meu livro|minha música|meu primeiro vídeo}
+[sonho/ruim]
+{desisti|estou desistindo|tive que desistir} {do meu sonho|dos meus planos|de tudo que eu queria|do projeto}
+{meu sonho|meu plano|meu projeto pessoal} {não deu certo|ficou para trás|parece impossível|foi por água abaixo}
+{acho que nunca|tenho medo de nunca} {vou realizar meu sonho|realizar meus sonhos|vou chegar lá}
+{estou velho demais|é tarde} para {realizar sonhos|recomeçar|mudar de vida}
+[sonho/neutro]
+{meu sonho|meu objetivo|minha meta|o que eu mais quero} é {ter uma casa|ser médico|abrir um restaurante|ser cantora|conhecer o mundo|escrever um livro|abrir uma loja|ser mãe|morar na praia|ter um negócio}
+{quero|queria|sonho em|penso em} {abrir um negócio|mudar de vida|escrever um livro|morar fora|ter minha casa|ser famoso|recomeçar|morar na praia|ter mais tempo para mim|aprender a tocar piano}
+{tenho|estou com} {um plano|uma ideia|um projeto|muitos planos|uma ideia de negócio}
+{um dia|ano que vem|este ano} {vou ter minha casa|quero mudar de vida|vou abrir minha loja|vou realizar meu sonho|começo meu projeto}
+[crianca/bom]
+{meu|minha} {filho|filha|bebê|neto|neta} {começou a andar|falou a primeira palavra|aprendeu a ler|me fez um desenho|me abraçou|dormiu a noite toda|tirou dez|é muito esperto|nasceu|sorriu para mim}
+{as crianças|os meninos|meus filhos} {estão felizes|brincaram muito|se comportaram|estão crescendo bem|adoraram o parque}
+{estou|minha esposa está|minha irmã está} {grávida|esperando um bebê|grávida de gêmeos|esperando uma menina}
+{é|vai ser} {menino|menina|um menino|o nosso primeiro filho|uma menina linda}
+[crianca/ruim]
+{meu|minha} {filho|filha|bebê|neto} {não quer estudar|não me obedece|não dorme|chora a noite toda|está rebelde|fez birra|não larga o celular|brigou na escola|não quer comer|responde mal|apronta demais}
+{as crianças|os meninos|meus filhos} {não param|brigam o dia todo|estão impossíveis|não me ouvem|quebraram o vaso|fizeram uma bagunça}
+{não sei|está difícil} {como educar meu filho|lidar com meu filho|cuidar das crianças sozinha|ser mãe}
+[crianca/neutro]
+{vou|estou|fui} {buscar meu filho na escola|levar as crianças ao parque|cuidando do bebê|brincando com as crianças|na reunião da escola do meu filho|pôr o bebê para dormir}
+{tenho|eu tenho} {dois filhos|uma filha|um filho pequeno|três filhos|um bebê}
+{meu|minha} {filho|filha|bebê|neto} {tem cinco anos|faz dois anos|está na escola|está dormindo|está brincando|volta às aulas amanhã}
+[tecnologia/bom]
+{consertei|arrumei|formatei|troquei} {o celular|o computador|o notebook|a televisão|a internet} {e ficou rápido|sozinho|e voltou a funcionar|}
+{a internet|o celular novo|o computador|o aplicativo} {está rápida|é ótimo|voltou|ficou rápido|funciona bem|é muito bom}
+{aprendi|consegui} {a mexer no computador|usar o aplicativo|mandar áudio|recuperar minhas fotos|a programar}
+[tecnologia/ruim]
+{o|meu} {celular|computador|notebook|tablet|videogame|fone} {quebrou|travou|não liga|está lento|caiu no chão|descarregou|está com vírus|apagou tudo|não funciona|trincou a tela}
+{a|minha} {internet|televisão|impressora|bateria|tela|câmera} {caiu|está lenta|não funciona|quebrou|travou|não liga|pifou|acaba rápido}
+{perdi|apaguei|esqueci} {minhas fotos|a senha|meus contatos|todos os arquivos|a senha do email}
+{o aplicativo|o site|o sistema|o whatsapp} {não abre|travou|está fora do ar|dá erro|saiu do ar}
+[tecnologia/neutro]
+{estou|to|vou} {mexendo no computador|formatar o notebook|instalando um programa|atualizando o celular|trocar de celular|no computador|configurando a impressora|gravando um vídeo}
+{uso|comprei|quero} {um aplicativo novo|um computador usado|um fone sem fio|um celular melhor}
+[pesquisa/neutro]
+{quem|o que} {foi|é|inventou|descobriu|escreveu|criou|pintou} {santos dumont|a gravidade|o telefone|o brasil|dom casmurro|a penicilina|a fotossíntese|albert einstein|a inflação|o avião|a mona lisa}
+{qual|quais} {a capital da frança|o maior rio do mundo|a altura do everest|os planetas do sistema solar|a população da china|o maior animal|a moeda do japão|os sintomas da gripe}
+{quando|onde} {acabou a guerra|nasceu pelé|fica o egito|foi a independência|caiu o muro de berlim|fica o monte fuji|começou a revolução francesa}
+{como} {fazer pão caseiro|funciona um motor|tirar mancha de café|se forma o arco-íris|fazer bolo de fubá|plantar tomate|limpar o sofá|tirar cheiro de mofo}
+{por que|quanto|quantos} {o céu é azul|pesa um elefante|ossos tem o corpo|custa um carro|o mar é salgado|habitantes tem o brasil|tempo vive uma tartaruga|a lua muda de fase}
+{benefícios|propriedades|história|origem|significado|sintomas|causas|tipos|receita} {do gengibre|do alho|da capoeira|do futebol|do samba|da diabetes|da anemia|de bolo de milho|da internet|do café|da pressão alta|de nuvens}
+{capital|população|bandeira|moeda|presidente|idioma} {da alemanha|do canadá|da índia|do peru|da argentina|da austrália|do egito|da suécia}
+{albert einstein|santos dumont|dom pedro segundo|clarice lispector|ayrton senna|leonardo da vinci|cleópatra|napoleão bonaparte|tiradentes|machado|carlos drummond|frida kahlo|zumbi dos palmares|marie curie}
+{segunda guerra mundial|revolução industrial|império romano|inconfidência mineira|guerra fria|revolução francesa|idade média|guerra de canudos|proclamação da república}
+{torre eiffel|floresta amazônica|deserto do saara|muralha da china|rio nilo|oceano pacífico|planeta marte|buraco negro|via láctea|cristo redentor|monte everest}
+{efeito estufa|energia solar|inteligência artificial|sistema nervoso|tabela periódica|fotossíntese|teoria da relatividade|aquecimento global|célula tronco|lei da gravidade}
+{distância|altura|idade|velocidade|tamanho|temperatura} {do sol|da lua|da luz|da terra|do everest|de marte|do som|da torre eiffel}
+# Segunda leva, depois de ler as conversas: o que a primeira entendia ao contrário.
+[trabalho/bom]
+{meu salário|o meu salário|o salário} {vai aumentar|aumentou|subiu|melhorou}
+ganhei {uma promoção|a promoção|um aumento} {no trabalho|na empresa|}
+{vendi|fechei} {muito bem|um negócio grande|um contrato|uma boa venda|tudo o que levei} {hoje|esta semana|}
+{o cliente|a cliente} {gostou|elogiou|aprovou|voltou a comprar}
+[trabalho/neutro]
+{meu colega|minha colega} de {trabalho|serviço} {me chamou|trocou de turno|entrou de férias|me perguntou uma coisa}
+[estudo/bom]
+{ele|ela|o professor|a professora} {explica|ensina} {tudo com calma|muito bem|direitinho|com paciência|de um jeito fácil|tudo}
+{passei|fui aprovado|entrei} {no vestibular|na federal|na prova|em primeiro lugar|na universidade}
+[estudo/neutro]
+{estou|vou|preciso} {revisando o conteúdo|revisar a matéria|fazer um resumo|resumindo o capítulo|preparar o seminário}
+[transito/bom]
+passei na prova {de direção|prática|da autoescola}
+[transito/ruim]
+{fiquei|estou} {parado|parada} {na pista|na avenida|na estrada|no sinal} {uma hora|um tempão|e nada anda}
+[familia/bom]
+{minha avó|minha mãe|minha tia|meu pai|meu avô} {faz|fazia|conta|prepara} {o melhor bolo|as melhores histórias|o melhor tempero|a melhor comida} {do mundo|da família|que existe}
+[comida/bom]
+{o|a} {doce|torta|farofa|bolo|canjica} {da minha mãe|da minha avó|da minha tia|do meu pai} {ficou|é|estava} {uma delícia|ótimo|uma maravilha|sem igual}
+[esporte/bom]
+{meu time|o nosso time|o brasil|a seleção} {é campeão|foi campeã|levantou a taça|ganhou de goleada|deu show|virou o jogo}
+[esporte/ruim]
+{levamos|tomamos|meu time levou} {uma surra|de cinco a zero|três gols|uma goleada feia}
+[esporte/neutro]
+{tem|vai ter} {futebol|vôlei|jogo|pelada} {com a turma|no clube|no campinho|mais tarde}
+[viagem/ruim]
+{cancelaram|adiaram|mudaram} {a viagem|o passeio|nosso voo|a excursão|minha passagem}
+[viagem/neutro]
+{estou|vou} {arrumando a mala|fazer as malas|fechando a mala|separando as roupas para viajar}
+[lazer/bom]
+{a série|o livro|o jogo|a novela} {me viciou|é viciante demais|não dá para parar|me prendeu do começo ao fim}
+[lazer/neutro]
+{estou|vou} {jogando|jogar} {no computador|videogame|no celular|cartas|um jogo novo}
+{estou|to} {sem ideia|procurando o que fazer|pensando no que fazer} {para o feriado|no domingo|sábado à noite}
+[amizade/ruim]
+{meu|minha} {amigo|amiga|melhor amiga|vizinho} {foi embora da cidade|se mudou|vai morar longe|foi para outro estado}
+{a casa|a rua|a escola} ficou {vazia|sem graça} sem {ele|ela|meus amigos}
+[amizade/bom]
+{a turma|a galera|o pessoal|meus amigos} {veio aqui|se juntou|apareceu de surpresa} e {rimos muito|foi divertido|foi muito bom|a gente se divertiu}
+[amor/ruim]
+{descobri|soube} {que fui traída|que ele me trai|da traição dela|mensagens de outra no celular dele}
+[sentimento/ruim]
+{sinto|estou com} {um buraco no peito|um vazio|borboletas no estômago de nervoso|um nó na garganta|um peso nas costas de preocupação}
+{estou|to|fico} {com friozinho na barriga|tremendo de nervoso|suando de nervoso} {antes da entrevista|para amanhã|}
+[cansaco/ruim]
+{estou|to|fiquei} {acabado|um caco|moído|destruída|quebrado de cansaço} {depois do trabalho|dessa semana|hoje|}
+{não dormi|não fechei o olho|passei em claro} {nada|a noite toda|esta noite}
+[crianca/neutro]
+{levei|busquei|deixei} {meu filho|as crianças|minha filha|os meninos} {na escola|no colégio|na creche|no parque} {hoje|cedo|}
+[compras/bom]
+comprei {um tênis|uma sandália|uma mochila|uma camisa|um óculos} {novo|nova|lindo|que eu queria|na promoção}
+[problema/ruim]
+{a família|o bairro|todo mundo|a rua} {toda|inteira|} {está abalada|ficou em choque|está assustada|está sem chão}
+{meu primo|meu tio|um conhecido|meu cunhado} {foi preso|se meteu em confusão|está na cadeia|foi processado}
+# Terceira leva: o dia a dia sem opinião, que ela tomava por bom ou ruim.
+[lazer/neutro]
+{assisti|vi|li|ouvi} {dois episódios|um filme|três capítulos|um pedaço da novela|metade do livro|uns vídeos|um disco antigo} {ontem|hoje|de noite|antes de dormir|}
+[dinheiro/ruim]
+{meu cunhado|meu irmão|um amigo|meu primo|meu vizinho} {me pediu dinheiro|vive pedindo dinheiro|pediu dinheiro emprestado de novo|nunca me paga}
+{ele|ela|essa pessoa} {nunca paga|não me paga|não devolve o dinheiro|sempre pede emprestado}
+{o mecânico|o técnico|o eletricista|o dentista|o advogado|o encanador} cobrou {muito caro|uma fortuna|um absurdo|demais}
+[casa/ruim]
+{o técnico|o encanador|o pedreiro|o eletricista|o pintor} {cobrou caro|não veio|cobrou um absurdo pelo conserto|deixou tudo pela metade|fez um serviço ruim}
+{o conserto|o orçamento do conserto} {ficou caro|é mais caro que uma nova|não compensa}
+[compras/neutro]
+{acho que|} {compensa|vale mais a pena|é melhor} comprar {outro|outra|um novo|uma nova|usado}
+{preciso de|estou precisando de|quero} {um sapato|uma geladeira nova|um casaco|uma bolsa|um chinelo}
+[compras/ruim]
+{meu|minha} {chinelo|sandália|sapato|bolsa|mochila|guarda-chuva|óculos} {arrebentou|rasgou|quebrou|abriu|descolou|furou}
+[estudo/bom]
+{ela|ele|minha filha|meu sobrinho} {estudou muito|se esforçou bastante|vai se formar|passou de ano|se formou} {para isso|e conseguiu|este ano|}
+[festa/bom]
+{minha sobrinha|meu filho|minha filha|meu irmão} {vai se formar|se formou|vai noivar|vai debutar} {em direito|na faculdade|este mês|}
+[viagem/neutro]
+{fui|fomos|caminhei} {na praia|à praia|caminhar na praia|no mar|na cachoeira} {hoje|ontem|de manhã|cedo}
+[viagem/bom]
+{o mar|a praia|a água|a areia} {estava calmo|estava linda|estava uma delícia|estava limpa|estava vazia}
+[saude/ruim]
+{os médicos|o médico|o doutor} {acham que é|disse que é|suspeitam de} {pneumonia|dengue|uma infecção|algo sério|coração}
+{meus|minhas} {dedos|pernas|costas|olhos|pés|mãos|joelhos} {estão doendo|doem|estão inchados|ardem}
+[crianca/bom]
+{meu neto|minha neta|meu filho|minha filha|meu afilhado} {fez|completou|faz} {um aninho|dois aninhos|quatro anos|cinco anos|dez anos} {hoje|ontem|esta semana|}
+[trabalho/bom]
+{meu chefe|meu patrão|a chefe|a empresa} {deixou a gente sair antes|liberou todo mundo cedo|deu folga|deixou eu sair cedo}
+[saude/neutro]
+{o médico|a médica|o doutor} {pediu um exame|pediu uns exames|marcou o retorno|receitou um remédio}
+{só tem|não tem|consegui} {vaga|horário|consulta} {para o mês que vem|para maio|no posto|com o especialista}
+[casa/neutro]
+{vou|estou|preciso} {arrumar o armário|arrumando as gavetas|organizar as roupas|separar coisas para doar}
+{achei|encontrei} {um monte de coisa velha|roupa que nem uso mais|umas fotos antigas} {no armário|na gaveta|}
+[esporte/neutro]
+{meu time|o flamengo|o brasil|a seleção} {joga|vai jogar|entra em campo} {hoje|amanhã|no domingo|às nove|mais tarde}
+# Quarta leva, depois do teste da 0.15.0 no celular: pessoas e coisas do dia a dia que ela confundia.
+[amizade/bom]
+{o vizinho|a vizinha|o porteiro|o rapaz da padaria|a moça do caixa} {é muito educado|é gente boa|é simpática|me ajudou com as sacolas|é um amor de pessoa|me cumprimenta sempre}
+{minha comadre|minha amiga|a vizinha} {teve neném|ganhou bebê|vai ser mãe|teve um menino}
+[amizade/ruim]
+{meu amigo|minha amiga|meu melhor amigo|minha vizinha} {mudou de bairro|mudou para longe|mudou de escola|se mudou para outra cidade}
+[crianca/bom]
+{o parto|a cesárea|o nascimento} {foi tranquilo|correu bem|foi lindo|deu tudo certo}
+[problema/ruim]
+{vi|presenciei|teve} {um acidente|uma batida feia|um atropelamento|um capotamento} {na avenida|na rodovia|perto de casa|no caminho} {hoje|ontem|}
+[problema/bom]
+{ninguém se feriu|todo mundo está bem|foi só um susto|acharam minha carteira|devolveram meu celular|a polícia prendeu o ladrão|encontrei meus documentos|ninguém saiu machucado} {graças a deus|ainda bem|}
+[compras/ruim]
+{o fogão|a geladeira|o sofá|o armário|a mesa|a televisão} {nova|novo|} {chegou amassado|chegou riscado|veio quebrado|veio com defeito|chegou faltando peça}
+[compras/neutro]
+{a loja|o vendedor|o site} {disse que|falou que|prometeu que} {troca amanhã|vai trocar|manda outro|entrega na sexta|devolve o dinheiro}
+[esporte/neutro]
+{meu sobrinho|meu filho|meu neto|ele|ela} {quer ser jogador|treina todo dia|joga no time da escola|faz judô|treina de manhã|quer ser atleta|joga vôlei}
+[dinheiro/neutro]
+{comecei a|estou começando a|quero} juntar dinheiro para {a viagem|comprar um carro|a casa|o futuro|o casamento}
+[viagem/neutro]
+{quero|queria|sonho em} conhecer {a praia|o pantanal|gramado|outros lugares|a neve|o mar de perto|o rio}
+[familia/neutro]
+{estou com saudade|sinto falta|lembrei} da {minha terra|cidade onde nasci|roça|casa onde cresci}
+{faz|tem} {muitos anos|vinte anos|cinco anos} que {eu saí da minha terra|moro aqui|não volto lá|me mudei}
+[sentimento/ruim]
+{estou com a|minha} cabeça {cheia|a mil por hora|fervendo de preocupação|que não para}
+[sentimento/neutro]
+{tenho|estou com} {muita coisa para fazer|mil coisas para resolver|muita coisa na cabeça}
+[sentimento/bom]
+{hoje|o dia|minha manhã} {rendeu muito|foi produtivo|rendeu bastante|foi produtiva}
+{consegui|terminei de} {fazer tudo|resolver tudo|terminar tudo cedo|dar conta de tudo}
+[saude/ruim]
+{meu|minha} {joelho|coluna|ombro|perna|cabeça|estômago|dente} {voltou a doer|dói de novo|travou|está pior|não melhora}
+[transito/ruim]
+{a fila|o trânsito|o ônibus|o terminal} {estava enorme|estava um caos|não andava|estava parado}
+[estudo/neutro]
+{estou|comecei} {fazendo um curso de culinária|num curso de costura|aprendendo a nadar|aprendendo espanhol|um curso de desenho}
+[compras/bom]
+{a feira|o mercado|a fruta|a loja} {estava barata|estava em promoção|estava com preço bom|estava em conta}

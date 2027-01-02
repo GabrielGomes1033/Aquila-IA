@@ -1,0 +1,64 @@
+# Conversas inteiras, escritas antes do código da 0.14.6 (ConversationTest). Linha em branco separa uma conversa da outra.
+# frase da pessoa|o que a resposta precisa ter (expressão regular, sem acento). "-" só exige que não seja uma frase genérica nem uma pesquisa.
+estou triste|sinto muito|poxa|lamento
+briguei com minha mãe|mae|aconteceu|magoa|comecou|sentindo
+ela não me escuta|mae|ouvi|entend|senti|sab
+não sei o que fazer|-
+acho que vou ligar para ela|-
+obrigado|de nada|por nada|ajudei|disponha
+
+meu cachorro morreu ontem|sinto muito
+ele tinha 12 anos|cachorro|lembr|companh|carinho|tempo
+sim|-
+eu sinto muita falta dele|saudade|falta|lembr|carinho
+
+briguei com meu namorado|aconteceu|magoa|namorado|sentindo|comecou
+por causa de dinheiro|-
+porque ele gastou tudo|-
+não quero falar disso|tudo bem|outro assunto|sem problema
+
+tenho uma entrevista de emprego amanhã|entrevista|nervos|frio|respira|preocupa|seguranca|dificil
+tenho medo de travar|-
+não sei|tudo bem|nao precisa|normal
+vou treinar hoje|-
+
+hoje meu chefe gritou comigo|chefe|chato|injust|desagrad|sinto|aconteceu
+na frente de todo mundo|-
+estou pensando em pedir demissão|-
+
+passei na prova de direção|parabens|alegria|boa|orgulho|conquista|cuidado
+foi na terceira tentativa|-
+agora quero comprar um carro|-
+
+estou com saudade da minha avó|avo|saudade|carinho|lembr
+ela fazia um bolo de fubá muito bom|-
+ela mora longe|-
+
+não consigo dormir|dormir|sono|cabeca|descans|noite
+fico pensando nas contas|-
+sim|-
+
+meu time perdeu|time|jogo|chato|poxa|proxim
+foi de 3 a 0|-
+
+vou viajar semana que vem|viag|onde|bom|legal
+para a praia|-
+com a minha família|-
+
+estou apaixonado|paix|coracao|conta|bom|pessoa
+é uma colega do trabalho|-
+ela não sabe|-
+
+fiz um bolo hoje|bolo|cozinh|gost|cheiro|ficou
+de chocolate|-
+ficou queimado|-
+
+oi, tudo bem?|-
+tudo bem também|-
+hoje foi corrido|-
+muito trabalho|-
+
+estou entediado|-
+me conta uma história|-
+outra|-
+gostei|-

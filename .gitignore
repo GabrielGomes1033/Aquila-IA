@@ -9,3 +9,5 @@ local.properties
 chave.properties
 *.aab
 voz.onnx
+
+__pycache__/

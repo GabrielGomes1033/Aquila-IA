@@ -1,0 +1,127 @@
+# Prova da rede da AQUILA. Escrita ANTES das frases de treino e do primeiro treino: não copie frases daqui para o treino.
+# assuntos aceitos / tom | frase
+comida/bom|o almoço estava delicioso
+comida/bom|o pudim da minha sogra ficou uma maravilha
+comida/ruim|o arroz grudou todo na panela
+comida/neutro|hoje tem macarrão com frango
+comida/ruim|a pizza chegou fria
+comida/bom|descobri um restaurante ótimo perto de casa
+comida/ruim|o leite estava azedo
+trabalho/ruim|meu chefe não paga hora extra
+trabalho/neutro|trabalhei até tarde ontem
+trabalho/ruim|fui mandado embora da firma
+trabalho/bom|meu projeto foi aprovado pela diretoria
+trabalho/neutro|amanhã tenho reunião com o gerente
+trabalho/ruim|meu colega de serviço levou o crédito pelo que eu fiz
+trabalho/bom|fechei uma venda grande hoje
+trabalho,dinheiro/ruim|meu salário atrasou de novo
+estudo/ruim|não entendi nada da aula de química
+estudo/bom|o professor de matemática é muito legal
+estudo/neutro|tenho que entregar um trabalho da faculdade na quinta
+estudo/bom|passei no vestibular
+estudo/ruim|fui mal na redação
+estudo/neutro|estou revisando a matéria para a prova
+dinheiro/ruim|o cartão de crédito veio muito alto
+dinheiro/ruim|estou devendo para o banco
+dinheiro/bom|consegui juntar um dinheirinho este mês
+dinheiro/bom|quitei o financiamento
+dinheiro/ruim|tudo no mercado está caro demais
+dinheiro,sonho/ruim|falta dinheiro para começar
+saude/ruim|meu filho está com febre
+saude/ruim|acordei com a garganta inflamada
+saude/bom|o resultado do exame deu tudo bem
+saude/neutro|tenho consulta com o dentista amanhã
+saude/ruim|minhas costas estão me matando
+saude/bom|minha mãe recebeu alta do hospital
+saude/neutro|já dei remédio para ele
+luto/ruim|meu tio faleceu esta manhã
+luto/ruim|hoje faz um ano que meu pai se foi
+luto/ruim|o enterro foi ontem
+familia/bom|minha avó faz o melhor café do mundo
+familia/bom|passei a tarde toda com minha mãe
+familia/ruim|meu irmão não me devolveu o carro
+familia/ruim|minha sogra se mete em tudo
+familia/neutro|minha prima chega no sábado
+familia,problema/ruim|a família toda está abalada
+amor/bom|estou gostando de um rapaz da minha rua
+amor/ruim|meu namorado anda distante
+amor/bom|hoje completamos dez anos de casados
+amor/ruim|descobri uma traição
+amor/neutro|tenho um encontro hoje à noite
+amizade/bom|reencontrei uma amiga da infância
+amizade/ruim|meu melhor amigo mudou de cidade
+amizade/ruim|meus colegas marcaram de sair e não me chamaram
+amizade/bom|a turma se reuniu aqui em casa e demos muita risada
+bicho/bom|minha gata teve filhotes
+bicho/ruim|meu cachorro não quer comer a ração
+bicho/neutro|preciso dar banho no cachorro
+bicho/ruim|o passarinho fugiu da gaiola
+casa/ruim|choveu e molhou toda a roupa no varal
+casa/ruim|a pia da cozinha entupiu
+casa/neutro|passei a manhã lavando o quintal
+casa/bom|a reforma do banheiro finalmente terminou
+casa/ruim|apareceu uma goteira no quarto
+transito/ruim|o ônibus estava lotado e quente
+transito/ruim|o pneu furou no meio da avenida
+transito/ruim|fiquei uma hora parado na marginal
+transito/bom|tirei minha carteira de motorista
+transito/neutro|estou esperando o metrô
+clima/ruim|esse calor está insuportável
+clima/bom|o céu está lindo hoje
+clima/ruim|não para de chover faz três dias
+clima/neutro|esfriou bastante de ontem para hoje
+lazer/ruim|não gostei do final da novela
+lazer/bom|a série que eu comecei é viciante
+lazer/neutro|vou ver um filme mais tarde
+lazer/bom|o show foi incrível
+lazer/neutro|estou jogando videogame
+esporte/ruim|levamos uma goleada no clássico
+esporte/bom|meu time foi campeão
+esporte/neutro|hoje tem futebol com os amigos
+esporte,saude/bom|corri dez quilômetros sem parar
+viagem/bom|a viagem para o nordeste foi maravilhosa
+viagem/ruim|cancelaram o meu voo
+viagem/neutro|estou arrumando as malas
+viagem/bom|vamos conhecer a serra no feriado
+festa/bom|a festa de ontem estava ótima
+festa/ruim|ninguém foi no meu aniversário
+festa/neutro|estou organizando o chá de bebê da minha irmã
+festa/bom|o vestido da noiva ficou lindo
+cansaco/ruim|não preguei o olho a noite inteira
+cansaco/ruim|estou acabado depois dessa semana
+cansaco/bom|dormi como uma pedra
+aparencia/bom|meu cabelo ficou ótimo
+aparencia/ruim|engordei e nada me serve
+aparencia/neutro|já sei o que vou vestir
+compras/bom|comprei um tênis novo
+compras/ruim|o sapato ficou apertado no pé
+compras/ruim|a encomenda chegou quebrada
+compras/neutro|preciso passar na farmácia
+sentimento/bom|hoje eu me senti muito bem
+sentimento/ruim|sinto um vazio por dentro
+sentimento/ruim|tenho chorado sem motivo
+sentimento/ruim|estou com frio na barriga
+sentimento/bom|estou em paz comigo
+problema/ruim|meu primo foi preso
+problema/ruim|clonaram o meu cartão
+problema/ruim|arrombaram o carro do vizinho
+problema/ruim|quase caí na escada
+sonho/neutro|meu sonho é abrir uma padaria
+sonho/neutro|um dia ainda vou morar no interior
+sonho/bom|finalmente realizei meu sonho
+crianca/bom|meu bebê deu o primeiro sorriso
+crianca/ruim|meu filho não para quieto
+crianca/neutro|levei as crianças para a escola
+crianca/ruim|a minha filha fez birra no mercado
+tecnologia/ruim|o celular não carrega mais
+tecnologia/ruim|a internet caiu de novo
+tecnologia/bom|consegui consertar o computador
+tecnologia/neutro|estou configurando a televisão nova
+pesquisa/neutro|benefícios do chá de camomila
+pesquisa/neutro|guerra do paraguai
+pesquisa/neutro|quem inventou a lâmpada
+pesquisa/neutro|capital da nova zelândia
+pesquisa/neutro|machado de assis
+pesquisa/neutro|como tirar mancha de vinho da roupa
+pesquisa/neutro|sintomas de dengue
+pesquisa/neutro|distância da terra até a lua

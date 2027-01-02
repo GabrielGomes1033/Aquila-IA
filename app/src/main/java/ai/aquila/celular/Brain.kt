@@ -32,13 +32,14 @@ class Reply(
     val habit: Habit? = null,
 )
 
-/** [fresh] ignora o que está salvo; [city] só vale para previsão do tempo; [chat] é conversa, sem pesquisa; [newCity] guarda a cidade se ela existir. */
-class Question(val text: String, val fresh: Boolean = false, val city: String? = null, val chat: Boolean = false, val newCity: Boolean = false)
+/** [fresh] ignora o que está salvo; [city] só vale para previsão do tempo; [chat] é conversa, sem pesquisa; [newCity] guarda a cidade se ela existir; [ready] é a fala para quando não há uma IA. */
+class Question(val text: String, val fresh: Boolean = false, val city: String? = null, val chat: Boolean = false, val newCity: Boolean = false, val ready: String? = null)
 
 class InstalledApp(val label: String, val packageName: String, val component: ComponentName)
 
 /** Decide o que fazer com cada pedido. Só o que a pessoa fala ou escreve no aplicativo chega aqui. */
 class Brain(private val context: Context, private val prefs: Prefs, private val reminders: Reminders, private val habits: Habits = Habits(context)) {
+    init { Mind.load(context) }
     private val talker = Talker(prefs::style)
     private var pending: String? = null
     private var pendingWeather: String? = null
@@ -52,11 +53,14 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
     /** A frase da conversa ou os números dos lembretes criados. */
     private var topicData = ""
 
+    /** O que se conversa agora. Só vale enquanto a conversa não muda para uma ação ou pesquisa. */
+    private var thread: Conversation.Thread? = null
+
     private fun about(topic: Topic, data: String = "") { this.topic = topic; topicData = data }
 
     /** O que falta responder e o assunto atual, para quando o Android recria a tela. */
     var state: Array<String?>
-        get() = arrayOf(pending, pendingWeather, lastQuestion?.text, lastQuestion?.city, offer, topic?.name, topicData)
+        get() = arrayOf(pending, pendingWeather, lastQuestion?.text, lastQuestion?.city, offer, topic?.name, topicData, thread?.save())
         set(value) {
             pending = value[0]
             pendingWeather = value[1]
@@ -64,6 +68,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
             offer = value.getOrNull(4)
             topic = Topic.entries.find { it.name == value.getOrNull(5) }
             topicData = value.getOrNull(6).orEmpty()
+            thread = Conversation.Thread.load(value.getOrNull(7))
         }
 
     fun answer(input: String, now: LocalDateTime = LocalDateTime.now()): Reply {
@@ -77,6 +82,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         val before = topic
         val data = topicData
         topic = null
+        if (before != Topic.CHAT) thread = null
         if (offered != null && (YES.matches(short) || SEARCH.containsMatchIn(offered) && AGAIN.matches(short))) return answer(offered, now)
         val idle = waiting == null && weather == null
         if (idle && before != null) followUp(input, short, before, data, now)?.let { return it }
@@ -102,7 +108,14 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
                     else "I didn't get that. ${example(command.missing, lang)} To give up, say \"cancel\".", lang, asks = true)
             }
         }
-        val lang = detectLang(input, prefs.lang)
+        // no meio de uma conversa em português, o "a" de "foi de 3 a 0" não é inglês
+        val lang = detectLang(if (thread != null) input.replace(Regex("(?i)\\ba\\b"), "") else input, if (thread != null) Lang.PT else prefs.lang)
+        if (direct is Command.Greet && direct.kind == Courtesy.HOW_ARE_YOU && before == Topic.CHAT && '?' !in input && Talk.courtesy(data).let { it == Courtesy.HOW_ARE_YOU || it == Courtesy.DAY }) {
+            // ela perguntou "e você?": "tudo bem também" é a resposta
+            about(Topic.CHAT)
+            thread = Conversation.Thread(Theme.LIGHT)
+            return Reply(if (lang == Lang.PT) "Que bom! O que você anda fazendo de bom?" else "Glad to hear it! What have you been up to?", lang)
+        }
         if (direct != null) {
             // "obrigada" não encerra o assunto
             if (direct is Command.Greet && (direct.kind == Courtesy.THANKS || direct.kind == Courtesy.OK)) { topic = before; topicData = data }
@@ -118,7 +131,10 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
     private fun chat(text: String, lang: Lang): Reply {
         about(Topic.CHAT, text)
         SmallTalk.fixed(text, lang)?.let { return Reply(it, lang) }
-        return Reply("", lang, question = Question(text, chat = true))
+        if (lang != Lang.PT) return Reply("", lang, question = Question(text, chat = true))
+        val turn = Conversation.reply(text, thread)
+        thread = turn.thread
+        return Reply("", lang, question = Question(text, chat = true, ready = turn.text))
     }
 
     /** Um pedido dito de outro jeito. O que não é certeza vira uma oferta, e nada acontece antes do "sim". */
@@ -263,6 +279,8 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
             return ask(Question(last.text, fresh = true, city = last.city), detectLang(last.text, lang))
         }
         Weather.timeCity(input)?.let { return ask(Question(input, city = it), lang) }
+        // "está frio demais" é comentário; "está frio hoje" ainda pede a previsão
+        if (lang == Lang.PT && COMMENT.containsMatchIn(f) && SmallTalk.opens(input)) return chat(input, lang)
         if (Weather.matches(input)) {
             if (Weather.unclearDay(input)) return Reply(
                 if (lang == Lang.PT) "Não sei em que dia isso cai. Peça pela data, por exemplo \"vai chover no dia 5?\"." else "I don't know which day that is. Ask with a date, for example \"will it rain on Friday?\".", lang)
@@ -277,6 +295,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         if (search == null && UNDO.matches(f)) return Reply(if (lang == Lang.PT) "Não tenho nada para cancelar agora. Os lembretes ficam no menu." else "I have nothing to cancel right now. Reminders are in the menu.", lang)
         if (search == null && MORE.matches(f)) return Reply(if (lang == Lang.PT) "Mais o quê? Diga, por exemplo, \"conta uma piada\"." else "More of what? Say, for example, \"tell me a joke\".", lang)
         if (search != null) return ask(Question(input.substring(search.range.last + 1), fresh = true), lang)
+        if (lang == Lang.PT && (SmallTalk.opens(input) || thread != null && Conversation.continues(input) || Conversation.tells(input))) return chat(input, lang)
         return when (Sorter.kind(input, chatting)) {
             // conversa não vira o assunto do "pesquisa de novo"
             Kind.CHAT -> chat(input, lang)
@@ -307,7 +326,10 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
             is Command.PlayMusic, Command.PlayFavorite, is Command.Media -> about(Topic.MUSIC)
             is Command.Greet -> when (command.kind) {
                 Courtesy.JOKE -> about(Topic.JOKE)
-                Courtesy.SAD, Courtesy.TIRED, Courtesy.HAPPY, Courtesy.DAY, Courtesy.HOW_ARE_YOU -> about(Topic.CHAT, input)
+                Courtesy.SAD, Courtesy.TIRED, Courtesy.HAPPY, Courtesy.DAY, Courtesy.HOW_ARE_YOU -> {
+                    about(Topic.CHAT, input)
+                    thread = Conversation.Thread(when (command.kind) { Courtesy.SAD -> Theme.SAD; Courtesy.TIRED -> Theme.TIRED; Courtesy.HAPPY -> Theme.GOOD; else -> Theme.LIGHT })
+                }
                 else -> {}
             }
             else -> {}
@@ -584,6 +606,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
                 "(?: (?:isso|ele|esse|o|lembrete|alarme|timer|it|that|the|reminder))*\\s+)?(?:(?:para|pra|pro|to) (?=a?s |[oa] |\\D))?",
         )
         private val YES = Regex("(?:(?:sim|quero|pode(?: ser)?|claro|aceito|isso|bora|manda|coloca|toca|com certeza|por favor|yes|yeah|yep|sure|please|ok|okay|go ahead)(?: |$))+(?:sim|obrigad[oa]|aquila|thanks)?")
+        private val COMMENT = Regex("^(?:que|nossa|ai)\\b|\\bdemais$|\\bmuito (?:calor|frio)\\b")
         private val LOOSE = setOf("sim", "nao", "yes", "no", "nope")
         private val NEW_QUESTION = Regex("^(?:quem|qual|quais|quando|onde|quanto|quantos|quantas|por ?que|o que|como|me (?:diz|diga|fala|conta|explica)|who|what|when|where|how|why|which)\\b")
         private val AGAIN = Regex("(?:pesquis[ae]r?|procur[ae]r?|busc[ae]r?|busque|atualiz[ae]r?|search|refresh|look it up)(?: isso| this| it)?(?: de novo| novamente| outra vez| again)?")

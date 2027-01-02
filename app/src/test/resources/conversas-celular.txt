@@ -1,0 +1,126 @@
+# As falas do teste no celular em 2027-01-01 (0.14.6), em que cerca de metade das respostas não encaixava. Assunto trocado de propósito, sem aviso.
+o almoço estava delicioso|comida|boca|delicia|repetiu
+minha tia que fez|-
+era feijoada|-
+briguei com minha irmã|sinto muito|magoa|chato|dificil|brig
+foi por causa de dinheiro|doeu
+sinto falta dela|-
+minha filha vai casar|alegria
+é no mês que vem|-
+o vestido ficou lindo|(?s)^(?!.*lembrete)
+meu chefe não paga hora extra|trabalho|justo|situacao|cansa
+trabalhei até tarde ontem|trabalho|faz la
+tô pensando em procurar outro serviço|-
+meu primo foi preso|susto|sinto muito|pronto|situacao|imagino
+a família toda está abalada|-
+ninguém esperava isso|-
+comprei um tênis novo|compra|nova|boa
+ficou apertado no pé|raiva|chato|chateacao
+minha vó faz o melhor café do mundo|-
+passei a tarde com ela|(?s)^(?!.*passo)
+meu filho está com febre|(?s)^(?!.*bebe agua)
+já dei remédio|-
+choveu e molhou toda a roupa no varal|cabeca|casa|chatice
+tô sem ideia do que fazer no fim de semana|-
+meu sonho é abrir uma padaria|sonho|passo|querer
+falta dinheiro para começar|-
+o professor de matemática é muito legal|estud|interessante
+ele explica tudo com calma|-
+meu amigo mudou de cidade|amig|vazio|chato|amizades|conversar|legal
+a casa ficou vazia sem ele|-
+a vizinha me deu um pedaço de bolo|-
+hoje eu me senti muito bem|bom|feliz|daqui|saber|legal
+o ônibus estava lotado e quente|merece|estresse|paciencia
+quase caí na escada|situacao|susto|bem|sinto
+meu irmão não me devolveu o carro|familia|delicada|sente|incomoda
+tenho uma entrevista amanhã|-
+estou com frio na barriga|-
+a novela acabou ontem|-
+não gostei do final|(?s)^(?!.*desculpa por nao)
+
+# Outras conversas, escritas depois dos ajustes e antes de rodar. Primeira leitura sem corrigir nada.
+hoje acordei disposto|-
+fui caminhar na praia|-
+o mar estava calmo|-
+na volta meu chinelo arrebentou|-
+minha sobrinha vai se formar em direito|-
+ela estudou muito para isso|-
+meu sogro está internado|-
+os médicos acham que é pneumonia|-
+minha esposa está muito preocupada|-
+a máquina de lavar pifou|-
+o técnico cobrou um absurdo|-
+acho que compensa comprar outra|-
+estou vendo uma série de investigação|-
+ontem assisti três episódios|-
+meu cunhado me pediu dinheiro emprestado|-
+ele nunca paga|-
+o feijão que eu fiz ficou ótimo|-
+tô aprendendo a tocar violão|-
+meus dedos estão doendo|-
+
+# Terceiro grupo, escrito depois de três redes votarem e antes de rodar.
+bom dia, hoje é meu dia de folga|-
+vou aproveitar para arrumar o guarda-roupa|-
+achei um monte de roupa que não uso|-
+meu joelho voltou a doer|-
+o médico pediu uma ressonância|-
+só tem vaga para março|-
+meu neto fez três aninhos|-
+a festinha foi de dinossauro|-
+ele ganhou um monte de brinquedo|-
+o motoboy entregou o lanche errado|-
+liguei para reclamar e ninguém atendeu|-
+minha internet está uma lesma|-
+meu time joga hoje à noite|-
+tomara que ganhe|-
+minha mãe brigou comigo por bobagem|-
+ela anda muito estressada|-
+meu patrão liberou a gente mais cedo|-
+aproveitei e fui tomar sorvete|-
+sonhei com meu avô que já morreu|-
+ele gostava muito de pescar|-
+
+# As 20 inéditas do teste da 0.15.0 no celular.
+hoje o dia rendeu|-
+consegui terminar tudo antes do almoço|-
+minha cabeça está a mil|-
+tenho muita coisa para resolver|-
+minha comadre teve neném|-
+o parto foi tranquilo|-
+o fogão novo chegou amassado|-
+a loja disse que troca na semana que vem|(?s)^(?!.*falta muita)
+meu sobrinho quer ser jogador de futebol|-
+ele treina todo dia|(?s)^(?!.*(lista|compra))
+fiz uma sopa para o meu marido|-
+ele está resfriado|-
+estou com saudade da minha cidade|-
+faz dez anos que eu saí de lá|-
+o vizinho novo é muito educado|(?s)^(?!.*(ligacao|saudade|lembranca|de longe))
+ontem vi um acidente na avenida|-
+ninguém se machucou, graças a Deus|(?s)^(?!.*partido)
+meu celular está sem espaço|-
+comecei a juntar dinheiro para viajar|-
+quero conhecer o mar|-
+
+# Quinto grupo, escrito depois dos ajustes da 0.15.1 e antes de rodar.
+passei a manhã no cartório|-
+a fila estava enorme|-
+meu óculos sumiu|-
+achei ele dentro da geladeira|-
+minha tia vem passar o mês aqui|-
+ela fala pelos cotovelos|-
+estou fazendo um curso de confeitaria|-
+a professora é um doce|-
+meu carro não passou na vistoria|-
+vou ter que trocar os pneus|-
+meu filho tirou o aparelho dos dentes|-
+o sorriso dele ficou lindo|-
+ando sem paciência para nada|-
+acho que preciso de férias|-
+o porteiro do prédio se aposentou|-
+ele trabalhou lá trinta anos|-
+queria aprender a nadar|-
+tenho medo de água funda|-
+a feira hoje estava barata|-
+comprei manga e abacaxi|-

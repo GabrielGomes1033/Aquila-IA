@@ -23,7 +23,7 @@ object Sorter {
         Sign(6, "\\S .*\\b(?:o que (?:e|sao|causa|usar|visitar|significa|(?:eu )?(?:faco|posso [a-z]+r|[a-z]{2,}r))|quanto (?:custa|posso|devo|tempo)|como (?:se faz|faz|faco|(?:eu )?[a-z]{2,}r))\\b"),
         Sign(3, "^por ?que (?:eu )?(?:sempre |so )?(?:estou|to|sinto|fico|tenho)\\b"),
         Sign(7, "^(?:voce|vc) conhece (?!alguem\\b|algum\\b)"),
-        Sign(5, "\\b(?:expli(?:ca|que|car)|significa(?:do|m)?|(?:quero|queria|gostaria de|preciso|quer) (?:saber|aprender|entender|conhecer)|me ensina|" +
+        Sign(5, "(?<!\\bel[ea] )(?<!\\bel[ea]s )\\b(?:expli(?:ca|que|car)|significa(?:do|m)?|(?:quero|queria|gostaria de|preciso|quer) (?:saber|aprender(?! a (?:nadar|dirigir|dancar|cantar|tocar|falar|ler|andar|desenhar|pintar|costurar|cozinhar)\\b)|entender|conhecer (?:mais|melhor|sobre|tudo|a historia|a vida))|me ensina|" +
             "(?:fala|fale|conta|conte|diz|diga|falar) (?:mais |tudo |um pouco )?(?:sobre|d[ao]s?|se|$QUESTION)|(?:conta|conte) (?:a|uma) historia d[aeo]s?|explain|tell me about|i want to (?:know|learn))\\b"),
         Sign(4, "\\b(?:noticias?|precos?|cotacao|receitas? (?:de|d[ao]|com|para)|capital d[aeo]|populacao|sinonimos?|beneficios|sintomas|diferencas? entre|definicao|biografia|historia d[aeo]s?|origem d[aeo]|causas? d[aeo]|" +
             "placar|melhores .* d[eo] \\d{4}|news|price of|recipe|symptoms|history of|capital of)\\b"),
@@ -53,7 +53,7 @@ object Sorter {
         Sign(7, "\\bnao (?:foi|era|e) (?:isso|isto|bem isso)\\b|\\b(?:nao entendeu|entendeu errado|voce errou|esta errada|ta errada|(?:ta|esta) (?:me )?(?:ouvindo|escutando)|nao entendi|como assim|nao gostei|gostei)\\b|^repet[ei]\\w*\\b|^(?:voce )?(?:ta|esta) ai\\b"),
         // reações
         Sign(5, "^(?:que (?!dia (?:e|foi|era|sera|cai|caiu|vai|d[aeo]|comeca|comecou|termina|tem)\\b|ano\\b|horas?\\b|mes\\b|pais\\b|tipo\\b|idade\\b|animal\\b|cidade\\b|planeta\\b|significa\\b|e\\b)[^?]*$|(?:ai|nossa|eita|poxa|caramba|droga|affe|credo|uau|puxa|bora|vamos)\\b)"),
-        Sign(5, "^(?:k{3,}|(?:ha){2,}|(?:rs){2,}|(?:he){2,})|^(?:muito |bem )?(?:bom|boa|legal|massa)(?: (?:pergunta|ideia|demais|mesmo))?$|^(?:ninguem|todo mundo)\\b"),
+        Sign(5, "^(?:k{3,}|(?:ha){2,}|(?:rs){2,}|(?:he){2,})|^(?:muito |bem )?(?:bom|boa|legal|massa)(?: (?:pergunta|ideia|demais|mesmo))?$|^(?:ninguem|todo mundo|tomara|espero que|quem dera)\\b"),
         Sign(8, "^(?:e )?(?:quando|a?onde|quem|qual|como|quanto)\\s*\\??$"),
         Sign(7, "^(?:pode ser|por ?que|serio|talvez|claro|isso(?: mesmo| ai)?|exato|verdade|hoje nao|tanto faz|sei la|nem sei|ta|sim|nao|depende|mais ou menos|e mesmo|eu tambem|com certeza|maybe|really)\\s*\\??$|^(?:sim|nao|serio|claro)[, ]"),
         // uma afirmação, e não uma pergunta
@@ -70,6 +70,9 @@ object Sorter {
 
     /** Só um assunto, como "Albert Einstein" ou "benefícios do chá verde". */
     private fun topic(f: String) = '?' !in f && f.split(' ').size <= 6 && !SELF.containsMatchIn(f) && !NOT_TOPIC.containsMatchIn(f)
+
+    /** Tem um sinal de pesquisa. "porque" junto e "por causa", no começo, são uma explicação da pessoa. */
+    fun asksFor(f: String) = !f.startsWith("porque ") && !f.startsWith("por causa ") && SEARCH.any { it.points > 1 && it.regex.containsMatchIn(f) }
 
     /** [chatting]: a frase anterior já era conversa. */
     fun kind(text: String, chatting: Boolean = false): Kind {

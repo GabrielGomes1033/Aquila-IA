@@ -12,7 +12,8 @@ enum class Lang { PT, EN }
 private val EN_WORDS = ("open launch play remind reminder set wake the what what's my at in on to and pause next previous resume " +
     "stop tomorrow today tonight alarm timer music song minutes hours hour minute every please show list help day time for me up").split(" ").toSet()
 private val PT_WORDS = ("abre abra abrir toca toque tocar me lembra lembre lembrete lembretes o os as um uma de do da em no na que " +
-    "pausa proxima amanha hoje alarme musica minutos horas hora minuto todo toda quais meus ajuda dia para pra daqui coloca cria acorda").split(" ").toSet()
+    "pausa proxima amanha hoje alarme musica minutos horas hora minuto todo toda quais meus ajuda dia para pra daqui coloca cria acorda " +
+    "meu minha eu nao foi vai ele ela voce estou time").split(" ").toSet()
 
 /** Idioma do pedido; no empate vale [default]. */
 fun detectLang(text: String, default: Lang): Lang {
