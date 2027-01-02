@@ -30,9 +30,9 @@ Documento de transferência de contexto para qualquer IA ou pessoa que assuma o 
 | Público-alvo | Falantes de português do Brasil; o inglês é atendido em parte. A declaração sugerida para a loja é 18 anos ou mais |
 | Tecnologias | Kotlin, Android Views (sem Compose), SQLite, espeak-ng (C, via NDK), ONNX Runtime, LiteRT-LM, libkiwix |
 | Plataforma | Android 8.0 ou mais novo (minSdk 26, targetSdk 36), só arm64-v8a |
-| Versão atual | 0.17.0 (versionCode 34), testada e instalada no celular em 2027-01-02; o dono autorizou salvar e enviar |
-| Branch atual | `fix/conversa-vs-pesquisa`, igual a `main`. O código da 0.17.0 está na tag `v0.17.0`. A 0.14.6 e a 0.15.0 não têm commit próprio: estão na `v0.15.1` |
-| Repositório público | endereço em `loja.properties`, campo `codigo`. A 0.17.0 é o commit "AQUILA 0.17.0", com a mesma árvore de arquivos da tag `v0.17.0` |
+| Versão atual | 0.17.1 (versionCode 35), testada, instalada no celular e aprovada pelo dono em 2027-01-02 |
+| Branch atual | `fix/conversa-vs-pesquisa`, igual a `main`. O código da 0.17.1 está na tag `v0.17.1`. A 0.14.6 e a 0.15.0 não têm commit próprio: estão na `v0.15.1` |
+| Repositório público | endereço em `loja.properties`, campo `codigo`. A 0.17.1 é o commit "AQUILA 0.17.1", com a mesma árvore de arquivos da tag `v0.17.1` |
 | Licença | GPL-3.0, exigida pela `libkiwix` |
 | Última auditoria | 2026-12-31 |
 
@@ -197,6 +197,7 @@ Executados de novo na auditoria, em `b219cbe`, sem reaproveitar resultados anter
 | pessoal | 141 | 141 | 0 | 0 |
 
 - As duas edições compartilham 126 testes. Só da loja: `FactsTest` (4), `StoreTest` (5) e `StoreImages` (2, que geram imagens). Só da pessoal: `AnswersTest` (15).
+- **0.17.1 (2027-01-02):** loja 169 testes, 168 aprovados e 1 ignorado; pessoal 159 aprovados. Lint da loja: 0 erros e 24 avisos. As 266 perguntas deram respostas idênticas.
 - **0.17.0 (2027-01-02):** loja 166 testes, 165 aprovados e 1 ignorado; pessoal 157 aprovados. Lint da loja: 0 erros e 24 avisos. As 266 perguntas deram respostas idênticas. Depois disso só o título da janela mudou, e os testes da loja foram repetidos.
 - **0.16.0 (2027-01-01):** loja 163 testes, 162 aprovados e 1 ignorado; pessoal 154 aprovados. Lint da loja: 0 erros e 24 avisos. As 266 perguntas deram respostas idênticas.
 - **0.15.1 (2027-01-01):** loja 162 testes, 161 aprovados e 1 ignorado; pessoal 153 aprovados. Lint da loja: 0 erros e 24 avisos. As 266 perguntas deram respostas idênticas. A conversa do celular é repetida 15 vezes, porque as falas são sorteadas.
@@ -296,7 +297,7 @@ Não desfaça estas soluções sem um motivo comprovado. Os caminhos curtos são
 - **Por quê:** a rede só melhora com frases reais (A13). A ideia de guardar o uso e a nota da pessoa veio do OpenJarvis (Apache 2.0); **nenhum código dele foi copiado**.
 - **Como:** só a última resposta da AQUILA tem o botão. Ele pergunta o que a pessoa queria (`Want`: CHAT, QUESTION, ACTION, REPLY) e `Misses` guarda a frase, a anterior, a resposta e a hora, até 300. Sem o toque, nada é guardado.
 - **Como sai do celular:** só por "Compartilhar", no menu, depois de um aviso sobre dados pessoais. Cada linha é `queria|antes|frase|resposta`.
-- **No celular:** marcar, cancelar, ver, apagar e abrir o compartilhamento funcionaram, e a marca continua depois de girar a tela e de reabrir o app; **nada foi enviado**. O título longo aparecia cortado e foi encurtado: título de janela do Android só mostra duas linhas. O da denúncia (`report_title`) também é longo e deve sofrer o mesmo corte: conferir.
+- **No celular:** marcar, cancelar, ver, apagar e abrir o compartilhamento funcionaram, e a marca continua depois de girar a tela e de reabrir o app; **nada foi enviado**. O título longo aparecia cortado e foi encurtado: título de janela do Android só mostra duas linhas. O da denúncia tinha o mesmo problema; na 0.17.1 virou título curto mais explicação (`report_help`), conferido em imagem com letra grande e deitado. No celular não dá para ver sem o modelo de IA baixado.
 - **Ainda não faz:** não muda a resposta na hora nem treina no celular. As frases entram no treino à mão, e **não podem ir ao repositório público sem autorização do dono**.
 
 ### A13. De quem é a notícia, e alívio (0.16.0)
@@ -407,13 +408,14 @@ O histórico resolvido também está aqui, para que as tentativas ruins não se 
 - RESOLVIDO na 0.14.1: o `README.md` separa as duas edições, e `scripts/copia-publica.ps1` atualiza a cópia pública que já existe. O script foi testado só em clones descartáveis.
 - `AQUILA-celular.apk`, na raiz e fora do Git, é de 2026-12-30 às 08:25. **Não é a 0.14.0.** Compile antes de usar a edição pessoal.
 
-#### P25. Lembretes perdidos depois de "Forçar parada": ALTO, ABERTO
-- **O que é:** o Android cancela os alarmes de um aplicativo parado à força. `RescheduleReceiver` só remarca ao reiniciar o celular, ao atualizar o app ou ao mudar a hora; **abrir a AQUILA não remarca**.
-- **Como apareceu:** lendo o código, depois de um `am force-stop` no teste da 0.17.0. Não foi reproduzido com um lembrete de verdade. O dono não tinha alarmes marcados.
-- **Correção proposta:** chamar `rescheduleAll()` ao abrir o app, com teste.
-- **Nos testes no celular:** não use `am force-stop`; se usar, reinstale com `adb install -r`, que remarca.
-
 ### Problemas resolvidos
+
+#### P25. Lembretes perdidos depois de "Forçar parada", no Android 8 a 14: MÉDIO, RESOLVIDO (0.17.1)
+- **O que é:** o Android cancela os alarmes de um aplicativo parado à força. Até o Android 14, nada avisa o app ao reabrir, e os lembretes só voltavam ao reiniciar o celular ou atualizar.
+- **Solução:** `MainActivity.onCreate` chama `Reminders.rescheduleEveryone`, antes do PIN e para todos os perfis.
+- **Correção de um engano:** a 0.17.0 registrou isto como falha geral, só pela leitura do código. Medido no celular do dono (Android 16), **a 0.17.0 já recuperava o lembrete**: desde o Android 15 o sistema entrega `BOOT_COMPLETED` quando o app sai da parada forçada.
+- **Validação:** testes automatizados, que simulam o cancelamento. **Em um celular com Android 14 ou anterior: NÃO VERIFICADO.**
+- **Nos testes no celular:** `am force-stop` desmarca os lembretes do dono até o app ser reaberto. Reabra sempre.
 
 #### P01. Voz rouca e frases mudas: ALTO, RESOLVIDO (0.12.1)
 - **Sintomas:** voz rouca só no celular; uma frase em seis saía muda.
@@ -798,3 +800,4 @@ As versões sem commit próprio entraram no commit da versão seguinte indicada.
 | 2027-01-01 | 0.15.1, tag `v0.15.1` | erros do teste da 0.15.0 no celular; trava para não comemorar dor | `Conversation`, `Mind`, `Sorter`, `SmallTalk`, `treino/` | loja 161 aprovados e 1 ignorado; pessoal 153; 266 perguntas sem mudança; testada e aprovada no celular |
 | 2027-01-01 | 0.16.0, tag `v0.16.0` | sabe de quem é a notícia; percebe alívio; cinco redes votando | `Conversation`, `Mind`, `SmallTalk`, `treino/`, `de-quem.txt` | loja 162 aprovados e 1 ignorado; pessoal 154; 266 perguntas sem mudança; testada e aprovada no celular |
 | 2027-01-02 | 0.17.0, tag `v0.17.0` | botão "Não era isso", com lista, apagar e compartilhar | `Misses`, `Database`, `MainActivity`, `MenuActivity`, `AppTest` | loja 165 aprovados e 1 ignorado; pessoal 157; 266 perguntas sem mudança; testada no celular |
+| 2027-01-02 | 0.17.1, tag `v0.17.1` | P25; aviso inteiro na janela de denúncia | `Reminders`, `MainActivity`, `AppTest`, `StoreTest` | loja 168 aprovados e 1 ignorado; pessoal 159; 266 perguntas sem mudança; instalada no celular |

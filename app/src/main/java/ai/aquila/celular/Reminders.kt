@@ -144,6 +144,9 @@ class Reminders(context: Context, private val user: Int = Profiles.active(contex
         private const val CHANNEL = "reminders"
         private const val RANGE = 1_000_000
 
+        /** De todos os perfis. Um que já passou da hora avisa em seguida. */
+        fun rescheduleEveryone(context: Context) = Profiles(context).all().map { it.id }.ifEmpty { listOf(1) }.forEach { Reminders(context, it).rescheduleAll() }
+
         /** "A cada 8 horas" são três horários guardados à parte, mas para a pessoa é um lembrete só. */
         fun together(all: List<Reminder>): List<List<Reminder>> = all.groupBy { if (it.days.isEmpty()) it.id else it.text to it.days }.values.toList()
     }
@@ -153,11 +156,11 @@ class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) = Reminders(context, intent.getIntExtra("user", 1)).fire(intent.getLongExtra("id", -1))
 }
 
-/** O Android esquece os alarmes ao reiniciar e ao atualizar o aplicativo. */
+/** O Android esquece os alarmes ao reiniciar e ao atualizar o aplicativo. Depois de "Forçar parada", quem remarca é a [MainActivity]. */
 class RescheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in ACTIONS) return
-        Profiles(context).all().map { it.id }.ifEmpty { listOf(1) }.forEach { Reminders(context, it).rescheduleAll() }
+        Reminders.rescheduleEveryone(context)
     }
 
     private companion object {

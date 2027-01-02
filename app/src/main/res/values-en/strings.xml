@@ -134,7 +134,8 @@
     <string name="about_contact">\nContact: %1$s</string>
     <string name="source_code">Source code</string>
     <string name="report">⚑ Report answer</string>
-    <string name="report_title">What is wrong? The question and the answer will be sent to the AQUILA team, without identifying you.</string>
+    <string name="report_title">What is wrong?</string>
+    <string name="report_help">The question and the answer will be sent to the AQUILA team, without identifying you.</string>
     <string name="report_send">Send</string>
     <string name="report_hidden">Thank you. The answer was reported and hidden.</string>
     <string name="report_failed">I couldn\'t send the report. Check the internet and try again.</string>

@@ -82,6 +82,8 @@ class MainActivity : Activity(), Voice.Events {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // "Forçar parada" cancela os alarmes, e o Android não avisa. Vem antes do PIN porque vale para todos os perfis
+        if (savedInstanceState == null) Reminders.rescheduleEveryone(this)
         if (Session.user == null) {
             // um perfil só e sem PIN: não há o que perguntar
             val only = Profiles(this).all().singleOrNull()?.takeIf { !it.hasPin }
@@ -515,7 +517,14 @@ class MainActivity : Activity(), Voice.Events {
         if (dialog?.isShowing == true) return
         val reasons = resources.getStringArray(R.array.report_reasons)
         var chosen = 0
-        dialog = AlertDialog.Builder(this).setTitle(R.string.report_title)
+        // o título comum do Android corta o texto na segunda linha, e este aviso precisa aparecer inteiro
+        val head = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(20), dp(24), dp(4))
+            addView(label(getString(R.string.report_title), 20f, bold = true))
+            addView(label(getString(R.string.report_help), 15f))
+        }
+        dialog = AlertDialog.Builder(this).setCustomTitle(head)
             .setSingleChoiceItems(reasons, 0) { _, i -> chosen = i }
             .setPositiveButton(R.string.report_send) { _, _ ->
                 Thread {

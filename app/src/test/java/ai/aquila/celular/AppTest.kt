@@ -139,6 +139,41 @@ class AppTest {
         assertEquals(1, alarms.scheduledAlarms.size)
     }
 
+    @Test fun openingRestoresWhatForceStopCancelled() {
+        val manager = app.getSystemService(AlarmManager::class.java)
+        val ana = Profiles(app).create("Ana", "12345"); val bia = Profiles(app).create("Bia", null)
+        val real = LocalDateTime.now()
+        Reminders(app, ana.id).add("Da Ana", real.plusDays(1), emptySet())
+        Reminders(app, bia.id).add("Da Bia", real.plusDays(2), setOf(DayOfWeek.MONDAY))
+        val before = shadowOf(manager).scheduledAlarms.map { it.triggerAtMs }.sorted()
+        assertEquals(2, before.size)
+        shadowOf(manager).scheduledAlarms.toList().forEach { manager.cancel(it.operation!!) }
+        Session.reset(null)
+        val main = Robolectric.buildActivity(MainActivity::class.java).create().get()
+        assertEquals("ainda pede o PIN", LoginActivity::class.java.name, shadowOf(main).nextStartedActivity.component!!.className)
+        assertEquals("os de todos, na mesma hora", before, shadowOf(manager).scheduledAlarms.map { it.triggerAtMs }.sorted())
+        Session.reset(null)
+        Robolectric.buildActivity(MainActivity::class.java).create()
+        assertEquals("abrir de novo não repete", before, shadowOf(manager).scheduledAlarms.map { it.triggerAtMs }.sorted())
+    }
+
+    @Test fun openingShowsALateReminderOnce() {
+        val reminders = Reminders(app)
+        val real = LocalDateTime.now()
+        reminders.add("Atrasado", real.minusHours(1), emptySet())
+        val daily = reminders.add("Todo dia", real.minusHours(2), DayOfWeek.entries.toSet())
+        repeat(2) {
+            Robolectric.buildActivity(MainActivity::class.java).setup()
+            // o que já passou da hora o Android entrega logo
+            shadowOf(app.getSystemService(AlarmManager::class.java)).scheduledAlarms.filter { it.triggerAtMs <= System.currentTimeMillis() }.forEach { it.operation!!.send() }
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        assertEquals(setOf("Atrasado", "Todo dia"), shadowOf(app.getSystemService(NotificationManager::class.java)).allNotifications.map { it.extras.getString("android.title") }.toSet())
+        assertEquals(2, shadowOf(app.getSystemService(NotificationManager::class.java)).allNotifications.size)
+        assertEquals(daily.id, reminders.all().single().id)
+        assertTrue(reminders.all().single().at > real)
+    }
+
     @Test fun screens() {
         val main = Robolectric.buildActivity(MainActivity::class.java).setup()
         val root = main.get().findViewById<ViewGroup>(android.R.id.content)

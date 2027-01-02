@@ -136,7 +136,8 @@
     <string name="about_contact">\nContato: %1$s</string>
     <string name="source_code">Código-fonte</string>
     <string name="report">⚑ Denunciar resposta</string>
-    <string name="report_title">O que há de errado? A pergunta e a resposta serão enviadas para a equipe da AQUILA, sem identificar você.</string>
+    <string name="report_title">O que há de errado?</string>
+    <string name="report_help">A pergunta e a resposta serão enviadas para a equipe da AQUILA, sem identificar você.</string>
     <string name="report_send">Enviar</string>
     <string name="report_hidden">Obrigado. A resposta foi denunciada e escondida.</string>
     <string name="report_failed">Não consegui enviar a denúncia. Confira a internet e tente de novo.</string>

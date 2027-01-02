@@ -13,6 +13,8 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowAlertDialog
 import java.io.IOException
 import java.time.LocalDateTime
 
@@ -77,6 +79,36 @@ class StoreTest {
         assertTrue(Report(web, "https://f.example", listOf("a", "b", "c")).send("Sexual", "p?", "r&r"))
         assertEquals("https://f.example?a=Sexual&b=p%3F&c=r%26r", sent)
         assertFalse(Report(Http { _, _, _ -> throw IOException() }, "https://f.example", listOf("a", "b", "c")).send("x", "y", "z"))
+    }
+
+    /** O aviso do que será enviado aparece inteiro, em pé, deitado e com letra grande. */
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test fun reportExplainsWhatIsSent() {
+        Prefs(app).learn = true // sem as boas-vindas na frente
+        for ((name, qualifiers, font) in listOf(Triple("normal", "w360dp-h772dp-port", 1f), Triple("grande", "w360dp-h772dp-port", 1.5f), Triple("deitado", "w772dp-h360dp-land", 1f))) {
+            RuntimeEnvironment.setQualifiers("pt-rBR-$qualifiers-320dpi")
+            RuntimeEnvironment.setFontScale(font)
+            val state = android.os.Bundle().apply {
+                putParcelableArrayList("messages", arrayListOf(android.os.Bundle().apply {
+                    putString("text", "Paris."); putString("about", "capital da França"); putStringArray("titles", emptyArray()); putStringArray("urls", emptyArray())
+                }))
+            }
+            val main = Robolectric.buildActivity(MainActivity::class.java).create(state).start().resume().visible().get()
+            views(main.findViewById(android.R.id.content)).first { (it as? TextView)?.text == app.getString(R.string.report) }.performClick()
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            val dialog = ShadowAlertDialog.getLatestAlertDialog()
+            val root = dialog.window!!.decorView
+            java.io.File("build/telas").mkdirs()
+            val picture = android.graphics.Bitmap.createBitmap(root.width, root.height, android.graphics.Bitmap.Config.ARGB_8888).also { root.draw(android.graphics.Canvas(it)) }
+            java.io.File("build/telas/denuncia-$name.png").outputStream().use { picture.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            for (id in listOf(R.string.report_title, R.string.report_help)) {
+                val line = views(root).filterIsInstance<TextView>().first { it.text.toString() == app.getString(id) }
+                assertTrue("$name: cortado", line.layout.height <= line.height && (0 until line.lineCount).all { line.layout.getEllipsisCount(it) == 0 })
+            }
+            assertTrue("$name: motivos", dialog.listView.height >= 48 * main.resources.displayMetrics.density)
+            dialog.dismiss()
+        }
+        RuntimeEnvironment.setFontScale(1f)
     }
 
     @Test fun permissionsAndMenu() {
