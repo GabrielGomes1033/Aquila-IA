@@ -141,6 +141,7 @@ No menu, baixe por Wi-Fi o modelo (Gemma 4 E2B, 2,5 GB) e uma Wikipédia em port
 - "Toca algo que eu gosto" escolhe entre as suas músicas; "o que você sabe sobre mim" mostra o resumo.
 - Fica só no celular, por até 180 dias. O menu mostra tudo, apaga um a um ou tudo, e desliga o aprendizado.
 - Não é treino de modelo: é uma contagem no banco local.
+- "Lembra que eu não como carne" guarda o que você contar, e "o que eu não como?" responde. "Esquece que..." apaga. Só guarda quando você pede.
 - "Não era isso", embaixo da última resposta, guarda a frase que ela entendeu mal. A lista fica no menu e só sai do celular
   se você tocar em **Compartilhar**. Serve para treinar as próximas versões.
 

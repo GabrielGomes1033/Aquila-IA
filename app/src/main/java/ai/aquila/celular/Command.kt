@@ -37,6 +37,9 @@ sealed interface Command {
     /** "toca algo que eu gosto" */
     data object PlayFavorite : Command
     data object TellHabits : Command
+    /** "lembra que eu não como carne" */
+    data class Remember(val text: String) : Command
+    data class Forget(val text: String) : Command
     data object ListReminders : Command
     /** "que horas eu tenho que acordar?" */
     data object NextAlarm : Command
@@ -65,6 +68,11 @@ class CommandParser(private val now: LocalDateTime) {
         // o cumprimento na frente não muda o pedido que vem depois
         val text = clean(Talk.withoutGreeting(whole))
         val f = fold(text)
+        if (!URGENT.containsMatchIn(f)) {
+            Memory.saying(if ('?' in input) "$text?" else text, now)?.let { return Command.Remember(it) }
+            // sozinho, "esquece" é um "deixa para lá", e sairia de [text] como um cumprimento
+            (Memory.forgetting(whole) ?: Memory.forgetting(text))?.let { return Command.Forget(it) }
+        }
         return when {
             LIST_REMINDERS.containsMatchIn(f) -> Command.ListReminders
             REMINDER.find(f) != null -> reminder(text.substring(REMINDER.find(f)!!.range.last + 1))
@@ -240,7 +248,7 @@ class CommandParser(private val now: LocalDateTime) {
         val DATE = Regex("(?:que dia (?:da semana )?e hoje|hoje e que dia|qual (?:e )?a data(?: de hoje)?|what day is (?:it|today)(?: today)?|what(?:'?s| is) (?:the|today'?s) date(?: today)?)")
         val HELP = Regex("(?:ajuda|help|o que (?:voce )?(?:sabe|pode|consegue)(?: fazer)?|what can you do)")
 
-        val HABITS = Regex("(?:o que|que) (?:voce )?(?:sabe|aprendeu|anotou) (?:sobre|de) mim|(?:quais (?:sao )?)?(?:os )?meus gostos|what (?:do you know|have you learned) about me")
+        val HABITS = Regex("(?:o que|que) (?:(?:voce|vc) )?(?:(?:ja )?(?:sabe|aprendeu|anotou|guardou|lembra)) (?:sobre|de) mim|(?:o que|que) (?:e que )?eu (?:te |ja te )?(?:contei|falei|disse|pedi)(?: (?:para|pra) (?:voce )?(?:guardar|lembrar|gravar))?|(?:quais (?:sao )?)?(?:os )?meus gostos|what (?:do you (?:know|remember)|have you learned) about me")
         val FAVORITE = Regex("(?:toca|toque|tocar|bota|coloca|poe|play|quero ouvir)(?: (?:alguma coisa|algo|uma musica|musica|musicas|something|music|songs?))?" +
             " (?:(?:de )?que eu (?:gosto|gosta|curto|costumo ouvir)|(?:that )?i (?:like|love)|do meu gosto)")
 

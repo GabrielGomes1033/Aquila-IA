@@ -33,12 +33,14 @@ class Reply(
 )
 
 /** [fresh] ignora o que está salvo; [city] só vale para previsão do tempo; [chat] é conversa, sem pesquisa; [newCity] guarda a cidade se ela existir; [ready] é a fala para quando não há uma IA. */
-class Question(val text: String, val fresh: Boolean = false, val city: String? = null, val chat: Boolean = false, val newCity: Boolean = false, val ready: String? = null)
+class Question(val text: String, val fresh: Boolean = false, val city: String? = null, val chat: Boolean = false, val newCity: Boolean = false, val ready: String? = null,
+    /** Uma lembrança que ajuda, mostrada depois da resposta. Não vai para nenhum serviço. */
+    val aside: String? = null)
 
 class InstalledApp(val label: String, val packageName: String, val component: ComponentName)
 
 /** Decide o que fazer com cada pedido. Só o que a pessoa fala ou escreve no aplicativo chega aqui. */
-class Brain(private val context: Context, private val prefs: Prefs, private val reminders: Reminders, private val habits: Habits = Habits(context)) {
+class Brain(private val context: Context, private val prefs: Prefs, private val reminders: Reminders, private val habits: Habits = Habits(context), private val notes: Notes = Notes(context)) {
     init { Mind.load(context) }
     private val talker = Talker(prefs::style)
     private var pending: String? = null
@@ -47,7 +49,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
     /** O que a AQUILA acabou de oferecer, como um pedido: "sim" aceita. */
     private var offer: String? = null
 
-    private enum class Topic { CHAT, JOKE, SEARCH, WEATHER, REMINDER, CLOCK, MUSIC }
+    private enum class Topic { CHAT, JOKE, SEARCH, WEATHER, REMINDER, CLOCK, MUSIC, NOTE }
     /** Do que se falou por último, para entender "outra", "cancela" e "e no domingo?". */
     private var topic: Topic? = null
     /** A frase da conversa ou os números dos lembretes criados. */
@@ -121,6 +123,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
             if (direct is Command.Greet && (direct.kind == Courtesy.THANKS || direct.kind == Courtesy.OK)) { topic = before; topicData = data }
             return run(direct, input, lang, now)
         }
+        recall(input, lang)?.let { return it }
         Calc.solve(Talk.withoutGreeting(input), lang)?.let { return Reply(it, lang) }
         // só guarda a cidade depois que a previsão confirmar que ela existe
         if (weather != null && !changesSubject(input)) return ask(Question(weather, city = Weather.cleanCity(input), newCity = true), detectLang(weather, prefs.lang))
@@ -128,13 +131,26 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         return question(input.trim(), lang, before == Topic.CHAT)
     }
 
+    /** Responde com o que a pessoa contou, antes de pensar em pesquisar. */
+    private fun recall(input: String, lang: Lang): Reply? {
+        val asked = Talk.withoutGreeting(input)
+        val found = Memory.recall(asked, notes.all()).ifEmpty {
+            return if (!Memory.untold(asked)) null else Reply("Você ainda não me contou isso. Se quiser, diga \"lembra que...\" e eu guardo só neste celular.", lang)
+        }
+        about(Topic.NOTE, found.singleOrNull()?.id?.toString().orEmpty())
+        return Reply((if (lang == Lang.PT) "Você me contou: " else "You told me: ") + found.joinToString("; ") { "\"${it.text}\"" } + ".", lang)
+    }
+
     private fun chat(text: String, lang: Lang): Reply {
         about(Topic.CHAT, text)
         SmallTalk.fixed(text, lang)?.let { return Reply(it, lang) }
-        if (lang != Lang.PT) return Reply("", lang, question = Question(text, chat = true))
+        val known = notes.all()
+        val aside = Memory.aside(text, known)
+        if (lang != Lang.PT) return Reply("", lang, question = Question(text, chat = true, aside = aside))
+        val before = thread?.who
         val turn = Conversation.reply(text, thread)
         thread = turn.thread
-        return Reply("", lang, question = Question(text, chat = true, ready = turn.text))
+        return Reply("", lang, question = Question(text, chat = true, ready = if (turn.thread?.who == before) turn.text else Memory.named(turn.text, turn.thread?.who, known), aside = aside))
     }
 
     /** Um pedido dito de outro jeito. O que não é certeza vira uma oferta, e nada acontece antes do "sim". */
@@ -174,6 +190,12 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         val last = lastQuestion
         if (REPEAT.matches(f) && last != null && (topic == Topic.SEARCH || topic == Topic.WEATHER)) return ask(Question(last.text, city = last.city), detectLang(last.text, lang))
         when (topic) {
+            Topic.NOTE -> {
+                if (!UNDO.matches(f) && !FORGET.matches(f)) return null
+                val note = notes.all().find { it.id == data.toLongOrNull() } ?: return null
+                notes.delete(note.id)
+                return Reply(if (pt) "Esqueci: \"${note.text}\"." else "Forgotten: \"${note.text}\".", lang)
+            }
             Topic.REMINDER, Topic.CLOCK -> {
                 val undo = UNDO.matches(f)
                 val rest = CHANGE.find(fold(input))!!.let { input.substring(it.range.last + 1) }.trim(' ', '.', '!', '?')
@@ -284,6 +306,8 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         if (Weather.matches(input)) {
             if (Weather.unclearDay(input)) return Reply(
                 if (lang == Lang.PT) "Não sei em que dia isso cai. Peça pela data, por exemplo \"vai chover no dia 5?\"." else "I don't know which day that is. Ask with a date, for example \"will it rain on Friday?\".", lang)
+            val home = if (Weather.cityIn(input) == null && prefs.city == null) Memory.home(notes.all()) else null
+            if (home != null) return ask(Question(input, city = home, newCity = true), lang)
             val city = Weather.cityIn(input) ?: prefs.city
             if (city == null) {
                 pendingWeather = input
@@ -299,7 +323,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         return when (Sorter.kind(input, chatting)) {
             // conversa não vira o assunto do "pesquisa de novo"
             Kind.CHAT -> chat(input, lang)
-            Kind.SEARCH -> ask(Question(input), lang)
+            Kind.SEARCH -> ask(Question(input, aside = Memory.aside(input, notes.all())), lang)
             Kind.UNSURE -> {
                 if (input.none(Char::isLetterOrDigit)) return Reply(if (lang == Lang.PT) "Não entendi. Pode repetir?" else "I didn't get that. Could you repeat?", lang)
                 offer = (if (lang == Lang.PT) "pesquisa " else "search ") + input
@@ -344,8 +368,15 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
                 else play(favorite, lang)
             }
             Command.TellHabits -> {
-                val all = habits.all().filter { it.times.size >= 2 }.take(6)
+                val all = if (prefs.learn) habits.all().filter { it.times.size >= 2 }.take(6) else emptyList()
+                val told = notes.all()
                 when {
+                    told.isNotEmpty() -> Reply(
+                        say("Você me contou:", "You told me:") + told.take(8).joinToString("") { "\n• ${it.text}" } + (if (told.size > 8) say("\nE mais ${told.size - 8}, no menu.", "\nAnd ${told.size - 8} more, in the menu.") else "") +
+                            (if (all.isEmpty()) "" else say("\nO que você mais pede:", "\nWhat you ask for most:") + all.joinToString("") { "\n• ${it.habit.label}, ${it.times.size}x" }) +
+                            say("\nIsso fica só neste celular. Para apagar, abra o menu.", "\nThis stays on this phone. To delete it, open the menu."),
+                        lang,
+                    )
                     !prefs.learn -> reply("O aprendizado está desligado no menu.", "Learning is turned off in the menu.")
                     all.isEmpty() -> reply("Ainda não aprendi nada. Anoto o que você abre, ouve e pede, só neste celular.", "I haven't learned anything yet. I note what you open, play and ask for, only on this phone.")
                     else -> Reply(
@@ -354,6 +385,19 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
                         lang,
                     )
                 }
+            }
+            is Command.Remember -> if (Memory.isSecret(command.text)) reply("Senhas e códigos eu prefiro não guardar, para a sua segurança. Use um gerenciador de senhas.", "I'd rather not keep passwords or codes, for your safety. Use a password manager.") else {
+                val old = notes.add(command.text, now)
+                // quem mudou de cidade quer a previsão da nova
+                if (old != null && prefs.city != null && Memory.home(listOf(old))?.let(::fold) == fold(prefs.city!!)) prefs.city = null
+                about(Topic.NOTE, notes.all().first().id.toString())
+                val extra = if (Memory.hasDate(command.text)) say(" Se quiser um aviso no dia, me peça um lembrete.", " If you want a heads-up on the day, ask me for a reminder.") else ""
+                Reply((if (old == null) say("Guardei: \"${command.text}\".", "Got it: \"${command.text}\".") else say("Atualizei: \"${command.text}\". Antes era \"${old.text}\".", "Updated: \"${command.text}\". It was \"${old.text}\".")) + extra, lang)
+            }
+            is Command.Forget -> {
+                val note = Memory.match(command.text, notes.all())
+                if (note == null) reply("Não tenho isso guardado. No menu dá para ver tudo o que você me contou.", "I don't have that saved. The menu shows everything you told me.")
+                else { notes.delete(note.id); reply("Esqueci: \"${note.text}\".", "Forgotten: \"${note.text}\".") }
             }
             is Command.Media -> {
                 val (code, said) = when (command.key) {
@@ -585,9 +629,9 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
     companion object {
         private val HOUR = DateTimeFormatter.ofPattern("HH:mm")
         private const val EXAMPLES_PT = "• abrir aplicativos: \"abre o WhatsApp\"\n• tocar música: \"toca Djavan\", \"pausa\", \"próxima\"\n" +
-            "• alarme e timer: \"me acorda às 7\", \"timer de 10 minutos\"\n• lembretes: \"me lembra de pagar a conta amanhã às 9\"\n• dizer a hora e a data\n• responder perguntas: \"quem inventou o telefone?\", \"vai chover amanhã?\""
+            "• alarme e timer: \"me acorda às 7\", \"timer de 10 minutos\"\n• guardar o que você contar: \"lembra que eu não como carne\"\n• lembretes: \"me lembra de pagar a conta amanhã às 9\"\n• dizer a hora e a data\n• responder perguntas: \"quem inventou o telefone?\", \"vai chover amanhã?\""
         private const val EXAMPLES_EN = "• open apps: \"open WhatsApp\"\n• play music: \"play Coldplay\", \"pause\", \"next\"\n" +
-            "• alarms and timers: \"wake me up at 7\", \"set a timer for 10 minutes\"\n• reminders: \"remind me to call mom tomorrow at 9\"\n• tell the time and date\n• answer questions: \"who invented the telephone?\", \"will it rain tomorrow?\""
+            "• alarms and timers: \"wake me up at 7\", \"set a timer for 10 minutes\"\n• keep what you tell me: \"remember that I don't eat meat\"\n• reminders: \"remind me to call mom tomorrow at 9\"\n• tell the time and date\n• answer questions: \"who invented the telephone?\", \"will it rain tomorrow?\""
 
         private val SPACES = Regex("\\s+")
         private val CANCEL = Regex(
@@ -601,6 +645,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         private val UNDO = Regex(
             "(?:(?:nao|ah|ei|entao|melhor) )*(?:cancel\\w*|apag\\w*|desfa[zc]\\w*|desmarc\\w*|remov\\w*|exclu\\w*|tir[ae]|delet\\w*|undo)(?: (?:isso|esse|este|o|ele|meu|ultimo|lembrete|alarme|timer|it|that|the|reminder|alarm|aquila|por favor|please))*",
         )
+        private val FORGET = Regex("(?:(?:nao|ah|ei|entao) )*(?:pode )?(?:esque[cs][ae]r?|forget)(?: (?:isso|disso|essa|it|that|por favor|please))*")
         private val CHANGE = Regex(
             "^\\s*(?:(?:nao|ah|ei|entao|na verdade|melhor|quer dizer|desculpa|aquila|e)[, ]+)*(?:(?:mud[ae]r?|troc[ae]r?|troque|coloc[ae]r?|coloque|bot[ae]|poe|pass[ae]r?|alter[ae]r?|adi[ae]r?|remarc[ae]r?|remarque|change|move|make)" +
                 "(?: (?:isso|ele|esse|o|lembrete|alarme|timer|it|that|the|reminder))*\\s+)?(?:(?:para|pra|pro|to) (?=a?s |[oa] |\\D))?",

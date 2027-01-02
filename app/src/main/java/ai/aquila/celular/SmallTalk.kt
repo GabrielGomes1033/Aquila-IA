@@ -43,9 +43,9 @@ object SmallTalk {
             listOf("I'm so sorry for your loss. Would you like to tell me about them?"), theme = Theme.LOSS),
         // sobre ela: sem fingir que é uma pessoa
         Subject("\\b(?:voce|vc) (?:guarda|salva|grava|anota|conta (?:pra|para) alguem) (?:o que|tudo|as|minhas|nossa)\\b|\\b(?:voce|vc) (?:esta |ta )?(?:me )?gravando\\b",
-            listOf("O bate-papo eu não guardo. Ficam só neste celular os lembretes, as preferências, as respostas de pesquisa e, se você deixar, o que costuma pedir."), listOf("I don't keep our chat. Reminders, preferences, search answers and, if you allow it, your habits stay on this phone."), own = true, always = true),
+            listOf("O bate-papo eu não guardo. Ficam só neste celular os lembretes, as preferências, as respostas de pesquisa, o que você me pedir para lembrar e, se você deixar, o que costuma pedir."), listOf("I don't keep our chat. Reminders, preferences, search answers, what you ask me to remember and, if you allow it, your habits stay on this phone."), own = true, always = true),
         Subject("\\b(?:voce|vc) (?:se )?lembra (?:de mim|do que (?:eu )?(?:falei|disse|contei))\\b",
-            listOf("Lembro do que você me conta enquanto a conversa está aberta. Depois, ficam só seus lembretes e suas preferências."), listOf("I remember what you tell me while the chat is open. After that, only reminders and preferences stay."), own = true, always = true),
+            listOf("Lembro do que você me conta enquanto a conversa está aberta. Depois, ficam só seus lembretes, suas preferências e o que você pedir assim: \"lembra que eu não como carne\"."), listOf("I remember what you tell me while the chat is open. After that, only reminders, preferences and what you ask me to remember stay."), own = true, always = true),
         Subject("\\b(?:voce|vc) (?:tambem )?(?:sonha|dorme|descansa)\\b",
             listOf("Não durmo nem sonho: sou um programa. Mas gosto de ouvir os sonhos dos outros. Teve algum bom?", "Eu não durmo, fico por aqui esperando você chamar. E você, tem dormido bem?"), listOf("I don't sleep or dream: I'm a program. Had any good dreams yourself?"), own = true),
         Subject("\\b(?:voce|vc) (?:tambem )?(?:sente|fica (?:triste|feliz|com raiva|sozinh[oa]|brav[oa]|chatead[oa])|tem (?:sentimentos?|medo|coracao))\\b",

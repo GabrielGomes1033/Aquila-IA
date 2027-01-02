@@ -34,6 +34,7 @@ class MenuActivity : Activity() {
     private lateinit var saved: LinearLayout
     private lateinit var learned: LinearLayout
     private lateinit var missed: LinearLayout
+    private lateinit var told: LinearLayout
     private lateinit var city: LinearLayout
     private lateinit var person: LinearLayout
     private lateinit var ownVoice: Switch
@@ -48,6 +49,7 @@ class MenuActivity : Activity() {
     private val prefs by lazy { Prefs(this) }
     private val secrets by lazy { Secrets(this) }
     private val habits by lazy { Habits(this) }
+    private val notes by lazy { Notes(this) }
     private val misses by lazy { Misses(this) }
     private val packs by lazy { Packs(this) }
     private var packRows = emptyList<PackRow>()
@@ -110,6 +112,9 @@ class MenuActivity : Activity() {
         saved = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         answers.addView(saved)
         content.section(R.string.saved, answers)
+
+        told = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        content.section(R.string.notes, told)
 
         val learning = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         learning.addView(label(getString(R.string.learned_help), 15f, getColor(R.color.muted)))
@@ -397,6 +402,7 @@ class MenuActivity : Activity() {
             learned.addView(pill(getString(R.string.forget_all)) { confirm(getString(R.string.forget_all_ask)) { habits.clear(); refresh() } },
                 LinearLayout.LayoutParams(WRAP_CONTENT, learned.dp(48)).apply { topMargin = learned.dp(8) })
         }
+        showNotes()
         showMisses()
         saved.removeAllViews()
         val answers = memory.all()
@@ -406,6 +412,16 @@ class MenuActivity : Activity() {
             saved.addView(pill(getString(R.string.delete_all, answers.size)) { confirm(getString(R.string.delete_all_ask)) { memory.clear(); refresh() } },
                 LinearLayout.LayoutParams(WRAP_CONTENT, saved.dp(48)).apply { topMargin = saved.dp(8) })
         }
+    }
+
+    private fun showNotes() {
+        told.removeAllViews()
+        told.addView(label(getString(R.string.notes_help), 15f, getColor(R.color.muted)))
+        val all = notes.all()
+        if (all.isEmpty()) { told.addView(label(getString(R.string.no_notes), 15f, getColor(R.color.muted))); return }
+        for (item in all) told.row(item.text, getString(R.string.notes_since, item.at.format(DateTimeFormatter.ofPattern(getString(R.string.date_time))))) { notes.delete(item.id) }
+        told.addView(pill(getString(R.string.notes_clear)) { confirm(getString(R.string.notes_clear_ask)) { notes.clear(); refresh() } },
+            LinearLayout.LayoutParams(WRAP_CONTENT, told.dp(48)).apply { topMargin = told.dp(8) })
     }
 
     private fun showMisses() {

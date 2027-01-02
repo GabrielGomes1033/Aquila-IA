@@ -1,0 +1,26 @@
+# pedido de memória|G (guarda) ou N (não guarda)
+lembra que eu sou canhoto|G
+lembra aí que meu cachorro se chama Thor|G
+guarda na memória que eu prefiro café sem açúcar|G
+lembra que eu tenho medo de altura|G
+grava que a senha do wifi é 1234|G
+pode guardar que minha esposa gosta de girassol|G
+lembra que meu pai é diabético|G
+anota que o meu tipo sanguíneo é O positivo|G
+lembra que eu estudo à noite|G
+lembra que eu torço para o Vitória|G
+quero que você lembre que eu tenho dois filhos|G
+lembra que minha mãe faz aniversário em 12 de junho|G
+lembra que eu deixei a chave reserva com a vizinha|G
+lembra que eu uso óculos|G
+lembra que eu acordo às 5 da manhã|G
+lembra que meu médico é o doutor Paulo|G
+lembra que tenho reunião sexta às 10|N
+lembra que eu tenho que ligar para o banco|N
+lembra que amanhã é feriado|N
+me lembra que a carne está no forno daqui a 20 minutos|N
+lembra de comprar leite|N
+anota que preciso de pilhas|N
+lembra que vence o boleto dia 15|N
+lembra quem ganhou a Copa de 2002?|N
+lembra que horas começa o jogo?|N

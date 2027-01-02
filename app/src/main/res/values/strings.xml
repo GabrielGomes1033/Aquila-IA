@@ -93,7 +93,7 @@
     <string name="saved_help">Guardo respostas da internet para repetir na hora e usar sem conexão. Saem sozinhas em até 90 dias, e as previsões em 2.</string>
     <string name="save_answers">Guardar respostas</string>
     <string name="privacy">Seus dados</string>
-    <string name="privacy_text">Sai do celular:\n• Sua voz: serviço de voz do Android, que pode enviar ao Google ou à Samsung.\n• Perguntas e até duas trocas anteriores: Groq. Ela diz que não guarda por padrão, mas pode guardar por até 30 dias para investigar falhas.\n• Termos de busca: Wikipédia e, com a chave, Tavily.\n• Cidade da previsão ou da hora: Open-Meteo.\n• Downloads: Hugging Face e Kiwix, sem nada seu além do endereço de internet.\n\nFica só no celular: seu perfil (nome, nick, ID, conta escolhida, PIN em código e jeito de conversar), lembretes, chaves, respostas salvas, cidade, o que aprendi (até 180 dias) e as frases que você marcar com \"Não era isso\", até você apagar ou compartilhar.</string>
+    <string name="privacy_text">Sai do celular:\n• Sua voz: serviço de voz do Android, que pode enviar ao Google ou à Samsung.\n• Perguntas e até duas trocas anteriores: Groq. Ela diz que não guarda por padrão, mas pode guardar por até 30 dias para investigar falhas.\n• Termos de busca: Wikipédia e, com a chave, Tavily.\n• Cidade da previsão ou da hora: Open-Meteo.\n• Downloads: Hugging Face e Kiwix, sem nada seu além do endereço de internet.\n\nFica só no celular: seu perfil (nome, nick, ID, conta escolhida, PIN em código e jeito de conversar), lembretes, chaves, respostas salvas, cidade, o que você pediu para eu lembrar, o que aprendi (até 180 dias) e as frases que você marcar com \"Não era isso\", até você apagar ou compartilhar.</string>
     <string name="wipe">Apagar todos os meus dados</string>
     <string name="wipe_ask">Lembretes, chaves, respostas, cidade, preferências e tudo o que aprendi serão apagados deste celular, junto com o seu perfil. Os pacotes offline ficam. Não dá para desfazer.</string>
     <string name="welcome_title">Oi, eu sou a AQUILA</string>
@@ -257,4 +257,10 @@
     <string name="misses_share_ask">As frases podem ter nomes ou assuntos pessoais. Confira a lista e apague o que não quiser mostrar.\n\nVocê escolhe o aplicativo que vai recebê-las.</string>
     <string name="misses_clear">Apagar todas</string>
     <string name="misses_clear_ask">Todas as frases que não entendi serão apagadas.</string>
+    <string name="notes">O que você me contou</string>
+    <string name="notes_help">Diga, por exemplo, \"lembra que eu não como carne\". Só guardo quando você pede, e fica só neste celular. Não guarde senhas aqui.</string>
+    <string name="no_notes">Nada guardado ainda.</string>
+    <string name="notes_since">Guardado em %1$s</string>
+    <string name="notes_clear">Esquecer tudo o que contei</string>
+    <string name="notes_clear_ask">Tudo o que você me contou será apagado.</string>
 </resources>
