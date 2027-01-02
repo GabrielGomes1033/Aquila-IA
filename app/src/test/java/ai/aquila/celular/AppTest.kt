@@ -315,10 +315,11 @@ class AppTest {
         Habits(app).record(Habit(HabitKind.APP, "X", "abre X"))
         val t = System.currentTimeMillis()
         SavedAnswers(app).save("k", "q", "a", emptyList(), t, t)
+        Misses(app).add(Miss("a", null, "b", Want.CHAT, now))
         val menu = Robolectric.buildActivity(MenuActivity::class.java).setup().get()
         views(menu.findViewById(android.R.id.content)).first { (it as? TextView)?.text == app.getString(R.string.wipe) }.performClick()
         press(AlertDialog.BUTTON_POSITIVE)
-        assertTrue(Reminders(app).all().isEmpty() && Habits(app).all().isEmpty() && SavedAnswers(app).all().isEmpty())
+        assertTrue(Reminders(app).all().isEmpty() && Habits(app).all().isEmpty() && SavedAnswers(app).all().isEmpty() && Misses(app).all().isEmpty())
         assertTrue(shadowOf(app.getSystemService(AlarmManager::class.java)).scheduledAlarms.isEmpty())
         assertNull(prefs.city)
         assertFalse(prefs.learnAnswered)
@@ -360,6 +361,73 @@ class AppTest {
         type("amanhã às 18h")
         all().first { it.contentDescription == app.getString(R.string.send) }.performClick()
         assertEquals("Comprar pão", Reminders(app).all().single().text)
+    }
+
+    @Test fun wrongAnswersAreKeptOnlyWhenThePersonAsks() {
+        val main = Robolectric.buildActivity(MainActivity::class.java).setup()
+        fun all() = views(main.get().findViewById(android.R.id.content))
+        fun say(text: String) {
+            all().filterIsInstance<EditText>().first().setText(text)
+            all().first { it.contentDescription == app.getString(R.string.send) }.performClick()
+        }
+        fun texts(id: Int) = all().filter { (it as? TextView)?.text?.toString() == app.getString(id) }
+        say("ajuda")
+        say("quanto é 2 mais 2")
+        assertEquals("só na última resposta", 1, texts(R.string.miss).size)
+        val button = texts(R.string.miss).single()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(button.height >= 48 * app.resources.displayMetrics.density - 1)
+        button.performClick()
+        press(AlertDialog.BUTTON_NEGATIVE)
+        assertTrue("cancelar não guarda", Misses(app).all().isEmpty())
+        button.performClick()
+        shadowOf(ShadowAlertDialog.getLatestAlertDialog()).clickOnItem(Want.CHAT.ordinal)
+        shadowOf(Looper.getMainLooper()).idle()
+        val miss = Misses(app).all().single()
+        assertEquals(listOf("quanto é 2 mais 2", "ajuda", Want.CHAT), listOf(miss.phrase, miss.before, miss.want))
+        assertTrue(miss.reply, "4" in miss.reply)
+        assertEquals(0, texts(R.string.miss).size)
+        picture(main.get().findViewById(android.R.id.content), "nao-era-isso")
+        main.recreate()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("continua marcada", listOf(0, 1), listOf(texts(R.string.miss).size, texts(R.string.miss_noted).size))
+        say("ajuda")
+        assertEquals(1, texts(R.string.miss).size)
+        main.recreate()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("volta com a tela", 1, texts(R.string.miss).size)
+    }
+
+    @Test fun wrongAnswersCanBeSharedAndDeleted() {
+        Misses(app).add(Miss("a|b\nc", null, "r", Want.ACTION, now))
+        Misses(app).add(Miss("segunda", "primeira", "resposta", Want.REPLY, now))
+        val menu = Robolectric.buildActivity(MenuActivity::class.java).setup().get()
+        fun button(text: String) = views(menu.findViewById(android.R.id.content)).first { (it as? TextView)?.text?.toString() == text || it.contentDescription == text }
+        picture(menu.findViewById(android.R.id.content), "menu-nao-era-isso")
+        button(app.getString(R.string.misses_share, 2)).performClick()
+        assertNull("avisa antes", shadowOf(menu).nextStartedActivity)
+        press(AlertDialog.BUTTON_POSITIVE)
+        @Suppress("DEPRECATION") val sent = shadowOf(menu).nextStartedActivity.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+        assertEquals("AQUILA ${BuildConfig.VERSION_NAME}\nACTION||a/b c|r\nREPLY|primeira|segunda|resposta", sent.getStringExtra(Intent.EXTRA_TEXT))
+        button("${app.getString(R.string.delete)}: segunda").performClick()
+        assertEquals("a|b c", Misses(app).all().single().phrase)
+        button(app.getString(R.string.misses_clear)).performClick()
+        press(AlertDialog.BUTTON_POSITIVE)
+        assertTrue(Misses(app).all().isEmpty())
+    }
+
+    @Test fun updatingKeepsWhatWasThere() {
+        val file = app.getDatabasePath(Database.file(1)).apply { parentFile!!.mkdirs() }
+        android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            db.execSQL("CREATE TABLE reminders (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT NOT NULL, at TEXT NOT NULL, days TEXT NOT NULL)")
+            db.execSQL("CREATE TABLE answers (id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL UNIQUE, question TEXT NOT NULL, text TEXT NOT NULL, sources TEXT NOT NULL, created INTEGER NOT NULL, expires INTEGER NOT NULL)")
+            db.execSQL("CREATE TABLE habits (id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL, kind TEXT NOT NULL, label TEXT NOT NULL, phrase TEXT NOT NULL, at TEXT NOT NULL)")
+            db.execSQL("INSERT INTO reminders (text, at, days) VALUES ('Pão', '2030-01-01T10:00', '')")
+            db.version = 3
+        }
+        Misses(app).add(Miss("a", null, "b", Want.CHAT, now))
+        assertEquals(1, Misses(app).all().size)
+        assertEquals("Pão", Reminders(app).all().single().text)
     }
 
     @Test fun fieldKeepsFocusWhenTheKeyboardOpens() {

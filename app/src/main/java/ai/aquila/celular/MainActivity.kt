@@ -67,7 +67,13 @@ class MainActivity : Activity(), Voice.Events {
     @Volatile private var stoppedUpTo = -1
     private var speakingAnswer = false
 
-    private class Message(val text: String, val mine: Boolean, val answer: Answer?)
+    /** O botão "Não era isso" da última resposta */
+    private var missButton: View? = null
+
+    /** O que a pessoa disse ([phrase]) e a frase dela antes dessa. [noted] depois que ela marcou a resposta. */
+    private class Heard(val phrase: String, val before: String?, var noted: Boolean = false)
+
+    private class Message(val text: String, val mine: Boolean, val answer: Answer?, val heard: Heard? = null)
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
@@ -104,6 +110,7 @@ class MainActivity : Activity(), Voice.Events {
         out.putParcelableArrayList("messages", ArrayList(shown.takeLast(20).map { m ->
             Bundle().apply {
                 putString("text", m.text); putBoolean("mine", m.mine); putString("note", m.answer?.note); putString("about", m.answer?.about)
+                m.heard?.let { putString("phrase", it.phrase); putString("before", it.before); putBoolean("noted", it.noted) }
                 putStringArray("titles", m.answer?.sources?.map { it.title }?.toTypedArray())
                 putStringArray("urls", m.answer?.sources?.map { it.url }?.toTypedArray())
             }
@@ -124,7 +131,8 @@ class MainActivity : Activity(), Voice.Events {
         for (m in state.getParcelableArrayList<Bundle>("messages").orEmpty()) {
             val urls = m.getStringArray("urls")
             val answer = urls?.let { Answer(m.getString("text")!!, m.getStringArray("titles")!!.zip(it, ::Source), m.getString("note"), m.getString("about")) }
-            bubble(m.getString("text")!!, m.getBoolean("mine"), answer)
+            val heard = m.getString("phrase")?.let { Heard(it, m.getString("before"), m.getBoolean("noted")) }
+            bubble(m.getString("text")!!, m.getBoolean("mine"), answer, heard)
         }
         field.setText(state.getString("draft"))
         field.setSelection(field.length())
@@ -294,7 +302,7 @@ class MainActivity : Activity(), Voice.Events {
                 said = reply.failure
             }
         }
-        bubble(said, false)
+        bubble(said, false, heard = heard())
         if (said == reply.text) learn(reply.habit)
         if (reply.needsNotifications) { if (reminders.canNotify()) askOnTime() else askNotifications() }
         finish(said, reply.lang, spoken, reply.asks)
@@ -371,6 +379,7 @@ class MainActivity : Activity(), Voice.Events {
     private fun research(question: Question, lang: Lang, spoken: Boolean) {
         val mine = request
         val job = question to lang
+        val heard = heard()
         asking = job
         show(Mode.BUSY, getString(if (question.chat) R.string.processing else R.string.searching))
         worker.execute {
@@ -378,7 +387,7 @@ class MainActivity : Activity(), Voice.Events {
             runOnUiThread {
                 if (isDestroyed || mine <= stoppedUpTo) return@runOnUiThread
                 if (asking === job) asking = null
-                bubble(answer.text, false, answer)
+                bubble(answer.text, false, answer, heard)
                 if (mine == request && !voice.listening) finish(answer.text, lang, spoken, long = true) else announce(answer.text)
             }
         }
@@ -422,8 +431,10 @@ class MainActivity : Activity(), Voice.Events {
     }
 
     /** Balão com o texto, um botão para cada fonte e a observação sobre a validade. */
-    private fun bubble(text: String, mine: Boolean, answer: Answer? = null) {
-        shown.addLast(Message(text, mine, answer))
+    private fun bubble(text: String, mine: Boolean, answer: Answer? = null, heard: Heard? = null) {
+        // só a última resposta tem o botão, para não encher a conversa
+        if (mine || heard != null) { missButton?.let { (it.parent as? LinearLayout)?.removeView(it) }; missButton = null }
+        shown.addLast(Message(text, mine, answer, heard))
         val limit = (if (body.width > 0) minOf(body.width, resources.displayMetrics.widthPixels) else resources.displayMetrics.widthPixels) * 85 / 100
         val view = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -443,6 +454,21 @@ class MainActivity : Activity(), Voice.Events {
             })
         }
         answer?.note?.let { view.addView(line(it, 13f, getColor(R.color.muted))) }
+        if (heard != null && heard.noted) view.addView(line(getString(R.string.miss_noted), 13f, getColor(R.color.muted)))
+        else if (heard != null) view.addView(line(getString(R.string.miss), 14f, getColor(R.color.muted)).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            minHeight = dp(48)
+            minWidth = dp(48)
+            background = ripple(null, 8)
+            setOnClickListener { button ->
+                askMiss(heard, text) {
+                    val at = view.indexOfChild(button)
+                    if (at >= 0) { view.removeViewAt(at); view.addView(line(getString(R.string.miss_noted), 13f, getColor(R.color.muted)), at) }
+                    if (missButton === button) missButton = null
+                }
+            }
+            missButton = this
+        })
         if (BuildConfig.LOJA && answer?.about != null) {
             view.addView(line(getString(R.string.report), 14f, getColor(R.color.light)).apply {
                 gravity = Gravity.CENTER_VERTICAL
@@ -466,6 +492,22 @@ class MainActivity : Activity(), Voice.Events {
         })
         if (messages.childCount > 100) { messages.removeViewAt(0); shown.removeFirst() }
         if (messages.childCount == 1) arrange(body.parent as View) else scrollToEnd()
+    }
+
+    private fun heard(): Heard? = shown.filter { it.mine }.takeLast(2).let { mine -> mine.lastOrNull()?.let { Heard(it.text, mine.dropLast(1).lastOrNull()?.text) } }
+
+    /** Pergunta o que a pessoa queria e guarda a frase. Nada sai do celular. */
+    private fun askMiss(heard: Heard, reply: String, onSaved: () -> Unit) {
+        if (dialog?.isShowing == true) return
+        dialog = AlertDialog.Builder(this).setTitle(R.string.miss_title)
+            .setItems(R.array.miss_wants) { _, i ->
+                Misses(this).add(Miss(heard.phrase, heard.before, reply, Want.entries[i], LocalDateTime.now()))
+                heard.noted = true
+                onSaved()
+                announce(getString(R.string.miss_noted))
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     /** Denúncia sem sair do aplicativo, como a Play Store pede. */

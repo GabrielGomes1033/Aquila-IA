@@ -5,7 +5,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
 /** Banco local, um para cada perfil. */
-class Database(context: Context, user: Int = Profiles.active(context)) : SQLiteOpenHelper(context, file(user), null, 3) {
+class Database(context: Context, user: Int = Profiles.active(context)) : SQLiteOpenHelper(context, file(user), null, 4) {
     companion object {
         fun file(user: Int) = Profiles.file("aquila", user) + ".db"
     }
@@ -15,12 +15,19 @@ class Database(context: Context, user: Int = Profiles.active(context)) : SQLiteO
         db.execSQL("CREATE TABLE reminders (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT NOT NULL, at TEXT NOT NULL, days TEXT NOT NULL)")
         createAnswers(db)
         createHabits(db)
+        createMisses(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) createAnswers(db)
         if (oldVersion < 3) createHabits(db)
+        if (oldVersion < 4) createMisses(db)
     }
+
+    private fun createMisses(db: SQLiteDatabase) = db.execSQL(
+        "CREATE TABLE misses (id INTEGER PRIMARY KEY AUTOINCREMENT, phrase TEXT NOT NULL, before TEXT, reply TEXT NOT NULL, " +
+            "want TEXT NOT NULL, at TEXT NOT NULL)",
+    )
 
     private fun createHabits(db: SQLiteDatabase) = db.execSQL(
         "CREATE TABLE habits (id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL, kind TEXT NOT NULL, label TEXT NOT NULL, " +

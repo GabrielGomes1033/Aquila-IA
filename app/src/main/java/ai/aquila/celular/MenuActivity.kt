@@ -33,6 +33,7 @@ class MenuActivity : Activity() {
     private lateinit var list: LinearLayout
     private lateinit var saved: LinearLayout
     private lateinit var learned: LinearLayout
+    private lateinit var missed: LinearLayout
     private lateinit var city: LinearLayout
     private lateinit var person: LinearLayout
     private lateinit var ownVoice: Switch
@@ -47,6 +48,7 @@ class MenuActivity : Activity() {
     private val prefs by lazy { Prefs(this) }
     private val secrets by lazy { Secrets(this) }
     private val habits by lazy { Habits(this) }
+    private val misses by lazy { Misses(this) }
     private val packs by lazy { Packs(this) }
     private var packRows = emptyList<PackRow>()
     private val handler = Handler(Looper.getMainLooper())
@@ -121,6 +123,9 @@ class MenuActivity : Activity() {
         learned = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         learning.addView(learned)
         content.section(R.string.learned, learning)
+
+        missed = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        content.section(R.string.misses, missed)
 
         val group = RadioGroup(this)
         fun choice(pkg: String?, name: String) {
@@ -392,6 +397,7 @@ class MenuActivity : Activity() {
             learned.addView(pill(getString(R.string.forget_all)) { confirm(getString(R.string.forget_all_ask)) { habits.clear(); refresh() } },
                 LinearLayout.LayoutParams(WRAP_CONTENT, learned.dp(48)).apply { topMargin = learned.dp(8) })
         }
+        showMisses()
         saved.removeAllViews()
         val answers = memory.all()
         if (answers.isEmpty()) saved.addView(label(getString(R.string.no_saved), 15f, getColor(R.color.muted)))
@@ -399,6 +405,28 @@ class MenuActivity : Activity() {
         if (answers.isNotEmpty()) {
             saved.addView(pill(getString(R.string.delete_all, answers.size)) { confirm(getString(R.string.delete_all_ask)) { memory.clear(); refresh() } },
                 LinearLayout.LayoutParams(WRAP_CONTENT, saved.dp(48)).apply { topMargin = saved.dp(8) })
+        }
+    }
+
+    private fun showMisses() {
+        missed.removeAllViews()
+        missed.addView(label(getString(R.string.misses_help), 15f, getColor(R.color.muted)))
+        val all = misses.all()
+        if (all.isEmpty()) { missed.addView(label(getString(R.string.no_misses), 15f, getColor(R.color.muted))); return }
+        val wants = resources.getStringArray(R.array.miss_wants)
+        for (item in all.take(20)) missed.row(item.phrase, "${item.reply.take(80)}\n${wants[item.want.ordinal]}") { misses.delete(item.id) }
+        missed.addView(Flow(this).apply {
+            addView(pill(getString(R.string.misses_share, all.size)) { shareMisses() })
+            addView(pill(getString(R.string.misses_clear)) { confirm(getString(R.string.misses_clear_ask)) { misses.clear(); refresh() } })
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = missed.dp(8) })
+    }
+
+    /** Só sai do celular por aqui, para o aplicativo que a pessoa escolher. */
+    private fun shareMisses() {
+        if (dialog?.isShowing == true) return
+        dialog = ask(R.string.misses_share_title, getString(R.string.misses_share_ask), R.string.proceed, R.string.cancel) {
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Misses.export(misses.all()))
+            startActivity(Intent.createChooser(send, null))
         }
     }
 

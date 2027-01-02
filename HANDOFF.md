@@ -30,9 +30,9 @@ Documento de transferência de contexto para qualquer IA ou pessoa que assuma o 
 | Público-alvo | Falantes de português do Brasil; o inglês é atendido em parte. A declaração sugerida para a loja é 18 anos ou mais |
 | Tecnologias | Kotlin, Android Views (sem Compose), SQLite, espeak-ng (C, via NDK), ONNX Runtime, LiteRT-LM, libkiwix |
 | Plataforma | Android 8.0 ou mais novo (minSdk 26, targetSdk 36), só arm64-v8a |
-| Versão atual | 0.16.0 (versionCode 33), testada, instalada no celular e aprovada pelo dono em 2027-01-01 |
-| Branch atual | `fix/conversa-vs-pesquisa`, igual a `main`. O código da 0.16.0 está na tag `v0.16.0`. A 0.14.6 e a 0.15.0 não têm commit próprio: estão na `v0.15.1` |
-| Repositório público | endereço em `loja.properties`, campo `codigo`. A 0.16.0 é o commit "AQUILA 0.16.0", com a mesma árvore de arquivos da tag `v0.16.0` |
+| Versão atual | 0.17.0 (versionCode 34), testada e instalada no celular em 2027-01-02; o dono autorizou salvar e enviar |
+| Branch atual | `fix/conversa-vs-pesquisa`, igual a `main`. O código da 0.17.0 está na tag `v0.17.0`. A 0.14.6 e a 0.15.0 não têm commit próprio: estão na `v0.15.1` |
+| Repositório público | endereço em `loja.properties`, campo `codigo`. A 0.17.0 é o commit "AQUILA 0.17.0", com a mesma árvore de arquivos da tag `v0.17.0` |
 | Licença | GPL-3.0, exigida pela `libkiwix` |
 | Última auditoria | 2026-12-31 |
 
@@ -120,6 +120,7 @@ O dono definiu quatro etapas (voz e ações; banco e pesquisa; offline; aprendiz
 | F23 | Conversa que continua: lembra do assunto e da pessoa enquanto o app está aberto (0.14.6) | testes; celular 0.15.1, aprovada pelo dono |
 | F24 | Rede neural própria, treinada do zero, que reconhece assunto e tom (0.15.0) | testes, duas provas e celular 0.15.1, aprovada pelo dono |
 | F25 | Sabe de quem é a notícia e percebe alívio (0.16.0) | testes; celular 0.16.0, aprovada pelo dono |
+| F26 | Botão "Não era isso": a pessoa marca a resposta errada, diz o que queria, e a frase fica no menu (0.17.0) | testes; celular 0.17.0 (2027-01-02); envio aprovado pelo dono |
 | F17 | Instalador do Windows em um clique | usado no Windows. A versão Linux só foi testada no WSL |
 
 ### 3.2 Funcionalidades em desenvolvimento
@@ -196,6 +197,7 @@ Executados de novo na auditoria, em `b219cbe`, sem reaproveitar resultados anter
 | pessoal | 141 | 141 | 0 | 0 |
 
 - As duas edições compartilham 126 testes. Só da loja: `FactsTest` (4), `StoreTest` (5) e `StoreImages` (2, que geram imagens). Só da pessoal: `AnswersTest` (15).
+- **0.17.0 (2027-01-02):** loja 166 testes, 165 aprovados e 1 ignorado; pessoal 157 aprovados. Lint da loja: 0 erros e 24 avisos. As 266 perguntas deram respostas idênticas. Depois disso só o título da janela mudou, e os testes da loja foram repetidos.
 - **0.16.0 (2027-01-01):** loja 163 testes, 162 aprovados e 1 ignorado; pessoal 154 aprovados. Lint da loja: 0 erros e 24 avisos. As 266 perguntas deram respostas idênticas.
 - **0.15.1 (2027-01-01):** loja 162 testes, 161 aprovados e 1 ignorado; pessoal 153 aprovados. Lint da loja: 0 erros e 24 avisos. As 266 perguntas deram respostas idênticas. A conversa do celular é repetida 15 vezes, porque as falas são sorteadas.
 - **0.15.0 (2027-01-01):** loja 162 testes, 161 aprovados e 1 ignorado; pessoal 153 aprovados. Lint da loja: 0 erros e 24 avisos. As 266 perguntas de `medir.sh` deram respostas idênticas às da 0.14.5. Os padrões das conversas são largos: **leia as falas**, o "77 de 77" não mede se soam bem.
@@ -289,6 +291,13 @@ Não desfaça estas soluções sem um motivo comprovado. Os caminhos curtos são
 - **Por quês (0.14.3):** 33 explicações curtas, escritas a partir do texto dos artigos, na mesma lista. Onde a ciência não tem acordo (bocejo), a resposta diz isso. "Por que a cebola faz chorar?" ficou de fora: nenhum artigo encontrado confirmava. Evite temas de saúde que peçam conselho.
 - **Dia a dia (0.14.5):** 47 respostas (cordas, medidas, esportes, água, Brasil), 33 siglas e um fato por Copa, conferidos no texto dos artigos em janeiro de 2027. "O que significa SUS?" usa a lista; "o que é o SUS?" continua na Wikipédia. **Mudam com o tempo:** o campeão e os títulos do Brasil a cada Copa masculina (a próxima é em 2030) e o número de municípios. O polvo ficou de fora de novo: o artigo não fala dos corações.
 - **Limites:** só em português. Com o modelo baixado, quem julga o trecho é ele.
+
+### A14. Botão "Não era isso" (0.17.0)
+- **Por quê:** a rede só melhora com frases reais (A13). A ideia de guardar o uso e a nota da pessoa veio do OpenJarvis (Apache 2.0); **nenhum código dele foi copiado**.
+- **Como:** só a última resposta da AQUILA tem o botão. Ele pergunta o que a pessoa queria (`Want`: CHAT, QUESTION, ACTION, REPLY) e `Misses` guarda a frase, a anterior, a resposta e a hora, até 300. Sem o toque, nada é guardado.
+- **Como sai do celular:** só por "Compartilhar", no menu, depois de um aviso sobre dados pessoais. Cada linha é `queria|antes|frase|resposta`.
+- **No celular:** marcar, cancelar, ver, apagar e abrir o compartilhamento funcionaram, e a marca continua depois de girar a tela e de reabrir o app; **nada foi enviado**. O título longo aparecia cortado e foi encurtado: título de janela do Android só mostra duas linhas. O da denúncia (`report_title`) também é longo e deve sofrer o mesmo corte: conferir.
+- **Ainda não faz:** não muda a resposta na hora nem treina no celular. As frases entram no treino à mão, e **não podem ir ao repositório público sem autorização do dono**.
 
 ### A13. De quem é a notícia, e alívio (0.16.0)
 - **Como:** `Conversation.owner` decide por regra de gramática se a frase fala de quem conversa (ME), de alguém próximo (NEAR) ou de mais ninguém (OTHER). Foi regra, e não rede, porque "minha filha está" e "eu estou" se distinguem pela estrutura. Para NEAR valem as falas de `NEARBY`, com {w} ("sua filha") e {e} ("ela"); `Thread.near` mantém isso nas frases seguintes. `RELIEF` reconhece "nem reclamou", "ainda bem", "por sorte".
@@ -397,6 +406,12 @@ O histórico resolvido também está aqui, para que as tentativas ruins não se 
 #### P24. Documentos com diferenças do código: BAIXO, PARCIAL
 - RESOLVIDO na 0.14.1: o `README.md` separa as duas edições, e `scripts/copia-publica.ps1` atualiza a cópia pública que já existe. O script foi testado só em clones descartáveis.
 - `AQUILA-celular.apk`, na raiz e fora do Git, é de 2026-12-30 às 08:25. **Não é a 0.14.0.** Compile antes de usar a edição pessoal.
+
+#### P25. Lembretes perdidos depois de "Forçar parada": ALTO, ABERTO
+- **O que é:** o Android cancela os alarmes de um aplicativo parado à força. `RescheduleReceiver` só remarca ao reiniciar o celular, ao atualizar o app ou ao mudar a hora; **abrir a AQUILA não remarca**.
+- **Como apareceu:** lendo o código, depois de um `am force-stop` no teste da 0.17.0. Não foi reproduzido com um lembrete de verdade. O dono não tinha alarmes marcados.
+- **Correção proposta:** chamar `rescheduleAll()` ao abrir o app, com teste.
+- **Nos testes no celular:** não use `am force-stop`; se usar, reinstale com `adb install -r`, que remarca.
 
 ### Problemas resolvidos
 
@@ -530,13 +545,14 @@ sequenceDiagram
 Se a busca on-line não trouxer nada e houver Wikipédia baixada, vale ela. Na edição **pessoal**: resposta salva, depois plano da Groq, busca, resposta da Groq; em falha, resposta salva vencida ou modo offline.
 
 ### Banco de dados
-`Database.kt`, versão 3. Um arquivo por perfil.
+`Database.kt`, versão 4. Um arquivo por perfil.
 
 | Tabela | Campos | Observação |
 | --- | --- | --- |
 | `reminders` | id, text, at, days | `at` é a hora local, de propósito: mudar de fuso não muda o lembrete |
 | `answers` | id, key (única), question, text, sources, created, expires | validade de 1 h (tempo), 3 h (notícias) ou 30 dias |
 | `habits` | id, key, kind, label, phrase, at | até 180 dias |
+| `misses` | id, phrase, before, reply, want, at | só o que a pessoa marcou; as últimas 300, até ela apagar |
 
 Preferências, perfis, chaves cifradas e estado dos downloads ficam em `SharedPreferences`. O banco **não tem cifra própria**; o PIN separa pessoas dentro do app e não protege contra acesso técnico ao aparelho.
 
@@ -590,7 +606,7 @@ Fora do Git: `*.apk`, `*.aab`, `voz.onnx`, `build/`, chaves. As pastas `.vscode/
 | Respostas | `Answers`, `Known`, `Facts`, `Direct`, `Article`, `Weather`, `Calc`, `SavedAnswers`, `Report` |
 | Offline | `Packs`, `PhoneOffline` |
 | Voz | `Voice`, `OwnVoice`, `Spoken`, `Phonemes` |
-| Dados | `Database`, `Prefs`, `Profiles`, `Secrets`, `Accounts`, `Habits`, `Reminders` |
+| Dados | `Database`, `Prefs`, `Profiles`, `Secrets`, `Accounts`, `Habits`, `Misses`, `Reminders` |
 | Base e telas | `Http`, `Text`, `Ui`, `MainActivity`, `MenuActivity`, `LoginActivity`, `NucleusView`, `ShieldView` |
 
 **Para entender rápido:** `Brain.kt`, `Answers.kt`, `Facts.kt`, `Command.kt`, `app/build.gradle.kts`.
@@ -697,7 +713,8 @@ bash ./gradlew :app:testPessoalDebugUnitTest
 
 ### Curto prazo
 1. O dono decidiu, em 2026-12-31, seguir sem baixar o modelo nem a Wikipédia: priorize o que funciona sem downloads. N05 espera ele querer.
-2. Treinar a rede com frases reais do dono, sem dados pessoais, se ele mandar. O repositório público mostra as frases de treino: pergunte se elas podem ir.
+2. Treinar a rede com as frases reais que o dono marcar em "Não era isso" e mandar, sem dados pessoais. O repositório público mostra as frases de treino: pergunte se elas podem ir.
+3. Trava no treino: recusar a rede nova se algum assunto piorar, mesmo com a média melhor. Proposta ao dono, ainda sem resposta.
 
 ### Médio prazo
 1. Testar o offline na versão atual (N05) e só então levar a leitura da ficha à Wikipédia baixada.
@@ -780,3 +797,4 @@ As versões sem commit próprio entraram no commit da versão seguinte indicada.
 | 2027-01-01 | 0.15.0, salva com a 0.15.1 | teste da 0.14.6 no celular; rede neural própria, treinada do zero | `Mind`, `Conversation`, `treino/`, `mente.bin`, `MindTest` | loja 161 aprovados e 1 ignorado; pessoal 153; 266 perguntas sem mudança; testada no celular |
 | 2027-01-01 | 0.15.1, tag `v0.15.1` | erros do teste da 0.15.0 no celular; trava para não comemorar dor | `Conversation`, `Mind`, `Sorter`, `SmallTalk`, `treino/` | loja 161 aprovados e 1 ignorado; pessoal 153; 266 perguntas sem mudança; testada e aprovada no celular |
 | 2027-01-01 | 0.16.0, tag `v0.16.0` | sabe de quem é a notícia; percebe alívio; cinco redes votando | `Conversation`, `Mind`, `SmallTalk`, `treino/`, `de-quem.txt` | loja 162 aprovados e 1 ignorado; pessoal 154; 266 perguntas sem mudança; testada e aprovada no celular |
+| 2027-01-02 | 0.17.0, tag `v0.17.0` | botão "Não era isso", com lista, apagar e compartilhar | `Misses`, `Database`, `MainActivity`, `MenuActivity`, `AppTest` | loja 165 aprovados e 1 ignorado; pessoal 157; 266 perguntas sem mudança; testada no celular |
