@@ -591,3 +591,67 @@ comprei {um tênis|uma sandália|uma mochila|uma camisa|um óculos} {novo|nova|l
 {estou|comecei} {fazendo um curso de culinária|num curso de costura|aprendendo a nadar|aprendendo espanhol|um curso de desenho}
 [compras/bom]
 {a feira|o mercado|a fruta|a loja} {estava barata|estava em promoção|estava com preço bom|estava em conta}
+# Quinta leva (0.16.0): alívio, que parece notícia ruim pelas palavras, e coisas que acontecem com outras pessoas.
+[trabalho/bom]
+{meu chefe|o patrão|o gerente|meu supervisor} {nem brigou|nem percebeu|nem falou nada|não ficou bravo|entendeu o meu atraso|não descontou nada}
+[problema/bom]
+{ainda bem que|por sorte|graças a deus|felizmente} {ninguém se feriu|não foi nada grave|não aconteceu nada|não pegou em ninguém|deu tempo|não perdi nada|só amassou um pouco|estava no seguro}
+{escapei|escapamos} {por pouco|de uma boa|ileso|de um acidente}
+[saude/bom]
+{ainda bem que|por sorte|graças a deus|felizmente} {não era grave|o exame deu normal|não quebrou nada|a febre baixou|não precisou operar|foi só um susto}
+[tecnologia/bom]
+{por sorte|ainda bem que|} {ele ainda liga|não perdi as fotos|tinha tudo salvo|não quebrou a tela|voltou a ligar}
+[dinheiro/bom]
+{ainda bem que|por sorte} {eu tinha uma reserva|sobrou um dinheiro|não cobraram juros|o banco estornou}
+[estudo/bom]
+{a prova|o trabalho|o seminário} foi {adiado|adiada|cancelada} {ainda bem|e deu tempo de estudar|graças a deus}
+{meu irmão|minha irmã|meu primo|minha filha|meu sobrinho|ele|ela} {passou no concurso|passou na prova|entrou na faculdade|estudava de madrugada e passou|tirou nota boa}
+[estudo/neutro]
+{parei|estudei} {no segundo ano|na oitava série|até o ensino médio|no meio do curso}
+{minha esposa|meu marido|minha filha|ela|ele} {está fazendo um curso|estuda de noite|estudou a semana inteira|faz aula de costura|está aprendendo inglês}
+{estou pensando em|penso em|quero} {voltar a estudar|terminar os estudos|voltar para a escola}
+[estudo/ruim]
+{minha filha|meu filho|minha irmã|ela} {está com medo da prova|está nervosa com a prova|não gosta da escola|foi mal na prova}
+[sonho/bom]
+{minha irmã|meu primo|minha amiga|meu cunhado} {vai abrir|abriu|inaugurou} {um salão|uma loja|um restaurante|uma barbearia|o próprio negócio}
+{ela|ele} {sempre quis isso|sonhava com isso|batalhou muito por isso|merece}
+[sonho/neutro]
+{meu tio|meu pai|ele|ela|meu avô} {quer morar na roça|quer mudar de vida|quer morar na praia|sonha em ter um sítio}
+[trabalho/neutro]
+{meu tio|meu pai|minha mãe|ele|ela} {vai se aposentar|se aposentou|trabalha de noite|começou no emprego novo|trabalhou lá muitos anos}
+[tecnologia/neutro]
+{meu pai|minha avó|minha mãe|meu avô|ele|ela} {está aprendendo a mexer no celular|manda áudio enorme|manda figurinha o dia todo|só usa o whatsapp|pede ajuda com o celular}
+[tecnologia/ruim]
+{deixei|derrubei} {o celular|o computador|o notebook} {cair na água|cair no chão|no vaso|molhar}
+[casa/ruim]
+{o ventilador|o ar condicionado|a geladeira|o chuveiro} {parou|pifou|morreu} {no calor|no dia mais quente|de repente|ontem}
+{o cachorro|o som|a obra|a festa} {do vizinho|da vizinha|do andar de cima} {não deixa a gente dormir|faz barulho a noite toda|incomoda demais}
+[casa/neutro]
+{fiz|terminei} {faxina|uma faxina|a limpeza} {na casa toda|no quintal|no apartamento|} {hoje|ontem|}
+[clima/ruim]
+{a chuva|o vento|o temporal} {derrubou uma árvore|destelhou a casa|derrubou o muro|levou o telhado} {da rua|do vizinho|aqui perto|}
+[festa/bom]
+{fui|fomos} {no aniversário|no casamento|na festa|na formatura|no batizado} {do meu amigo|da minha prima|do meu compadre|da minha vizinha|do meu sobrinho}
+{dancei|dançamos|cantei|comi} {muito|a noite inteira|até de madrugada|bastante na festa}
+{tinha|teve} {churrasco|pagode|bolo|música ao vivo|cerveja|doce} {e música|e pagode|na festa|à vontade}
+[compras/neutro]
+{esqueci de|faltou} comprar {o leite|o pão|o café|sabão|o arroz}
+[compras/ruim]
+{o mercado|a loja|o shopping|a feira} {estava lotado|estava cheio demais|estava uma bagunça|não tinha nada}
+[transito/bom]
+{meu irmão|meu vizinho|minha prima|meu pai} {comprou um carro|comprou uma moto|trocou de carro|tirou carteira}
+[transito/ruim]
+{meu carro|o meu carro|minha moto} {está caindo aos pedaços|vive quebrando|está muito velho|só dá problema}
+[amizade/ruim]
+{minha filha|meu filho|ela} {brigou com a amiga|brigou na escola|está sem amigos|perdeu a melhor amiga}
+[crianca/ruim]
+{ela|ele|minha filha|meu filho} {chegou chorando|chegou triste da escola|voltou chorando da escola|não quer ir para a escola}
+[cansaco/ruim]
+{perdi a hora|acordei atrasado|o despertador não tocou} {hoje|hoje cedo|de novo|}
+[saude/ruim]
+{minhas costas|meus braços|minhas pernas} {reclamaram|sentiram|ficaram doendo} {depois|depois da faxina|no dia seguinte}
+{minha mãe|meu pai|ela|ele|meu avô} {não quer ir ao médico|não toma o remédio|está com a pressão alta|não se cuida}
+[familia/bom]
+{a família|a família toda|todo mundo|a parentada} {veio|apareceu|se juntou|compareceu|estava lá} {na festa|aqui em casa|para comemorar|}
+{meu avô|minha avó|meu pai|minha mãe} {fez|completou} {setenta anos|oitenta anos|noventa anos|mais um ano de vida}
+{ele|ela|meu pai|minha mãe} {chorou de emoção|ficou emocionado|se emocionou|chorou de alegria}

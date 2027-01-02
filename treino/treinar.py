@@ -12,7 +12,7 @@ AQUI = pathlib.Path(__file__).parent
 SAIDA = AQUI.parent / "app/src/main/assets/mente.bin"
 CAIXAS, LARGURA, MEIO = 16384, 24, 48
 TONS = ["bom", "ruim", "neutro"]
-POR_RECEITA, JUNTAR, VOLTAS, LOTE, SEMENTE, REDES = 90, 4, 12, 64, 7, 3
+POR_RECEITA, JUNTAR, VOLTAS, LOTE, SEMENTE, REDES = 90, 4, 12, 64, 7, 5
 
 def dobra(t):
     return "".join(unicodedata.normalize("NFD", c)[0].lower() for c in t)
@@ -112,7 +112,7 @@ class Rede:
         return perda
 
 class Votacao:
-    """Três redes que começaram de números diferentes: a média delas erra menos e sabe melhor quando está em dúvida."""
+    """Cinco redes que começaram de números diferentes: a média delas erra menos e sabe melhor quando está em dúvida."""
     def __init__(s, redes): s.redes = redes
     def vai(s, listas):
         r = [x.vai(listas) for x in s.redes]; return sum(a for a, _ in r) / len(r), sum(t for _, t in r) / len(r)

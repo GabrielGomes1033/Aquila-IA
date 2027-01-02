@@ -10,7 +10,7 @@ import kotlin.math.sqrt
 enum class Mood { GOOD, BAD, PLAIN }
 
 /**
- * A rede neural da própria AQUILA, três pequenas que votam juntas: lê uma frase e diz o assunto e o tom. Foi treinada do zero, só com as frases de treino/, por treino/treinar.py.
+ * A rede neural da própria AQUILA, cinco pequenas que votam juntas: lê uma frase e diz o assunto e o tom. Foi treinada do zero, só com as frases de treino/, por treino/treinar.py.
  * Ela não escreve respostas: escolhe de qual grupo de [Area] a resposta sai. Roda no celular, sem internet, e não guarda o que lê.
  */
 object Mind {
@@ -175,8 +175,8 @@ enum class Area(val label: String, private val good: List<String>, private val b
         listOf("E já tem uma ideia de como quer ficar?", "Vai ser para alguma ocasião?", "O que faz você se sentir bem conta mais. Do que você gosta?")),
     SHOPPING("compras",
         listOf("Que boa compra! Já estreou?", "Adoro essa sensação de coisa nova. Era o que você queria?", "Boa! Foi um presente para você?"),
-        listOf("Que raiva! Dá para trocar ou pedir o dinheiro de volta?", "Ai, que chato. A loja respondeu alguma coisa?", "Que chateação. Já pensou no que vai fazer?"),
-        listOf("Se tiver dia certo para isso, me peça um lembrete.", "É para você ou para alguém?", "Tomara que dê tudo certo com isso.")),
+        listOf("Que raiva! E como você resolveu?", "Ai, que chato. A loja respondeu alguma coisa?", "Que chateação! Atrapalhou muito?"),
+        listOf("Se tiver dia certo para isso, me peça um lembrete.", "Certo. Precisa disso para hoje?", "Tomara que dê tudo certo com isso.")),
     FEELING("sentimento",
         listOf("Que bom ouvir isso! O que ajudou a ficar assim?", "Fico feliz por você. Aproveita esse momento.", "Dá para sentir daqui. Que dure bastante!"),
         listOf("Sinto muito que esteja assim. O que mais está pesando?", "Obrigada por me contar. Quer falar do que aconteceu?", "Deve ser difícil carregar isso. Tem alguém de confiança com quem você possa falar?"),
@@ -195,7 +195,7 @@ enum class Area(val label: String, private val good: List<String>, private val b
         listOf("E como estão as crianças?", "Cada idade tem sua graça. Do que gostam de brincar?", "Que bom. Sobra um tempinho para você também?")),
     TECH("tecnologia",
         listOf("Que bom que funcionou! Você leva jeito.", "Ufa, tecnologia quando ajuda é ótima.", "Boa! Foi difícil?"),
-        listOf("Que raiva quando isso acontece! Já tentou desligar e ligar de novo?", "Ai, na pior hora, não é? Perdeu alguma coisa importante?", "Que chato. Tem alguém que entenda disso por perto?"),
+        listOf("Que raiva quando isso acontece! Deu para resolver?", "Ai, na pior hora, não é? Perdeu alguma coisa importante?", "Que chato. Tem alguém que entenda disso por perto?"),
         listOf("E está dando certo?", "Essas coisas pedem paciência. Precisa de alguma ajuda?", "Legal. Usa mais para trabalho ou para diversão?"));
 
     fun lines(tone: Mood) = when (tone) { Mood.GOOD -> good; Mood.BAD -> bad; Mood.PLAIN -> plain }

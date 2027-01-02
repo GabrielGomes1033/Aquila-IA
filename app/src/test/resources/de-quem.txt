@@ -1,0 +1,35 @@
+# De quem é a notícia. Escrito antes do código da 0.16.0. EU: de quem fala; PERTO: de alguém próximo; OUTRO: de mais ninguém ou de um desconhecido.
+PERTO|minha filha está com medo da prova
+PERTO|meu irmão comprou uma moto
+PERTO|minha sobrinha passou na faculdade
+PERTO|fui no aniversário do meu compadre
+PERTO|meu pai está aprendendo a usar o celular
+PERTO|hoje é a formatura da minha prima
+PERTO|o carro do meu tio quebrou
+PERTO|ontem minha amiga viajou para Recife
+PERTO|meu vizinho ganhou na loteria
+PERTO|a casa da minha sogra alagou
+PERTO|meus pais vão viajar
+PERTO|meu neto perdeu o primeiro dente
+PERTO|acho que meu marido está cansado
+PERTO|minha chefe vai ter bebê
+EU|estou com medo da prova
+EU|comprei uma moto
+EU|hoje é meu aniversário
+EU|minha filha brigou comigo
+EU|meu chefe me elogiou
+EU|minha cabeça está doendo
+EU|meu carro quebrou
+EU|perdi meu emprego
+EU|minha namorada me deixou
+EU|briguei com meu pai
+EU|sinto saudade da minha mãe
+EU|a gente vai viajar
+EU|meu sonho é viajar
+EU|estou cuidando da minha avó
+OUTRO|o ônibus atrasou
+OUTRO|a chuva derrubou a árvore da rua
+OUTRO|o jogo foi bom
+OUTRO|a novela acabou ontem
+OUTRO|prenderam um homem na praça
+OUTRO|o mercado estava cheio

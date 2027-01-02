@@ -30,9 +30,9 @@ Documento de transferência de contexto para qualquer IA ou pessoa que assuma o 
 | Público-alvo | Falantes de português do Brasil; o inglês é atendido em parte. A declaração sugerida para a loja é 18 anos ou mais |
 | Tecnologias | Kotlin, Android Views (sem Compose), SQLite, espeak-ng (C, via NDK), ONNX Runtime, LiteRT-LM, libkiwix |
 | Plataforma | Android 8.0 ou mais novo (minSdk 26, targetSdk 36), só arm64-v8a |
-| Versão atual | 0.15.1 (versionCode 32), testada, instalada no celular e aprovada pelo dono em 2027-01-01 |
-| Branch atual | `fix/conversa-vs-pesquisa`, igual a `main`. O código da 0.15.1 está na tag `v0.15.1`. A 0.14.6 e a 0.15.0 não têm commit próprio: foram salvas junto com ela |
-| Repositório público | endereço em `loja.properties`, campo `codigo`. A 0.15.1 é o commit "AQUILA 0.15.1", com a mesma árvore de arquivos da tag `v0.15.1` |
+| Versão atual | 0.16.0 (versionCode 33), testada, instalada no celular e aprovada pelo dono em 2027-01-01 |
+| Branch atual | `fix/conversa-vs-pesquisa`, igual a `main`. O código da 0.16.0 está na tag `v0.16.0`. A 0.14.6 e a 0.15.0 não têm commit próprio: estão na `v0.15.1` |
+| Repositório público | endereço em `loja.properties`, campo `codigo`. A 0.16.0 é o commit "AQUILA 0.16.0", com a mesma árvore de arquivos da tag `v0.16.0` |
 | Licença | GPL-3.0, exigida pela `libkiwix` |
 | Última auditoria | 2026-12-31 |
 
@@ -119,6 +119,7 @@ O dono definiu quatro etapas (voz e ações; banco e pesquisa; offline; aprendiz
 | F22 | Dia a dia, 33 siglas e os campeões das 23 Copas, também sem internet (0.14.5) | testes; medição real; celular 0.14.5, aprovada pelo dono |
 | F23 | Conversa que continua: lembra do assunto e da pessoa enquanto o app está aberto (0.14.6) | testes; celular 0.15.1, aprovada pelo dono |
 | F24 | Rede neural própria, treinada do zero, que reconhece assunto e tom (0.15.0) | testes, duas provas e celular 0.15.1, aprovada pelo dono |
+| F25 | Sabe de quem é a notícia e percebe alívio (0.16.0) | testes; celular 0.16.0, aprovada pelo dono |
 | F17 | Instalador do Windows em um clique | usado no Windows. A versão Linux só foi testada no WSL |
 
 ### 3.2 Funcionalidades em desenvolvimento
@@ -195,6 +196,7 @@ Executados de novo na auditoria, em `b219cbe`, sem reaproveitar resultados anter
 | pessoal | 141 | 141 | 0 | 0 |
 
 - As duas edições compartilham 126 testes. Só da loja: `FactsTest` (4), `StoreTest` (5) e `StoreImages` (2, que geram imagens). Só da pessoal: `AnswersTest` (15).
+- **0.16.0 (2027-01-01):** loja 163 testes, 162 aprovados e 1 ignorado; pessoal 154 aprovados. Lint da loja: 0 erros e 24 avisos. As 266 perguntas deram respostas idênticas.
 - **0.15.1 (2027-01-01):** loja 162 testes, 161 aprovados e 1 ignorado; pessoal 153 aprovados. Lint da loja: 0 erros e 24 avisos. As 266 perguntas deram respostas idênticas. A conversa do celular é repetida 15 vezes, porque as falas são sorteadas.
 - **0.15.0 (2027-01-01):** loja 162 testes, 161 aprovados e 1 ignorado; pessoal 153 aprovados. Lint da loja: 0 erros e 24 avisos. As 266 perguntas de `medir.sh` deram respostas idênticas às da 0.14.5. Os padrões das conversas são largos: **leia as falas**, o "77 de 77" não mede se soam bem.
 - **0.14.6 (2027-01-01):** loja 158 testes, 157 aprovados e 1 ignorado; pessoal 149 aprovados. Lint da loja: 0 erros e 24 avisos. As 266 perguntas de `medir.sh` deram respostas idênticas às da 0.14.5 (medidas antes da troca final de três falas de conversa). Conversa: de 19 para 49 em 49 falas seguidas e de 9 para 50 em 50 frases soltas. Em conversas novas, na primeira vez: 34 de 44, 21 de 33 e, por fim, **26 de 29, o número mais honesto**; depois dos ajustes, todas passam. As conversas e as regras são da mesma autoria, e o teste confere se a fala encaixa num padrão, não se soa natural.
@@ -287,6 +289,16 @@ Não desfaça estas soluções sem um motivo comprovado. Os caminhos curtos são
 - **Por quês (0.14.3):** 33 explicações curtas, escritas a partir do texto dos artigos, na mesma lista. Onde a ciência não tem acordo (bocejo), a resposta diz isso. "Por que a cebola faz chorar?" ficou de fora: nenhum artigo encontrado confirmava. Evite temas de saúde que peçam conselho.
 - **Dia a dia (0.14.5):** 47 respostas (cordas, medidas, esportes, água, Brasil), 33 siglas e um fato por Copa, conferidos no texto dos artigos em janeiro de 2027. "O que significa SUS?" usa a lista; "o que é o SUS?" continua na Wikipédia. **Mudam com o tempo:** o campeão e os títulos do Brasil a cada Copa masculina (a próxima é em 2030) e o número de municípios. O polvo ficou de fora de novo: o artigo não fala dos corações.
 - **Limites:** só em português. Com o modelo baixado, quem julga o trecho é ele.
+
+### A13. De quem é a notícia, e alívio (0.16.0)
+- **Como:** `Conversation.owner` decide por regra de gramática se a frase fala de quem conversa (ME), de alguém próximo (NEAR) ou de mais ninguém (OTHER). Foi regra, e não rede, porque "minha filha está" e "eu estou" se distinguem pela estrutura. Para NEAR valem as falas de `NEARBY`, com {w} ("sua filha") e {e} ("ela"); `Thread.near` mantém isso nas frases seguintes. `RELIEF` reconhece "nem reclamou", "ainda bem", "por sorte".
+- **Exceções de propósito:** chefe e trabalho, amigo que vai embora, amor e família em geral são tratados como de quem fala.
+- **Notas:** `de-quem.txt`, escrita antes do código: 34 de 34. Conversas inéditas lidas por quem programou: 15 em 20 no sexto grupo e 14 em 20 no sétimo, antes dos ajustes.
+- **Rede:** passou a cinco votando (2 milhões de números, 1,9 MB, treino de cerca de 40 s). `prova-final.txt`: 52 de 65 assuntos e 46 de 65 tons, igual à 0.15.1: **mais frases do mesmo autor não melhoram mais essa nota**.
+- **No celular (0.16.0):** das 45 do primeiro teste, cerca de 41 encaixaram; das 20 que erravam na 0.15.1, cerca de 18; de **20 novas, cerca de 10**. Na 0.15.1 foram 9: **não houve ganho claro em frases novas**, e as notas de 15 e 14 medidas no computador eram otimistas.
+- **Erros vistos ali:** saudade prende o assunto ("hoje não quero fazer nada" recebe "uma ligação aproxima"); "ele acorda cinco da manhã para treinar" é tratado como de quem fala; "pediu demissão" recebe "ele gosta do que faz?"; falas sérias e incomuns ("o dono pediu o imóvel de volta") recebem resposta vaga.
+- **Conclusão:** corrigir frase por frase, com exemplos do mesmo autor, chegou ao limite. O próximo ganho depende de frases reais de outras pessoas.
+- **Trava de tom:** uma palavra como "aniversário" furava a trava ("meu marido esqueceu nosso aniversário"); agora `HURT` vale antes dela, e o caso está em `neverCelebratesBadNews`.
 
 ### A12. Rede neural própria (0.15.0)
 - **Por quê:** no celular, a 0.14.6 ficava presa no assunto anterior ("meu chefe não paga hora extra" recebia "me peça um lembrete"). Cerca de metade de 46 falas não encaixava. O dono não quer modelo pronto: quer um próprio.
@@ -685,7 +697,7 @@ bash ./gradlew :app:testPessoalDebugUnitTest
 
 ### Curto prazo
 1. O dono decidiu, em 2026-12-31, seguir sem baixar o modelo nem a Wikipédia: priorize o que funciona sem downloads. N05 espera ele querer.
-2. 0.16.0: a rede também dizer de quem é a notícia (da pessoa, de alguém próximo, de um desconhecido) e perceber alívio. Treinar com frases reais do dono, sem dados pessoais, se ele mandar.
+2. Treinar a rede com frases reais do dono, sem dados pessoais, se ele mandar. O repositório público mostra as frases de treino: pergunte se elas podem ir.
 
 ### Médio prazo
 1. Testar o offline na versão atual (N05) e só então levar a leitura da ficha à Wikipédia baixada.
@@ -767,3 +779,4 @@ As versões sem commit próprio entraram no commit da versão seguinte indicada.
 | 2027-01-01 | 0.14.6, salva com a 0.15.1 | conversa que continua, com assunto e pessoa; cerca de 75 situações novas | `Conversation`, `SmallTalk`, `Brain`, `Sorter`, `Text`, `Answers`, `ConversationTest` | loja 157 aprovados e 1 ignorado; pessoal 149; 266 perguntas sem mudança; testada no celular e melhorada na 0.15.0 |
 | 2027-01-01 | 0.15.0, salva com a 0.15.1 | teste da 0.14.6 no celular; rede neural própria, treinada do zero | `Mind`, `Conversation`, `treino/`, `mente.bin`, `MindTest` | loja 161 aprovados e 1 ignorado; pessoal 153; 266 perguntas sem mudança; testada no celular |
 | 2027-01-01 | 0.15.1, tag `v0.15.1` | erros do teste da 0.15.0 no celular; trava para não comemorar dor | `Conversation`, `Mind`, `Sorter`, `SmallTalk`, `treino/` | loja 161 aprovados e 1 ignorado; pessoal 153; 266 perguntas sem mudança; testada e aprovada no celular |
+| 2027-01-01 | 0.16.0, tag `v0.16.0` | sabe de quem é a notícia; percebe alívio; cinco redes votando | `Conversation`, `Mind`, `SmallTalk`, `treino/`, `de-quem.txt` | loja 162 aprovados e 1 ignorado; pessoal 154; 266 perguntas sem mudança; testada e aprovada no celular |

@@ -98,18 +98,21 @@ enum class Theme(val heavy: Boolean, vararg val steps: List<String>) {
  * Nada vai para o banco de dados: o assunto vive com a tela aberta. Nenhuma fala inventa fatos sobre a pessoa.
  */
 object Conversation {
-    data class Thread(val theme: Theme, val who: String? = null, val step: Int = 0, val area: Area? = null) {
-        fun save() = "$theme|$step|${area?.name.orEmpty()}|${who.orEmpty()}"
+    data class Thread(val theme: Theme, val who: String? = null, val step: Int = 0, val area: Area? = null,
+        /** A conversa é sobre o que aconteceu com [who], e não com quem fala. */
+        val near: Boolean = false,
+    ) {
+        fun save() = "$theme|$step|${area?.name.orEmpty()}|${if (near) "1" else ""}|${who.orEmpty()}"
         companion object {
             fun load(text: String?): Thread? {
-                val (theme, step, area, who) = text?.split('|', limit = 4)?.takeIf { it.size == 4 } ?: return null
-                return Thread(Theme.entries.find { it.name == theme } ?: return null, who.ifEmpty { null }, step.toIntOrNull() ?: 0, Area.entries.find { it.name == area })
+                val (theme, step, area, near, who) = text?.split('|', limit = 5)?.takeIf { it.size == 5 } ?: return null
+                return Thread(Theme.entries.find { it.name == theme } ?: return null, who.ifEmpty { null }, step.toIntOrNull() ?: 0, Area.entries.find { it.name == area }, near == "1")
             }
         }
     }
     class Turn(val text: String, val thread: Thread?)
 
-    const val KIN = "(?:ex-?|melhor )?(?:mae|pai|irma|irmao|filh[oa]|av[oo]|ti[oa]|prim[oa]|sogr[oa]|cunhad[oa]|marido|esposa|mulher|namorad[oa]|noiv[oa]|ex|amig[oa]|chefe|vizinh[oa]|professora?|colega|cachorr[oa]|cachorrinh[oa]|gat[oa]|gatinh[oa]|passarinho|v[oo])"
+    const val KIN = "(?:ex-?|melhor )?(?:mae|pai|irma|irmao|filh[oa]|av[oo]|ti[oa]|prim[oa]|sobrinh[oa]|net[oa]|afilhad[oa]|compadre|comadre|padrinho|madrinha|padrasto|madrasta|nora|genro|entead[oa]|bebe|sogr[oa]|cunhad[oa]|marido|esposa|mulher|namorad[oa]|noiv[oa]|ex|amig[oa]|chefe|vizinh[oa]|professora?|colega|cachorr[oa]|cachorrinh[oa]|gat[oa]|gatinh[oa]|passarinho|v[oo])"
     private val RELATION = Regex("\\b(meu|minha) ($KIN)\\b")
     /** Uma boa iniciativa no meio de um problema. */
     private val ACT = Regex("\\b(?:vou|quero|queria|pensei em|penso em|pensando em) (?:tentar )?(?:ligar|conversar|falar com|pedir desculpas?|mandar (?:uma )?mensagem|procurar el[ea])\\b")
@@ -137,6 +140,8 @@ object Conversation {
     private val LINK = Regex("^(?:e|mas|porque|por causa|foi|era|eram|foram|el[ea]s?|iss[oa]|ai|entao|so que|nem|ficou|ficaram|deu|veio|chegou|falta|faltou|estava|doeu|achei el[ea])\\b|\\b(?:com|d|n|para |pra |por )?el[ea]s?$")
     /** Começos que costumam ligar, mas perdem para um assunto bem claro: "já sei o que vou vestir". */
     private val LOOSE_LINK = Regex("^(?:ja|ainda|depois|tambem|acho que)\\b")
+    /** "caiu umas três vezes": falta dizer quem, porque a frase anterior já disse. */
+    private val ELLIPSIS = Regex("^(?!(?:museu|judeu|ateu|europeu|liceu|pneu|grou|estou|tou|vou|sou|dou|meu|seu|teu|eu|choveu|ventou|esfriou|esquentou|nevou|garoou)\\b)(?:[a-z]{2,}(?:ou|eu|iu)|fica|custa|parece|eram?)\\b")
     /** O que combina com cada assunto pesado e não o encerra. */
     private val NEAR = mapOf(
         Theme.LOSS to setOf(Area.GRIEF, Area.FAMILY, Area.PETS, Area.FEELING, Area.FRIENDS), Theme.SAD to setOf(Area.FEELING, Area.LOVE, Area.FRIENDS, Area.FAMILY, Area.TIRED),
@@ -150,15 +155,97 @@ object Conversation {
     private val ECHO = mapOf(
         Mood.GOOD to listOf("Que bom ouvir isso!", "Que legal! E o que veio depois?", "Gostei de saber. Continua."),
         Mood.BAD to listOf("Puxa, que situação. E agora?", "Imagino como foi. Você está bem?", "Sinto muito. Quer contar melhor?"),
-        Mood.PLAIN to listOf("Hum, e aí?", "Certo, estou acompanhando. Continua.", "Entendi. E como ficou?"),
+        Mood.PLAIN to listOf("Hum, e aí?", "Certo, estou acompanhando. Continua.", "Entendi. Me conta mais um pouco?"),
     )
     private const val SURE = .6f
     /** Alegria ou pena na hora errada incomoda mais do que uma resposta neutra. */
     private const val CLEAR = .75f
     private const val CHEER = .85f
-    private val HURT = Regex("\\b(?:dor(?:es)?|do[ei]\\w*|sangr\\w*|doente|febre|internad[oa]|morr\\w+|faleceu|pior\\w*|acidente|cancer|tumor|sumiu|perdi|quebrou)\\b")
+    private val HURT = Regex("\\b(?:dor(?:es)?|do[ei]\\w*|sangr\\w*|doente|febre|internad[oa]|morr\\w+|faleceu|pior\\w*|acidente|cancer|tumor|sumiu|perdi|quebrou|esquec\\w+)\\b")
     private val EASED = Regex("\\b(?:passou|sem|parou|sumiu a|melhor\\w*|benigno|curad[oa]|nao (?:doi|sinto)|acabou)\\b")
     private val CLOSING = listOf("Estou aqui, pode falar no seu tempo.", "Obrigada por dividir isso comigo.", "Se quiser mudar de assunto, também pode.")
+
+    enum class Owner { ME, NEAR, OTHER }
+    private val PET = Regex("cachorr|gat[oa]|gatinh|passarinho")
+    private val KINS = "(?:$KIN|pais|filh[oa]s|irmaos|irmas|amig[oa]s|net[oa]s|sogros|tios|primos)"
+    // "minha filha está...", "acho que meu marido...", "o carro do meu tio...", "no aniversário do meu compadre"
+    private val NEAR_FIRST = Regex("^(?:(?:hoje|ontem|amanha|agora|nossa|ai|poxa|olha|sabe|entao|e|mas|acho que|parece que|soube que|sabia que|finalmente) )*(?:o |a )?(?:meus?|minhas?) (?:\\w+ )?$KINS\\b(?! (?:e eu|e a gente)\\b)")
+    private val NEAR_OWNS = Regex("^(?:(?:hoje|ontem|amanha|e|foi) )*(?:(?:o|a|os|as) )?(?!cuid|saudade)\\w+ d(?:o|a|os|as|e) (?:meus?|minhas?) $KINS\\b|\\b(?:aniversario|casamento|festa|formatura|batizado|noivado|velorio|enterro|show|jogo|apresentacao|inauguracao) d(?:o|a|os|as|e) (?:meus?|minhas?) $KINS\\b")
+    private val ME = Regex("\\b(?:noss[oa]s?|me|mim|comigo|a gente|nos|conosco)\\b")
+    private val MINE = Regex("\\b(?:eu|meus?|minhas?)\\b|^(?:(?:hoje|ontem|agora|ja|ai|entao|nossa|poxa|finalmente|nao) )*(?:estou|to|tou|ando|tenho|sou|vou|quero|queria|preciso|gosto|adoro|amo|odeio|sinto|acho|fui|fiz|tive|sai|vim|(?!rei\\b|lei\\b)[a-z]{2,}ei|comi|bebi|vendi|corri|li|ouvi|recebi|perdi|consegui|dormi|cai|bati)\\b")
+
+    /** De quem é a notícia: de quem fala, de alguém próximo ou de mais ninguém. */
+    fun owner(text: String): Owner {
+        val f = plain(text)
+        val saudade = Regex("\\b(?:saudades?|falta) d").containsMatchIn(f)
+        if (!ME.containsMatchIn(f) && !saudade && (NEAR_FIRST.containsMatchIn(f) || NEAR_OWNS.containsMatchIn(f))) return Owner.NEAR
+        return if (ME.containsMatchIn(f) || MINE.containsMatchIn(f)) Owner.ME else Owner.OTHER
+    }
+
+    /** O pior não aconteceu: "meu chefe nem reclamou", "ainda bem que não caiu em ninguém". */
+    private val RELIEF = Regex("\\b(?:ainda bem|por sorte|felizmente|escap(?:ei|ou|amos) (?:por pouco|de)|(?:foi )?so (?:um|o) susto|nem (?:reclamou|brigou|doeu|percebeu|notou|cobrou|precisou|descontou|xingou|ficou brav[oa])|(?:ninguem|nao) (?:se )?(?:machucou|feriu)|nao (?:foi|era) (?:nada )?grave)\\b")
+    private val RELIEVED = listOf("Ufa, ainda bem!", "Que alívio! Podia ter sido pior.", "Que sorte! Um peso a menos.")
+
+    /** O que dizer quando a notícia é de alguém próximo. {w}: "sua filha"; {e}: "ela". */
+    private val NEARBY: Map<Area, Map<Mood, List<String>>> = mapOf(
+        Area.STUDY to mapOf(
+            Mood.GOOD to listOf("Que orgulho de {w}! Como {e} comemorou?", "Que conquista! Tanto esforço valeu a pena."),
+            Mood.BAD to listOf("Dá para entender {w}. Um carinho seu já ajuda. O que costuma acalmar {e}?", "Tomara que dê tudo certo para {e}. Você consegue dar uma força nos estudos?"),
+            Mood.PLAIN to listOf("Que bom que {e} estuda. Está gostando?", "Dedicação não falta! E você, dá uma força?")),
+        Area.WORK to mapOf(
+            Mood.GOOD to listOf("Que bom para {w}! {e} deve ter ficado feliz.", "Merecido! Como {e} recebeu a notícia?"),
+            Mood.BAD to listOf("Que fase difícil para {w}. Como {e} está lidando?", "Poxa, tomara que as coisas melhorem para {e}."),
+            Mood.PLAIN to listOf("E {e} gosta do que faz?", "E como {w} está com essa fase?")),
+        Area.HEALTH to mapOf(
+            Mood.GOOD to listOf("Que alívio! Como {w} está agora?", "Que notícia boa! Tomara que {e} siga firme."),
+            Mood.BAD to listOf("Isso preocupa. Alguém acompanha {w} no médico?", "Tomara que {e} melhore logo. Faz tempo que está assim?"),
+            Mood.PLAIN to listOf("E como {w} está hoje?", "Que bom que {e} tem você por perto.")),
+        Area.DREAM to mapOf(
+            Mood.GOOD to listOf("Que notícia boa! Você vai acompanhar {w} nessa?", "Que bom ver {e} correndo atrás do que quer!"),
+            Mood.BAD to listOf("Que pena. Seu apoio deve contar muito para {e}.", "Tomara que {e} não desista."),
+            Mood.PLAIN to listOf("E o que você acha dessa ideia?", "Que plano bonito. {w} já começou?")),
+        Area.TECH to mapOf(
+            Mood.GOOD to listOf("Que bom! {w} pegou o jeito.", "Boa! E foi você que ajudou?"),
+            Mood.BAD to listOf("Ai, que chato para {e}. Deu para resolver?", "Poxa. {w} precisava muito disso?"),
+            Mood.PLAIN to listOf("Que graça! E você ajuda {e}?", "Cada um no seu tempo. {w} está gostando?")),
+        Area.PARTY to mapOf(
+            Mood.GOOD to listOf("Que gostoso! A festa estava animada?", "Festa boa! Quem você encontrou lá?"),
+            Mood.BAD to listOf("Ah, que pena. Como {w} ficou?", "Poxa. Tomara que a próxima seja melhor."),
+            Mood.PLAIN to listOf("E como foi? Estava animado?", "Que bom! {w} gostou da festa?")),
+        Area.TRAFFIC to mapOf(
+            Mood.GOOD to listOf("Que bom para {w}! Você já deu uma volta?", "Boa! {e} deve estar feliz da vida."),
+            Mood.BAD to listOf("Que susto! {w} está bem?", "Que dor de cabeça para {e}. Já se resolveu?"),
+            Mood.PLAIN to listOf("E {w} está contente?", "Legal. E você, costuma andar com {e}?")),
+        Area.SPORT to mapOf(
+            Mood.GOOD to listOf("Que orgulho de {w}! Você estava lá torcendo?", "Aí sim! {e} deve ter vibrado muito."),
+            Mood.BAD to listOf("Faz parte. Como {w} ficou depois?", "Poxa. Um abraço seu já ajuda."),
+            Mood.PLAIN to listOf("Que dedicação! Você costuma assistir?", "Que legal. Faz tempo que {e} gosta disso?")),
+        Area.FRIENDS to mapOf(
+            Mood.GOOD to listOf("Que bom para {w}! Amizade faz bem.", "Que gostoso ver {e} bem acompanhado."),
+            Mood.BAD to listOf("Coitado do coração! {w} quis conversar sobre isso?", "Briga de amizade dói. {e} contou o que aconteceu?"),
+            Mood.PLAIN to listOf("E {w} tem muitos amigos?", "Entendi. E o que você acha?")),
+        Area.KIDS to mapOf(
+            Mood.GOOD to listOf("Que fofura! Como você ficou na hora?", "Que orgulho! Esses momentos passam rápido."),
+            Mood.BAD to listOf("Parte o coração. {e} contou o que aconteceu?", "Um colo e um tempo juntos ajudam. Isso acontece sempre?"),
+            Mood.PLAIN to listOf("Criança dá trabalho e alegria, não é?", "Criança muda a rotina toda, não é?")),
+        Area.FEELING to mapOf(
+            Mood.GOOD to listOf("Que bom saber que {w} está bem!", "Ver quem a gente gosta feliz faz bem, não é?"),
+            Mood.BAD to listOf("Que pena. {w} quis conversar sobre isso?", "Às vezes só ficar por perto já ajuda. O que será que aconteceu?"),
+            Mood.PLAIN to listOf("E você sabe o motivo?", "Entendi. E como {w} costuma ser?")),
+        Area.SHOPPING to mapOf(
+            Mood.GOOD to listOf("Que bom! {w} gostou?", "Boa compra! {e} já queria faz tempo?"),
+            Mood.BAD to listOf("Que chateação para {e}. Dá para trocar?", "Poxa. {w} já reclamou na loja?"),
+            Mood.PLAIN to listOf("E é para {e} mesmo ou é presente?", "Entendi. E você, gostou?")),
+        Area.TRAVEL to mapOf(
+            Mood.GOOD to listOf("Que delícia! E você, ficou com vontade de ir junto?", "Que bom para {w}! Vai trazer lembrança?"),
+            Mood.BAD to listOf("Que frustração para {w}. Já resolveram?", "Poxa. Tomara que {e} consiga ir depois."),
+            Mood.PLAIN to listOf("E {w} volta quando?", "Tomara que seja uma boa viagem. Você vai junto?")),
+    )
+    private val NEARBY_ANY = mapOf(
+        Mood.GOOD to listOf("Que bom para {w}! E você, como ficou com a notícia?", "Que notícia boa! {e} deve estar contente."),
+        Mood.BAD to listOf("Poxa, que situação difícil para {w}. Como {e} está?", "Que situação. Tomara que se resolva logo para {e}."),
+        Mood.PLAIN to listOf("E o que você acha disso?", "E como {w} está?"),
+    )
 
     /** De quem a pessoa fala, com os acentos dela: "minha mãe" vira "sua mãe". */
     fun who(text: String): String? = RELATION.find(fold(text))?.let { m ->
@@ -173,6 +260,7 @@ object Conversation {
         // "os médicos não sabem o que é"
         if ('?' !in text && Regex("^(?:os?|as?|meus?|minhas?|ninguem) (?:\\w+ ){0,2}nao ").containsMatchIn(f)) return true
         if ('?' in text || Sorter.asksFor(f.replace("por causa", "").trim())) return false
+        if (ELLIPSIS.containsMatchIn(f)) return true
         // alguém fez ou aconteceu algo: "o guincho demorou três horas"
         if (f.split(' ').size >= 3 && Regex("^(?:os?|as?|uns?|umas?|meus?|minhas?) .*\\b\\w{2,}(?:ou|eu|iu|ava|avam|aram|eram|iram)\\b|^(?:deu|teve|era|tinha|falta|faltou) ").containsMatchIn(f)) return true
         if (Regex("^(?:porque|por causa|d[aeo]s?|com|sem|n[ao]s?|numa?|para|pra|foi|foram|sao|era|eram|ficou|fico|fiquei|faz|ha|desde|ainda|ja|so|doeu|mas|e|muit[oa]s?|el[ea]s?|a gente|nos|quase|tambem)\\b").containsMatchIn(f)) return true
@@ -200,13 +288,13 @@ object Conversation {
         val who = who(text) ?: before?.who
         // "ele treina todo dia" continua o assunto; "meu sobrinho..." pode ser outro
         val first = Mind.read(text)
-        val linked = LINK.containsMatchIn(f) || LOOSE_LINK.containsMatchIn(f) && !(first?.area != null && first.sure >= .8f)
+        val linked = LINK.containsMatchIn(f) || ELLIPSIS.containsMatchIn(f) || LOOSE_LINK.containsMatchIn(f) && !(first?.area != null && first.sure >= .8f)
         val read = if (linked && before?.area != null) Mind.read(text, before.area) else first
         val area = read?.area?.takeIf { read.sure >= SURE }
         val tone = read?.let {
             when {
                 // "passei na prova" e "comprei um tênis" já são boa notícia
-                subject?.theme == Theme.GOOD && it.tone != Mood.BAD -> Mood.GOOD
+                subject?.theme == Theme.GOOD && it.tone != Mood.BAD && !HURT.containsMatchIn(f) -> Mood.GOOD
                 // a rede não comemora dor, doença ou perda, por mais certeza que tenha
                 it.tone == Mood.GOOD && HURT.containsMatchIn(f) -> if (EASED.containsMatchIn(f)) Mood.GOOD else Mood.BAD
                 it.clear >= (if (it.tone == Mood.GOOD) CHEER else CLEAR) -> it.tone
@@ -216,6 +304,18 @@ object Conversation {
         }
         /** Só uma frase escrita para aquilo vale mais do que a leitura da rede. */
         val known = subject != null && !subject.soft && subject.theme != Theme.GOOD || subject?.own == true
+        val owner = owner(text)
+        if ('?' !in text && RELIEF.containsMatchIn(f) && !Regex("\\b(?:morr\\w+|faleceu)\\b").containsMatchIn(f)) return Turn(SmallTalk.pick(RELIEVED, random), Thread(Theme.LIGHT, who, 0, before?.area))
+        // "minha filha está com medo da prova": a conversa é sobre ela
+        val follows = (before?.near == true && linked && Regex("^(?:(?:e|mas|hoje|ontem|ai|agora) )*el[ea]s?\\b").containsMatchIn(f) || before?.near == true && ELLIPSIS.containsMatchIn(f)) && !ME.containsMatchIn(f)
+        val ready = subject != null && !subject.soft && (subject.pt.any { "{w}" in it } && theme != Theme.FIGHT || theme in setOf(Theme.LOSS, Theme.MISSING, Theme.PET))
+        // o que o chefe faz e o amigo que vai embora mexem com quem fala
+        val mine = who != null && (area == Area.FAMILY || area == Area.LOVE || area == Area.WORK && "chefe" in who || area == Area.FRIENDS && "amig" in who)
+        if ('?' !in text && who != null && !PET.containsMatchIn(fold(who)) && !mine && !ready && (follows || owner == Owner.NEAR && who(text) != null)) {
+            val now = area ?: before?.area.takeIf { follows }
+            val lines = (NEARBY[now] ?: NEARBY_ANY).getValue(tone ?: Mood.PLAIN)
+            return Turn(line(lines, who, random), Thread(Theme.TALK, who, (before?.step ?: 0) + 1, now, near = true))
+        }
         fun from(area: Area, step: Int) = Turn(line(area.lines(tone!!), who(text), random), Thread(Theme.TALK, who(text), step, area))
         if (before != null) {
             val bad = before.theme.heavy
@@ -223,7 +323,7 @@ object Conversation {
             val same = theme == before.theme || subject == null || subject.soft || bad && theme in setOf(Theme.LIGHT, Theme.HOBBY) || bad && theme?.heavy == true && theme !in setOf(Theme.LOSS, Theme.FIGHT, Theme.HEALTH) && before.theme != Theme.SAD
             if (bad && BETTER.containsMatchIn(f)) return Turn(SmallTalk.pick(listOf("Que alívio! Fico contente em saber. E como você está agora?", "Que bom que melhorou! Isso tira um peso."), random), Thread(Theme.LIGHT))
             if (before.theme == Theme.FIGHT && ACT.containsMatchIn(f)) return Turn("Boa ideia. Escolha um momento calmo e comece dizendo como você se sentiu. Depois me conta como foi?", before.copy(who = who, step = before.step + 1))
-            if (!bad && WORSE.containsMatchIn(f)) return Turn(SmallTalk.pick(listOf("Acontece. Na próxima sai melhor. O que você faria diferente?", "Poxa, que pena. Mas valeu a tentativa."), random), before.copy(step = before.step + 1))
+            if (!bad && (linked || area == null || area == before.area) && WORSE.containsMatchIn(f)) return Turn(SmallTalk.pick(listOf("Acontece. Na próxima sai melhor. O que você faria diferente?", "Poxa, que pena. Mas valeu a tentativa."), random), before.copy(step = before.step + 1))
             // não comemora o que não entendeu
             if (!bad && area == null && subject == null && DOWN.containsMatchIn(f)) return Turn(SmallTalk.pick(listOf("Entendi. E como você se sente com isso?", "Imagino. Isso te incomoda muito?"), random), before.copy(who = who))
             if (UNSURE.matches(f)) return Turn(SmallTalk.pick(listOf("Tudo bem não saber agora. Não precisa resolver tudo hoje.", "Tudo bem, não precisa ter a resposta já."), random), before.copy(who = who))
@@ -261,8 +361,9 @@ object Conversation {
     /** Com alguém na conversa, valem primeiro as falas que o citam. */
     private fun line(from: List<String>, who: String?, random: Random): String {
         val about = from.filter { "{w}" in it }
-        val fit = if (who != null && about.isNotEmpty()) about else from - about.toSet()
-        return SmallTalk.pick(fit, random).replace("{w}", who.orEmpty()).replaceFirstChar(Char::uppercase)
+        val fit = if (who != null && from.any { "{e}" in it }) from else if (who != null && about.isNotEmpty()) about else from - about.toSet()
+        return SmallTalk.pick(fit, random).replace("{w}", who.orEmpty()).replace("{e}", if (who?.startsWith("sua") == true) "ela" else "ele")
+            .replace(Regex("(?<=[.!?] )\\p{Ll}")) { it.value.uppercase() }.replaceFirstChar(Char::uppercase)
     }
 
     private fun plain(text: String) = fold(text).replace(Regex("[,!.;]+"), " ").replace(Regex("\\s+"), " ").trim()

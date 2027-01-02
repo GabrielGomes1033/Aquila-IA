@@ -1,190 +1,190 @@
-o almoço estava delicioso|comida|0.964|0|0.969
-o pudim da minha sogra ficou uma maravilha|comida|0.725|0|0.957
-o arroz grudou todo na panela|comida|0.807|1|0.435
-hoje tem macarrão com frango|comida|0.999|2|0.973
-a pizza chegou fria|comida|0.990|1|0.527
-descobri um restaurante ótimo perto de casa|comida|0.645|0|0.718
-o leite estava azedo|comida|0.973|1|0.864
-meu chefe não paga hora extra|trabalho|0.999|1|0.983
-trabalhei até tarde ontem|trabalho|0.968|2|0.903
-fui mandado embora da firma|trabalho|0.980|1|0.946
-meu projeto foi aprovado pela diretoria|trabalho|0.756|0|0.625
-amanhã tenho reunião com o gerente|trabalho|0.994|2|0.744
-meu colega de serviço levou o crédito pelo que eu fiz|trabalho|0.841|1|0.902
-fechei uma venda grande hoje|trabalho|0.946|0|0.972
-meu salário atrasou de novo|trabalho|0.545|1|0.941
-não entendi nada da aula de química|estudo|0.998|1|0.783
-o professor de matemática é muito legal|estudo|0.990|0|0.977
-tenho que entregar um trabalho da faculdade na quinta|estudo|0.729|2|0.759
-passei no vestibular|estudo|0.984|0|0.579
-fui mal na redação|estudo|0.994|1|0.913
-estou revisando a matéria para a prova|estudo|0.996|2|0.693
-o cartão de crédito veio muito alto|dinheiro|0.981|1|0.831
-estou devendo para o banco|dinheiro|0.996|1|0.778
-consegui juntar um dinheirinho este mês|dinheiro|0.987|0|0.971
-quitei o financiamento|dinheiro|0.998|0|0.935
-tudo no mercado está caro demais|dinheiro|0.848|1|0.978
-falta dinheiro para começar|dinheiro|0.909|1|0.794
-meu filho está com febre|saude|0.979|1|0.943
-acordei com a garganta inflamada|saude|0.999|1|0.833
-o resultado do exame deu tudo bem|saude|0.980|0|0.976
-tenho consulta com o dentista amanhã|saude|0.997|2|0.921
-minhas costas estão me matando|saude|0.876|1|0.991
-minha mãe recebeu alta do hospital|saude|0.950|0|0.960
-já dei remédio para ele|saude|0.981|2|0.928
-meu tio faleceu esta manhã|luto|0.893|1|0.968
-hoje faz um ano que meu pai se foi|luto|0.985|1|0.977
-o enterro foi ontem|luto|0.990|1|0.916
-minha avó faz o melhor café do mundo|familia|0.954|0|0.913
-passei a tarde toda com minha mãe|familia|0.892|0|0.739
-meu irmão não me devolveu o carro|familia|0.593|1|0.983
-minha sogra se mete em tudo|familia|0.766|1|0.492
-minha prima chega no sábado|familia|0.839|2|0.991
-a família toda está abalada|problema|0.960|1|0.981
-estou gostando de um rapaz da minha rua|amor|0.935|0|0.935
-meu namorado anda distante|amor|0.943|1|0.956
-hoje completamos dez anos de casados|amor|0.970|0|0.997
-descobri uma traição|amor|0.957|1|0.677
-tenho um encontro hoje à noite|amor|0.925|2|0.978
-reencontrei uma amiga da infância|amizade|0.526|2|0.538
-meu melhor amigo mudou de cidade|amizade|0.983|1|0.902
-meus colegas marcaram de sair e não me chamaram|amizade|0.359|1|0.883
-a turma se reuniu aqui em casa e demos muita risada|amizade|0.665|1|0.425
-minha gata teve filhotes|bicho|0.973|0|0.981
-meu cachorro não quer comer a ração|bicho|0.982|1|0.964
-preciso dar banho no cachorro|bicho|0.963|2|0.994
-o passarinho fugiu da gaiola|bicho|0.958|1|0.968
-choveu e molhou toda a roupa no varal|casa|0.998|1|0.977
-a pia da cozinha entupiu|casa|0.998|1|0.948
-passei a manhã lavando o quintal|casa|0.996|2|0.986
-a reforma do banheiro finalmente terminou|casa|0.991|0|0.804
-apareceu uma goteira no quarto|casa|0.994|1|0.921
-o ônibus estava lotado e quente|transito|0.945|1|0.989
-o pneu furou no meio da avenida|transito|0.996|1|0.984
-fiquei uma hora parado na marginal|transito|0.695|1|0.850
-tirei minha carteira de motorista|transito|0.960|0|0.868
-estou esperando o metrô|transito|0.938|2|0.983
-esse calor está insuportável|clima|0.911|1|0.947
-o céu está lindo hoje|clima|0.957|0|0.991
-não para de chover faz três dias|clima|0.663|1|0.528
-esfriou bastante de ontem para hoje|clima|0.819|2|0.565
-não gostei do final da novela|lazer|0.981|1|0.964
-a série que eu comecei é viciante|lazer|0.985|0|0.954
-vou ver um filme mais tarde|lazer|0.825|2|0.994
-o show foi incrível|lazer|0.954|0|0.993
-estou jogando videogame|lazer|0.983|2|0.864
-levamos uma goleada no clássico|esporte|0.998|1|0.701
-meu time foi campeão|esporte|0.989|0|0.965
-hoje tem futebol com os amigos|esporte|0.706|2|0.810
-corri dez quilômetros sem parar|esporte|0.950|0|0.991
-a viagem para o nordeste foi maravilhosa|viagem|0.996|0|0.922
-cancelaram o meu voo|viagem|0.959|1|0.992
-estou arrumando as malas|viagem|0.870|2|0.973
-vamos conhecer a serra no feriado|viagem|0.996|0|0.913
-a festa de ontem estava ótima|festa|0.931|0|0.957
-ninguém foi no meu aniversário|festa|0.966|1|0.953
-estou organizando o chá de bebê da minha irmã|festa|0.908|2|0.885
-o vestido da noiva ficou lindo|festa|0.960|0|0.969
-não preguei o olho a noite inteira|cansaco|0.851|1|0.901
-estou acabado depois dessa semana|cansaco|0.989|1|0.995
-dormi como uma pedra|pesquisa|0.333|0|0.640
-meu cabelo ficou ótimo|aparencia|0.944|0|0.983
-engordei e nada me serve|aparencia|0.803|1|0.979
-já sei o que vou vestir|aparencia|0.861|2|0.999
-comprei um tênis novo|compras|0.984|0|0.956
-o sapato ficou apertado no pé|compras|0.978|1|0.984
-a encomenda chegou quebrada|compras|0.925|1|0.671
-preciso passar na farmácia|compras|0.914|2|0.881
-hoje eu me senti muito bem|sentimento|0.607|0|0.981
-sinto um vazio por dentro|sentimento|0.856|1|0.943
-tenho chorado sem motivo|sentimento|0.508|1|0.990
-estou com frio na barriga|aparencia|0.299|1|0.915
-estou em paz comigo|sentimento|0.921|0|0.752
-meu primo foi preso|problema|0.858|1|0.991
-clonaram o meu cartão|problema|0.818|1|0.975
-arrombaram o carro do vizinho|transito|0.447|1|0.924
-quase caí na escada|problema|0.954|1|0.995
-meu sonho é abrir uma padaria|sonho|0.997|2|0.958
-um dia ainda vou morar no interior|sonho|0.936|2|0.977
-finalmente realizei meu sonho|sonho|0.958|0|0.996
-meu bebê deu o primeiro sorriso|crianca|0.456|0|0.954
-meu filho não para quieto|crianca|0.561|1|0.890
-levei as crianças para a escola|crianca|0.913|2|0.731
-a minha filha fez birra no mercado|crianca|0.823|1|0.838
-o celular não carrega mais|tecnologia|0.966|1|0.882
-a internet caiu de novo|tecnologia|0.980|1|0.700
-consegui consertar o computador|tecnologia|0.933|0|0.915
-estou configurando a televisão nova|tecnologia|0.905|2|0.872
-benefícios do chá de camomila|pesquisa|0.826|2|0.974
-guerra do paraguai|pesquisa|0.605|1|0.531
-quem inventou a lâmpada|pesquisa|0.540|2|0.923
-capital da nova zelândia|pesquisa|0.770|2|0.950
-machado de assis|pesquisa|0.321|2|0.938
-como tirar mancha de vinho da roupa|pesquisa|0.668|2|0.975
-sintomas de dengue|pesquisa|0.755|2|0.587
-distância da terra até a lua|pesquisa|0.970|2|0.996
-o peixe que meu pai assou ficou de lamber os beiços|comida|0.336|0|0.520
-o café saiu fraco e frio|comida|0.849|0|0.780
-coloquei a água do arroz para ferver|comida|0.300|2|0.715
-a coxinha veio sem recheio|comida|0.998|1|0.950
-o patrão descontou meu dia|trabalho|0.740|2|0.539
-meu currículo foi selecionado|trabalho|0.779|1|0.670
-hoje entro no serviço às duas|trabalho|0.599|1|0.500
-cortaram metade do setor|trabalho|0.508|1|0.605
-levei bomba em geografia|estudo|0.949|2|0.535
-a professora elogiou minha redação|estudo|0.996|0|0.922
-falta um semestre para eu me formar|estudo|0.956|0|0.526
-a gasolina subiu outra vez|dinheiro|0.457|1|0.943
-consegui limpar meu nome|dinheiro|0.275|0|0.686
-não sei como vou pagar a escola do menino|estudo|0.362|2|0.802
-a minha vista está embaçada|saude|0.513|1|0.917
-o tumor era benigno|comida|0.168|2|0.803
-vou fazer um ultrassom na terça|saude|0.944|2|0.997
-enterramos meu sogro hoje|familia|0.753|1|0.443
-minha cachorrinha partiu depois de quinze anos|bicho|0.446|0|0.496
-meu neto veio passar as férias comigo|viagem|0.605|1|0.504
-minha filha mais velha não me liga|crianca|0.579|1|0.960
-minha cunhada trouxe os sobrinhos|familia|0.983|0|0.776
-ele me mandou flores no trabalho|trabalho|0.343|0|0.964
-minha esposa quer o divórcio|amor|0.998|1|0.546
-faz tempo que não namoro|amor|0.605|1|0.982
-a galera fez uma vaquinha para me ajudar|amizade|0.812|0|0.853
-uma amiga espalhou o meu segredo|amizade|0.967|1|0.822
-o gatinho já está ronronando no meu colo|bicho|0.843|2|0.566
-minha cadela está mancando|bicho|0.906|1|0.520
-o encanador não resolveu o vazamento|casa|0.996|1|0.981
-troquei as cortinas da sala|casa|0.965|2|0.691
-o quintal está cheio de mato|casa|0.950|1|0.932
-o trem parou entre duas estações|transito|0.964|1|0.997
-guincharam minha moto|transito|0.896|1|0.854
-estou a caminho do centro|transito|0.916|2|0.977
-a enchente tomou a rua|clima|0.958|1|0.704
-que tarde fresquinha|clima|0.266|2|0.589
-estou apaixonada por esse livro|amor|0.496|0|0.977
-o filme era tão parado que eu dormi|lazer|0.694|1|0.720
-coloquei um samba para tocar|lazer|0.860|2|0.965
-o goleiro tomou um frango|esporte|0.896|2|0.455
-ganhei a corrida do bairro|esporte|0.836|0|0.641
-minha mala não apareceu na esteira|viagem|0.842|1|0.969
-a pousada tinha uma vista linda|viagem|0.943|0|0.922
-a passagem é para o dia vinte|viagem|0.879|2|0.918
-cantaram parabéns para mim no serviço|trabalho|0.464|1|0.776
-falta comprar os balões e as velinhas|festa|0.996|2|0.970
-minhas pernas não aguentam mais nada hoje|saude|0.687|1|0.997
-virei a noite acordado|cansaco|0.919|2|0.611
-a tinta manchou meu cabelo|aparencia|0.943|1|0.877
-paguei e o produto nunca chegou|compras|0.966|1|0.532
-o casaco estava pela metade do preço|compras|0.950|1|0.750
-parece que nada me anima|sentimento|0.731|1|0.577
-acordei de bem com a vida|cansaco|0.539|0|0.933
-levaram a bolsa da minha mãe|problema|0.862|1|0.949
-meu vizinho foi atropelado|bicho|0.390|1|0.985
-penso em montar um food truck|sonho|0.985|2|0.984
-o bebê não parou de chorar|crianca|0.824|1|1.000
-minha menina já sabe escrever o nome|crianca|0.342|2|0.456
-a tela do notebook ficou preta|tecnologia|0.995|1|0.856
-esqueci a senha do banco no aplicativo|tecnologia|0.970|1|0.966
-vida de chiquinha gonzaga|sentimento|0.338|1|0.421
-como funciona a bomba atômica|pesquisa|0.371|1|0.402
-maior deserto do planeta|pesquisa|0.827|2|0.802
-guerra dos farrapos|pesquisa|0.667|2|0.967
+o almoço estava delicioso|comida|0.969|0|0.964
+o pudim da minha sogra ficou uma maravilha|comida|0.855|0|0.971
+o arroz grudou todo na panela|comida|0.856|2|0.479
+hoje tem macarrão com frango|comida|0.998|2|0.986
+a pizza chegou fria|comida|0.975|1|0.593
+descobri um restaurante ótimo perto de casa|comida|0.715|0|0.831
+o leite estava azedo|comida|0.961|1|0.775
+meu chefe não paga hora extra|trabalho|0.999|1|0.964
+trabalhei até tarde ontem|trabalho|0.976|2|0.900
+fui mandado embora da firma|trabalho|0.958|1|0.939
+meu projeto foi aprovado pela diretoria|trabalho|0.807|1|0.501
+amanhã tenho reunião com o gerente|trabalho|0.996|2|0.838
+meu colega de serviço levou o crédito pelo que eu fiz|trabalho|0.934|1|0.911
+fechei uma venda grande hoje|trabalho|0.945|0|0.966
+meu salário atrasou de novo|trabalho|0.587|1|0.961
+não entendi nada da aula de química|estudo|0.998|1|0.664
+o professor de matemática é muito legal|estudo|0.993|0|0.985
+tenho que entregar um trabalho da faculdade na quinta|estudo|0.820|2|0.820
+passei no vestibular|estudo|0.968|0|0.658
+fui mal na redação|estudo|0.995|1|0.966
+estou revisando a matéria para a prova|estudo|0.995|2|0.738
+o cartão de crédito veio muito alto|dinheiro|0.978|1|0.773
+estou devendo para o banco|dinheiro|0.995|1|0.821
+consegui juntar um dinheirinho este mês|dinheiro|0.990|0|0.958
+quitei o financiamento|dinheiro|0.998|0|0.945
+tudo no mercado está caro demais|dinheiro|0.693|1|0.981
+falta dinheiro para começar|dinheiro|0.854|1|0.583
+meu filho está com febre|saude|0.978|1|0.935
+acordei com a garganta inflamada|saude|0.998|1|0.842
+o resultado do exame deu tudo bem|saude|0.990|0|0.985
+tenho consulta com o dentista amanhã|saude|0.995|2|0.956
+minhas costas estão me matando|saude|0.938|1|0.988
+minha mãe recebeu alta do hospital|saude|0.945|0|0.933
+já dei remédio para ele|saude|0.968|2|0.894
+meu tio faleceu esta manhã|luto|0.859|1|0.966
+hoje faz um ano que meu pai se foi|luto|0.982|1|0.963
+o enterro foi ontem|luto|0.985|1|0.798
+minha avó faz o melhor café do mundo|familia|0.969|0|0.888
+passei a tarde toda com minha mãe|familia|0.929|0|0.892
+meu irmão não me devolveu o carro|familia|0.749|1|0.981
+minha sogra se mete em tudo|familia|0.703|1|0.709
+minha prima chega no sábado|familia|0.897|2|0.980
+a família toda está abalada|problema|0.946|1|0.948
+estou gostando de um rapaz da minha rua|amor|0.954|0|0.925
+meu namorado anda distante|amor|0.933|1|0.943
+hoje completamos dez anos de casados|amor|0.959|0|0.992
+descobri uma traição|amor|0.963|1|0.736
+tenho um encontro hoje à noite|amor|0.904|2|0.970
+reencontrei uma amiga da infância|amizade|0.499|0|0.490
+meu melhor amigo mudou de cidade|amizade|0.977|1|0.795
+meus colegas marcaram de sair e não me chamaram|amizade|0.342|1|0.864
+a turma se reuniu aqui em casa e demos muita risada|amizade|0.523|1|0.537
+minha gata teve filhotes|bicho|0.982|0|0.981
+meu cachorro não quer comer a ração|bicho|0.991|1|0.957
+preciso dar banho no cachorro|bicho|0.938|2|0.992
+o passarinho fugiu da gaiola|bicho|0.972|1|0.975
+choveu e molhou toda a roupa no varal|casa|0.998|1|0.964
+a pia da cozinha entupiu|casa|0.995|1|0.940
+passei a manhã lavando o quintal|casa|0.997|2|0.974
+a reforma do banheiro finalmente terminou|casa|0.993|0|0.853
+apareceu uma goteira no quarto|casa|0.990|1|0.872
+o ônibus estava lotado e quente|transito|0.829|1|0.987
+o pneu furou no meio da avenida|transito|0.993|1|0.980
+fiquei uma hora parado na marginal|transito|0.604|1|0.899
+tirei minha carteira de motorista|transito|0.981|0|0.786
+estou esperando o metrô|transito|0.938|2|0.984
+esse calor está insuportável|clima|0.840|1|0.957
+o céu está lindo hoje|clima|0.963|0|0.986
+não para de chover faz três dias|clima|0.701|1|0.528
+esfriou bastante de ontem para hoje|clima|0.733|2|0.610
+não gostei do final da novela|lazer|0.988|1|0.949
+a série que eu comecei é viciante|lazer|0.988|0|0.980
+vou ver um filme mais tarde|lazer|0.846|2|0.994
+o show foi incrível|lazer|0.962|0|0.995
+estou jogando videogame|lazer|0.985|2|0.858
+levamos uma goleada no clássico|esporte|0.998|1|0.816
+meu time foi campeão|esporte|0.990|0|0.982
+hoje tem futebol com os amigos|esporte|0.697|2|0.823
+corri dez quilômetros sem parar|esporte|0.951|0|0.981
+a viagem para o nordeste foi maravilhosa|viagem|0.995|0|0.943
+cancelaram o meu voo|viagem|0.935|1|0.990
+estou arrumando as malas|viagem|0.857|2|0.966
+vamos conhecer a serra no feriado|viagem|0.996|0|0.945
+a festa de ontem estava ótima|festa|0.923|0|0.962
+ninguém foi no meu aniversário|festa|0.966|1|0.955
+estou organizando o chá de bebê da minha irmã|festa|0.978|2|0.810
+o vestido da noiva ficou lindo|festa|0.960|0|0.974
+não preguei o olho a noite inteira|cansaco|0.582|1|0.929
+estou acabado depois dessa semana|cansaco|0.988|1|0.993
+dormi como uma pedra|cansaco|0.441|0|0.844
+meu cabelo ficou ótimo|aparencia|0.953|0|0.983
+engordei e nada me serve|aparencia|0.896|1|0.973
+já sei o que vou vestir|aparencia|0.863|2|0.999
+comprei um tênis novo|compras|0.986|0|0.947
+o sapato ficou apertado no pé|compras|0.987|1|0.981
+a encomenda chegou quebrada|compras|0.924|1|0.734
+preciso passar na farmácia|compras|0.928|2|0.880
+hoje eu me senti muito bem|sentimento|0.680|0|0.974
+sinto um vazio por dentro|sentimento|0.920|1|0.844
+tenho chorado sem motivo|sentimento|0.432|1|0.993
+estou com frio na barriga|aparencia|0.371|1|0.943
+estou em paz comigo|sentimento|0.931|0|0.666
+meu primo foi preso|problema|0.883|1|0.975
+clonaram o meu cartão|problema|0.812|1|0.961
+arrombaram o carro do vizinho|transito|0.591|1|0.901
+quase caí na escada|problema|0.956|1|0.995
+meu sonho é abrir uma padaria|sonho|0.996|2|0.952
+um dia ainda vou morar no interior|sonho|0.947|2|0.941
+finalmente realizei meu sonho|sonho|0.956|0|0.996
+meu bebê deu o primeiro sorriso|crianca|0.639|0|0.954
+meu filho não para quieto|crianca|0.528|1|0.909
+levei as crianças para a escola|crianca|0.921|2|0.605
+a minha filha fez birra no mercado|crianca|0.704|1|0.867
+o celular não carrega mais|tecnologia|0.970|1|0.866
+a internet caiu de novo|tecnologia|0.976|1|0.705
+consegui consertar o computador|tecnologia|0.939|0|0.906
+estou configurando a televisão nova|tecnologia|0.928|2|0.833
+benefícios do chá de camomila|pesquisa|0.815|2|0.954
+guerra do paraguai|pesquisa|0.639|1|0.556
+quem inventou a lâmpada|pesquisa|0.587|2|0.947
+capital da nova zelândia|pesquisa|0.787|2|0.885
+machado de assis|pesquisa|0.356|2|0.913
+como tirar mancha de vinho da roupa|pesquisa|0.606|2|0.956
+sintomas de dengue|pesquisa|0.708|2|0.602
+distância da terra até a lua|pesquisa|0.959|2|0.998
+o peixe que meu pai assou ficou de lamber os beiços|comida|0.285|0|0.432
+o café saiu fraco e frio|comida|0.724|0|0.628
+coloquei a água do arroz para ferver|comida|0.480|2|0.758
+a coxinha veio sem recheio|comida|0.996|1|0.913
+o patrão descontou meu dia|trabalho|0.939|0|0.794
+meu currículo foi selecionado|trabalho|0.927|1|0.632
+hoje entro no serviço às duas|trabalho|0.584|1|0.586
+cortaram metade do setor|trabalho|0.517|1|0.504
+levei bomba em geografia|estudo|0.939|2|0.628
+a professora elogiou minha redação|estudo|0.994|0|0.873
+falta um semestre para eu me formar|estudo|0.952|0|0.429
+a gasolina subiu outra vez|dinheiro|0.431|1|0.925
+consegui limpar meu nome|dinheiro|0.183|0|0.503
+não sei como vou pagar a escola do menino|estudo|0.323|2|0.626
+a minha vista está embaçada|saude|0.403|1|0.904
+o tumor era benigno|comida|0.111|2|0.876
+vou fazer um ultrassom na terça|saude|0.934|2|0.996
+enterramos meu sogro hoje|familia|0.653|1|0.352
+minha cachorrinha partiu depois de quinze anos|bicho|0.374|1|0.648
+meu neto veio passar as férias comigo|viagem|0.522|0|0.557
+minha filha mais velha não me liga|crianca|0.622|1|0.968
+minha cunhada trouxe os sobrinhos|familia|0.969|0|0.792
+ele me mandou flores no trabalho|trabalho|0.348|0|0.969
+minha esposa quer o divórcio|amor|0.997|2|0.541
+faz tempo que não namoro|amor|0.869|1|0.975
+a galera fez uma vaquinha para me ajudar|amizade|0.739|0|0.922
+uma amiga espalhou o meu segredo|amizade|0.945|1|0.738
+o gatinho já está ronronando no meu colo|bicho|0.853|2|0.559
+minha cadela está mancando|bicho|0.862|2|0.536
+o encanador não resolveu o vazamento|casa|0.995|1|0.983
+troquei as cortinas da sala|casa|0.962|2|0.701
+o quintal está cheio de mato|casa|0.953|1|0.934
+o trem parou entre duas estações|transito|0.974|1|0.995
+guincharam minha moto|transito|0.915|1|0.895
+estou a caminho do centro|transito|0.911|2|0.978
+a enchente tomou a rua|clima|0.913|1|0.479
+que tarde fresquinha|clima|0.209|2|0.510
+estou apaixonada por esse livro|amor|0.559|0|0.984
+o filme era tão parado que eu dormi|lazer|0.720|1|0.766
+coloquei um samba para tocar|lazer|0.825|2|0.978
+o goleiro tomou um frango|esporte|0.647|1|0.477
+ganhei a corrida do bairro|esporte|0.833|0|0.633
+minha mala não apareceu na esteira|viagem|0.842|1|0.975
+a pousada tinha uma vista linda|viagem|0.883|0|0.969
+a passagem é para o dia vinte|viagem|0.906|2|0.918
+cantaram parabéns para mim no serviço|trabalho|0.507|1|0.638
+falta comprar os balões e as velinhas|festa|0.991|2|0.991
+minhas pernas não aguentam mais nada hoje|saude|0.849|1|0.995
+virei a noite acordado|cansaco|0.968|2|0.617
+a tinta manchou meu cabelo|aparencia|0.943|1|0.919
+paguei e o produto nunca chegou|compras|0.989|1|0.650
+o casaco estava pela metade do preço|compras|0.964|1|0.658
+parece que nada me anima|sentimento|0.785|0|0.554
+acordei de bem com a vida|cansaco|0.659|0|0.918
+levaram a bolsa da minha mãe|problema|0.902|1|0.951
+meu vizinho foi atropelado|bicho|0.386|1|0.975
+penso em montar um food truck|sonho|0.971|2|0.989
+o bebê não parou de chorar|crianca|0.684|1|0.999
+minha menina já sabe escrever o nome|crianca|0.268|2|0.630
+a tela do notebook ficou preta|tecnologia|0.993|1|0.659
+esqueci a senha do banco no aplicativo|tecnologia|0.961|1|0.949
+vida de chiquinha gonzaga|sentimento|0.319|2|0.559
+como funciona a bomba atômica|pesquisa|0.347|1|0.460
+maior deserto do planeta|pesquisa|0.842|2|0.854
+guerra dos farrapos|pesquisa|0.757|2|0.980

@@ -57,11 +57,21 @@ class ConversationTest {
     /** Notícia ruim não recebe festa nem "o que você achou?". */
     @Test fun neverCelebratesBadNews() {
         for (text in listOf("minha avó está com alzheimer", "meu filho quebrou o braço", "meus pais estão se separando", "tirei nota baixa na prova", "não passei no concurso", "fui assaltado hoje", "bati o carro", "meu avô está internado",
-            "perdi o emprego", "minha irmã não fala comigo", "meu cachorro fugiu", "minha mãe está com câncer", "levei uma bronca do chefe", "meu amigo me deve dinheiro", "meu joelho voltou a doer", "minha perna piorou", "meu óculos sumiu", "meu pai está com muita dor"))
+            "perdi o emprego", "minha irmã não fala comigo", "meu cachorro fugiu", "minha mãe está com câncer", "levei uma bronca do chefe", "meu amigo me deve dinheiro", "meu joelho voltou a doer", "meu marido esqueceu nosso aniversário de casamento", "minha irmã perdeu o emprego", "minha filha brigou com a melhor amiga", "minha perna piorou", "meu óculos sumiu", "meu pai está com muita dor"))
             repeat(8) {
                 val b = brain()
-                for (said in listOf(say(b, text), say(b, "foi muito difícil"))) assertFalse("$text => $said", Regex("parabens|alegria|que bom|achou|delicia|comemorar|noticia boa|legal").containsMatchIn(fold(said)))
+                for (said in listOf(say(b, text), say(b, "foi muito difícil"))) assertFalse("$text => $said", Regex("parabens|alegria|que bom|coisa boa|amor esta no ar|achou|delicia|comemorar|noticia boa|legal").containsMatchIn(fold(said)))
             }
+    }
+
+    @Test fun knowsWhoseNewsItIs() {
+        val wrong = lines("de-quem.txt").filter { it.isNotEmpty() }.mapNotNull { line ->
+            val (wanted, text) = line.split('|')
+            val found = when (Conversation.owner(text)) { Conversation.Owner.ME -> "EU"; Conversation.Owner.NEAR -> "PERTO"; Conversation.Owner.OTHER -> "OUTRO" }
+            if (found == wanted) null else "$text => $found"
+        }
+        wrong.forEach { println("  DE QUEM $it") }
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
     }
 
     @Test fun remembersWhoAndForgetsOnRequest() {

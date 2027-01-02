@@ -26,7 +26,7 @@ meu sonho é abrir uma padaria|sonho|passo|querer
 falta dinheiro para começar|-
 o professor de matemática é muito legal|estud|interessante
 ele explica tudo com calma|-
-meu amigo mudou de cidade|amig|vazio|chato|amizades|conversar|legal
+meu amigo mudou de cidade|conheceram|amig|vazio|chato|amizades|conversar|legal
 a casa ficou vazia sem ele|-
 a vizinha me deu um pedaço de bolo|-
 hoje eu me senti muito bem|bom|feliz|daqui|saber|legal
@@ -124,3 +124,69 @@ queria aprender a nadar|-
 tenho medo de água funda|-
 a feira hoje estava barata|-
 comprei manga e abacaxi|-
+
+# As 20 novas do teste da 0.15.1 no celular.
+hoje fiz faxina na casa toda|-
+minhas costas reclamaram depois|-
+minha irmã vai abrir um salão|(?s)^(?!.*como ficou)
+ela sempre quis isso|-
+o ventilador parou no dia mais quente|(?s)^(?!.*voce esta bem)
+comprei outro na promoção|-
+meu pai está aprendendo a usar o celular|-
+ele manda áudio de cinco minutos|-
+perdi a hora hoje cedo|-
+meu chefe nem reclamou|(?s)^(?!.*(chata|pesa|desgasta))
+minha filha está com medo da prova|(?s)^(?!.*mais dificil)
+ela estudou a semana inteira|(?s)^(?!.*te acalmar)
+o cachorro da vizinha late a noite toda|(?s)^(?!.*veterinario)
+não consigo dormir direito|-
+fui no aniversário do meu compadre|(?s)^(?!.*(parabens|comemorar))
+tinha churrasco e pagode|-
+estou pensando em voltar a estudar|-
+parei no segundo ano|-
+a chuva derrubou a árvore da rua|-
+ainda bem que não caiu em ninguém|(?s)^(?!.*sinto muito)
+
+# Sexto grupo, escrito antes do código da 0.16.0.
+meu irmão passou no concurso da polícia|-
+ele estudava de madrugada|-
+minha mãe está com a pressão alta|-
+ela não quer ir ao médico|-
+fui no casamento da minha prima|-
+dancei a noite inteira|-
+meu vizinho comprou um carro zero|-
+o meu está caindo aos pedaços|-
+minha filha brigou com a melhor amiga|-
+ela chegou da escola chorando|-
+a prova foi adiada|-
+ainda bem, eu não tinha estudado nada|-
+meu tio vai se aposentar mês que vem|-
+ele quer morar na roça|-
+deixei o celular cair na água|-
+por sorte ele ainda liga|-
+minha esposa está fazendo um curso de costura|-
+ela já fez três vestidos|-
+o mercado estava lotado hoje|-
+esqueci de comprar o leite|-
+
+# Sétimo grupo, escrito depois dos ajustes da 0.16.0 e antes de rodar.
+meu avô fez oitenta anos|-
+a família toda veio|-
+ele chorou de emoção|-
+minha irmã perdeu o emprego|-
+ela tem dois filhos pequenos|-
+estou ajudando no que posso|-
+o pão da padaria nova é muito bom|-
+fica na esquina de casa|-
+meu primo sofreu um acidente de moto|-
+quebrou a perna em dois lugares|-
+por sorte estava de capacete|-
+meu marido esqueceu nosso aniversário de casamento|-
+fiquei chateada com ele|-
+minha filha aprendeu a andar de bicicleta|-
+caiu umas três vezes|-
+o síndico aumentou o condomínio|-
+ninguém concordou|-
+amanhã volto a trabalhar|-
+as férias passaram voando|-
+queria mais uma semana|-
