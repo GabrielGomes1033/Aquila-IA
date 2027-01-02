@@ -343,7 +343,8 @@ O histórico resolvido também está aqui, para que as tentativas ruins não se 
 - **Arquivos:** `Reminders.kt`, `MainActivity.kt`, `app/src/loja/AndroidManifest.xml`.
 - **Medição (2026-12-31, 0.14.3, S22, permissão ligada):** três lembretes, de 4, 7 e 11 minutos, com a tela apagada e o repouso profundo forçado por comando (`dumpsys deviceidle`, bateria simulada). Dispararam de 0,03 a 0,04 s depois da hora marcada, pelo registro do sistema.
 - **Relato do dono (2026-12-31, 0.14.3):** depois do pedido de testar com o celular reiniciado, dois lembretes chegaram na hora e com som. Sem medição pelo registro do sistema.
-- **Não medido:** a mesma prova com a permissão desligada e a espera de um dia para o outro (N01).
+- **Relato do dono (2027-01-01):** o lembrete de um dia para o outro também tocou na hora. N01 encerrado.
+- **Não medido:** a mesma prova com a permissão desligada.
 
 #### P22. Erros 4xx apareciam como "ocupada": BAIXO, RESOLVIDO (0.14.1)
 - **Causa:** no modo estrito, `Answers.wikipedia` trata qualquer código diferente de 200 como `BusyException`.
@@ -641,7 +642,6 @@ bash ./gradlew :app:testPessoalDebugUnitTest
 
 | ID | Descrição | Prioridade | Impacto | Depende de | Arquivos | Próxima ação | Validação |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| N01 | Lembrete de um dia para o outro (P08) | BAIXA | função principal | dono | `Reminders.kt` | marcar à noite um lembrete para a manhã | avisar no minuto certo, com som |
 | N02 | Cópia da chave de assinatura | ALTA | perda impede atualizar | dono | fora do repositório | confirmar cópia segura. Existência: DESCONHECIDA | dono confirma |
 | N05 | Offline sem teste na 0.14.0 | MÉDIA | promessa da loja | download de 2,5 GB ou mais | `PhoneOffline.kt`, `Packs.kt` | baixar e perguntar em modo avião | resposta com a fonte e a data da Wikipédia |
 | N06 | Imagens da loja antigas (P23) | MÉDIA | ficha incorreta | nada | `loja/imagens` | gerar de novo na versão a publicar | versão certa na tela 4 |
@@ -656,7 +656,6 @@ bash ./gradlew :app:testPessoalDebugUnitTest
 
 ### Imediato
 1. Confirmar N02.
-2. Completar N01: lembrete de um dia para o outro.
 
 ### Curto prazo
 1. O dono decidiu, em 2026-12-31, seguir sem baixar o modelo nem a Wikipédia: priorize o que funciona sem downloads. N05 espera ele querer.
