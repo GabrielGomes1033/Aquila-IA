@@ -114,6 +114,34 @@ class EditsTest {
         assertEquals("o de amanhã não muda", setOf(now.plusMinutes(15), now.plusDays(1).withHour(9).withMinute(30)), reminders.all().filter { it.text == "Água" }.map { it.at }.toSet())
     }
 
+    @Test fun skipsTheOneThatWasMovedToday() {
+        fun pills() = reminders.all().filter { it.text == "Tomar vitamina" }.map { it.at to it.days.size }.toSet()
+        val tomorrow = now.plusDays(1).withHour(20)
+        for (phrase in listOf("hoje pula a vitamina", "pula a vitamina", "pula a vitamina de hoje", "cancela a vitamina só hoje", "não me lembra da vitamina hoje")) {
+            fill(); reminders.add("Tomar vitamina", now.withHour(20), DayOfWeek.entries.toSet())
+            say("muda a vitamina só hoje para as 22h")
+            assertEquals(setOf(now.withHour(22) to 0, tomorrow to 7), pills())
+            assertEquals(phrase, "Não vou avisar hoje às 22:00: Tomar vitamina.\nO próximo aviso é amanhã às 20:00.", say(phrase))
+            assertEquals("o de todo dia fica", setOf(tomorrow to 7), pills()); assertEquals(8, alarms())
+        }
+        fill(); reminders.add("Tomar vitamina", now.withHour(20), DayOfWeek.entries.toSet()); say("muda a vitamina só hoje para as 22h")
+        assertTrue("sem dizer que é só hoje, pergunta qual", say("cancela a vitamina").startsWith("Qual deles devo apagar?"))
+        // com nomes diferentes, continua perguntando
+        fill(); reminders.add("Tomar vitamina", now.withHour(20), DayOfWeek.entries.toSet())
+        assertTrue(say("hoje pula o lembrete de tomar").startsWith("Qual deles devo pular?\n"))
+        assertEquals("Não vou avisar hoje às 20:00: Tomar vitamina.\nO próximo aviso é amanhã às 20:00.", say("o da vitamina"))
+        assertEquals(setOf(tomorrow to 7), pills())
+    }
+
+    @Test fun theNotificationSaysItOnce() {
+        val manager = app.getSystemService(android.app.NotificationManager::class.java)
+        shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        val long = "Levar os documentos do carro para o despachante antes do almoço"
+        for (text in listOf("Beber água", long)) reminders.fire(reminders.add(text, now, emptySet()).id, now)
+        val shown = shadowOf(manager).allNotifications.map { n -> listOf("android.title", "android.text", "android.bigText").map { n.extras.getCharSequence(it)?.toString() } }.toSet()
+        assertEquals(setOf(listOf("Beber água", null, null), listOf("Lembrete", long, long)), shown)
+    }
+
     @Test fun buttonsOnTheNotification() {
         val manager = app.getSystemService(android.app.NotificationManager::class.java)
         shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)

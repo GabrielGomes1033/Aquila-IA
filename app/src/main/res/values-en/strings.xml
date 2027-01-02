@@ -22,6 +22,7 @@
     <string name="assistant_help">Choose AQUILA as your digital assistant. Then, on Samsung, set the side button to open the assistant when held.</string>
     <string name="assistant_open">Choose assistant</string>
     <string name="channel">Reminders</string>
+    <string name="reminder_title">Reminder</string>
     <string name="reminder_done">Done</string>
     <string name="reminder_snooze">Snooze 10 min</string>
     <string name="reminder_snoozed">I will remind you again at %1$s</string>

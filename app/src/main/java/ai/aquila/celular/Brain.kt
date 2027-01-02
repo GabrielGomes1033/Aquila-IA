@@ -204,8 +204,10 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         val found = Edits.find(asked.name, all, now)
         if (found.isEmpty()) return if (!asked.explicit) null else Reply(
             (if (pt) "Não achei esse lembrete. Os que você tem:" else "I couldn't find that reminder. The ones you have:") + Reminders.together(all).joinToString("") { "\n• " + describe(it, lang, now) }, lang)
-        val groups = Reminders.together(found)
-        val repeats = found.all { it.days.isNotEmpty() }
+        // "hoje pula a vitamina", já adiada só hoje: o aviso único e o de todo dia são o mesmo lembrete
+        val skips = asked.delete && asked.once && found.any { it.days.isNotEmpty() }
+        val groups = if (skips) found.groupBy { it.text }.values.toList() else Reminders.together(found)
+        val repeats = skips || found.all { it.days.isNotEmpty() }
         val day = asked.day ?: if (repeats) Edits.dayIn(asked.name, now) else null
         // "só hoje" em um lembrete de uma vez só não muda nada no pedido
         val once = repeats && (asked.once || !asked.delete && Edits.isOnce(asked.target, asked.shift, now))
@@ -215,7 +217,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         val whole = asked.delete || groups.size > 1 || once || found[0].days.isNotEmpty() && asked.target == null || asked.target != null && WhenParser(asked.target, now).parse().times.size > 1
         val each = if (whole) groups else found.map(::listOf)
         if (each.size == 1) return change(each[0], asked.target, asked.shift, once, day, lang, now)
-        return pick(EditWait(if (asked.delete) EditWait.Step.PICK_DELETE else EditWait.Step.PICK_CHANGE, each.map { g -> g.map { it.id } }, asked.target, asked.shift, asked.once, day), each, "", lang, now)
+        return pick(EditWait(if (asked.delete) EditWait.Step.PICK_DELETE else EditWait.Step.PICK_CHANGE, each.map { g -> g.map { it.id } }, asked.target, asked.shift, if (asked.delete) skips else asked.once, day), each, "", lang, now)
     }
 
     /** O que se repete só guarda a próxima vez: é a única que dá para pular ou mudar sozinha. */
@@ -233,7 +235,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
             turns to mine
         }.map { (turns, mine) ->
             val skipped = moment(turns[0].at, emptySet(), lang, now, turns.map { it.at.toLocalTime() })
-            turns.forEach { reminders.skip(it) }
+            turns.forEach { if (it.days.isEmpty()) reminders.delete(it.id) else reminders.skip(it) }
             val ids = mine.map { it.id }
             val next = reminders.all().filter { it.id in ids }.minOf { it.at }
             if (pt) "Não vou avisar $skipped: ${mine[0].text}.\nO próximo aviso é ${moment(next, emptySet(), lang, now)}." else "I won't remind you $skipped: ${mine[0].text}.\nThe next one is ${moment(next, emptySet(), lang, now)}."
@@ -266,7 +268,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
     private fun pick(wait: EditWait, groups: List<List<Reminder>>, start: String, lang: Lang, now: LocalDateTime): Reply {
         edit = wait
         val pt = lang == Lang.PT
-        val which = if (wait.step == EditWait.Step.PICK_DELETE) (if (pt) "Qual deles devo apagar?" else "Which one should I delete?") else if (pt) "Qual deles devo mudar?" else "Which one should I change?"
+        val which = if (wait.step == EditWait.Step.PICK_DELETE && wait.once) (if (pt) "Qual deles devo pular?" else "Which one should I skip?") else if (wait.step == EditWait.Step.PICK_DELETE) (if (pt) "Qual deles devo apagar?" else "Which one should I delete?") else if (pt) "Qual deles devo mudar?" else "Which one should I change?"
         return Reply(start + which + groups.withIndex().joinToString("") { (i, same) -> "\n${i + 1}. ${describe(same, lang, now)}" }, lang, asks = true)
     }
 
@@ -336,7 +338,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
             return if (Edits.isWhen(target, now)) change(groups[0], target, null, wait.once, wait.day, lang, now) else null
         }
         val delete = wait.step == EditWait.Step.PICK_DELETE
-        fun gone(which: List<List<Reminder>>) = if (wait.once && which.flatten().all { it.days.isNotEmpty() }) skip(which, wait.day, lang, now) else erase(which, lang)
+        fun gone(which: List<List<Reminder>>) = if (wait.once && which.all { same -> same.any { it.days.isNotEmpty() } }) skip(which, wait.day, lang, now) else erase(which, lang)
         if (delete && Edits.ALL.matches(short)) return gone(groups)
         // a posição é a da lista mostrada, mesmo que um já tenha saído dela
         val at = Edits.position(input, wait.groups.size)

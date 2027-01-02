@@ -109,8 +109,11 @@ class Reminders(context: Context, private val user: Int = Profiles.active(contex
                 .setSubText(Profiles(context).all().takeIf { it.size > 1 }?.find { it.id == user }?.name)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setColor(context.getColor(R.color.primary))
-                .setContentTitle(reminder.text)
-                .setStyle(Notification.BigTextStyle().bigText(reminder.text))
+                .apply {
+                    // o título tem uma linha só: um texto comprido vai para o corpo, que mostra tudo
+                    if (reminder.text.length <= TITLE_LENGTH) setContentTitle(reminder.text)
+                    else setContentTitle(context.inAppLanguage().getString(R.string.reminder_title)).setContentText(reminder.text).setStyle(Notification.BigTextStyle().bigText(reminder.text))
+                }
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setContentIntent(open)
                 .setAutoCancel(true)
@@ -168,6 +171,7 @@ class Reminders(context: Context, private val user: Int = Profiles.active(contex
         private const val CHANNEL = "reminders"
         private const val RANGE = 1_000_000
         private const val SNOOZE_MINUTES = 10L
+        private const val TITLE_LENGTH = 30
         const val DONE = "ai.aquila.celular.DONE"
         const val SNOOZE = "ai.aquila.celular.SNOOZE"
 
