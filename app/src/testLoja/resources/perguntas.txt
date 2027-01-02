@@ -221,3 +221,54 @@ qual a capital da Grecia|atenas
 qual a capital da Suica|é berna
 qual a capital da Etiopia|ad[ií]s
 qual a area do Canada|9[ .]?98
+# --- 50 do dia a dia, siglas e copas, escritas antes do código da 0.14.5
+quantas cordas tem uma guitarra?|seis|6
+quantas cordas tem um violino?|quatro|4
+quantas teclas tem um piano?|88
+quantas semanas tem um ano?|52
+quantos segundos tem um dia?|86[. ]?400
+quantos anos tem um século?|cem|100
+quantos anos tem uma década?|dez|10
+quantas cores tem o arco-íris?|sete|7
+quais são as cores do arco-íris?|anil|violeta
+quantas peças tem um jogo de xadrez?|32
+quantas casas tem um tabuleiro de xadrez?|64
+quantas cartas tem um baralho?|52
+quantos jogadores tem um time de vôlei?|seis|6
+quantos jogadores tem um time de basquete?|cinco|5
+quanto tempo dura um jogo de futebol?|90
+quantos litros de sangue tem o corpo humano?|cinco|5
+quanto tempo dura a gestação de um elefante?|22|meses|dois anos
+quantos municípios tem o Brasil?|5[. ]?5[67]
+a que temperatura a água ferve?|100
+a que temperatura a água congela?|0 ?°|zero
+qual a velocidade do som?|34\d|1[. ]?2\d\d
+o que significa OMS?|sa[uú]de
+o que quer dizer SUS?|[uú]nico
+o que significa a sigla IBGE?|geografia
+o que significa CPF?|pessoas? f[ií]sicas?
+o que significa CEP?|endere[cç]amento
+qual o significado da sigla INSS?|seguro
+o que significa FGTS?|garantia
+o que significa DNA?|desoxirribonucleico
+o que significa PIB?|produto interno
+o que significa UTI?|intensiv
+o que significa GPS?|posicionamento|positioning
+o que significa a sigla FIFA?|federa
+o que significa NASA?|aeron[aá]utic
+o que significa IPVA?|ve[ií]culos
+o que significa ENEM?|ensino m[eé]dio
+quem ganhou a copa do mundo de 2002?|brasil
+quem ganhou a copa de 2014?|alemanha
+quem foi o campeão da copa de 2022?|argentina
+quem venceu a copa do mundo de 1950?|uruguai
+quantas copas o Brasil ganhou?|cinco|5
+em que anos o Brasil ganhou a copa?|1958
+quem descobriu a penicilina?|fleming
+quem escreveu o hino nacional brasileiro?|duque.estrada
+quais são as cores da bandeira do Brasil?|verde
+qual foi a primeira capital do Brasil?|salvador
+quantos lados tem um hexágono?|seis|6
+qual é o metal líquido?|merc[uú]rio
+qual a fórmula da água?|h2o|h₂o
+qual o animal símbolo da Austrália?|canguru

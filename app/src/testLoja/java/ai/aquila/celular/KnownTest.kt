@@ -79,6 +79,27 @@ class KnownTest {
             assertNull(q, Known.answer(q))
     }
 
+    @Test fun knowsDailyThings() {
+        for ((question, wanted) in listOf(
+            "Quantas cordas tem um violão?" to "seis", "quantas cordas o violino tem?" to "quatro", "quantas semanas tem um ano?" to "52", "quantos segundos tem em um dia?" to "86.400", "quantas cores tem o arco-íris?" to "sete",
+            "quais são as cores do arco-íris?" to "anil", "quantas peças tem um jogo de xadrez?" to "32", "quantas casas tem o tabuleiro de xadrez?" to "64", "quantos jogadores tem um time de vôlei?" to "seis", "quanto tempo dura uma gravidez?" to "nove meses",
+            "quanto tempo dura a gestação de um elefante?" to "dois anos", "a que temperatura a água ferve?" to "100", "a água congela a quantos graus?" to "zero", "qual a velocidade do som?" to "343", "quantos municípios tem o Brasil?" to "5.571",
+            "quantos municípios tem Minas Gerais?" to "853", "quem foi o pai de Dom Pedro II?" to "Pedro I ", "quem escreveu o hino nacional brasileiro?" to "Duque-Estrada", "quem escreveu a letra do hino nacional?" to "Duque-Estrada", "qual foi a primeira capital do Brasil?" to "Salvador",
+            "o que significa a sigla ONU?" to "Nações Unidas", "o que quer dizer SUS?" to "Único", "qual o significado da sigla INSS?" to "Seguro Social", "o que é a sigla CEP?" to "Postal", "o que significa o DNA?" to "desoxirribonucleico",
+            "quem ganhou a copa de 1994?" to "o Brasil", "quem ganhou a copa de 94?" to "o Brasil", "quem foi o campeão da copa do mundo de 2022?" to "a Argentina", "que país ganhou a copa de 2014?" to "a Alemanha", "qual seleção venceu a copa do mundo de 1998?" to "a França",
+            "quem ganhou a copa de 1942?" to "Não houve", "quantas copas o Brasil ganhou?" to "cinco", "em que anos o Brasil ganhou a copa?" to "1970", "quantas copas do mundo o Brasil tem?" to "cinco", "quantas vezes o Brasil foi campeão do mundo?" to "2002",
+        )) {
+            assertEquals(question, Kind.SEARCH, Sorter.kind(question, false))
+            val a = answers(never, local = true).ask(Question(question), Lang.PT, now)
+            assertTrue("$question: ${a.text}", wanted in a.text)
+        }
+        for (q in listOf("quem ganhou a copa do Brasil de 2002?", "quem ganhou a copa feminina de 2019?", "quem ganhou a copa de 2023?", "quem ganhou a copa?", "quem ganhou a copa América de 2022?", "quem ganhou a copa de 2030?", "quem perdeu a copa de 1950?",
+            "quantas copas a Alemanha ganhou?", "quantas copas do Brasil o Flamengo ganhou?", "quando o Brasil ganhou a copa América?", "o que é a ONU?", "o que é DNA?", "o que significa sonhar com cobra?", "o que significa SUS em latim?", "o que significa onda?",
+            "quantos jogadores tem o Flamengo?", "quantas cordas tem um navio?", "quantos municípios tem a Bahia?", "quantos dias tem fevereiro?", "quanto tempo dura uma gravidez de cachorro?", "quantos anos tem o Brasil?", "qual a primeira capital de Goiás?",
+            "quem foi o pai de Dom Pedro I?", "qual a velocidade do som na água?", "a que temperatura o ferro derrete?", "quais são as cores da bandeira da Itália?", "quanto tempo dura um jogo de basquete?", "como ferver a água?", "quantas horas tem um mês?"))
+            assertNull(q, Known.answer(q))
+    }
+
     // um fato não pode esconder outro, e nada vai para a tela sem fonte
     @Test fun everyFactIsShortAndHasASource() {
         for (fact in Known.FACTS) assertTrue(fact.text, fact.text.length in 15..260 && fact.text.endsWith(".") && fact.article.isNotBlank())

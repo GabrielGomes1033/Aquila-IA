@@ -30,9 +30,9 @@ Documento de transferência de contexto para qualquer IA ou pessoa que assuma o 
 | Público-alvo | Falantes de português do Brasil; o inglês é atendido em parte. A declaração sugerida para a loja é 18 anos ou mais |
 | Tecnologias | Kotlin, Android Views (sem Compose), SQLite, espeak-ng (C, via NDK), ONNX Runtime, LiteRT-LM, libkiwix |
 | Plataforma | Android 8.0 ou mais novo (minSdk 26, targetSdk 36), só arm64-v8a |
-| Versão atual | 0.14.4 (versionCode 28), testada, instalada no celular e aprovada pelo dono em 2027-01-01 |
-| Branch atual | `fix/conversa-vs-pesquisa`, igual a `main`. O código da 0.14.4 está na tag `v0.14.4` |
-| Repositório público | endereço em `loja.properties`, campo `codigo`. A 0.14.4 é o commit "AQUILA 0.14.4", com a mesma árvore de arquivos da tag `v0.14.4` |
+| Versão atual | 0.14.5 (versionCode 29), testada, instalada no celular e aprovada pelo dono em 2027-01-01 |
+| Branch atual | `fix/conversa-vs-pesquisa`, igual a `main`. O código da 0.14.5 está na tag `v0.14.5` |
+| Repositório público | endereço em `loja.properties`, campo `codigo`. A 0.14.5 é o commit "AQUILA 0.14.5", com a mesma árvore de arquivos da tag `v0.14.5` |
 | Licença | GPL-3.0, exigida pela `libkiwix` |
 | Última auditoria | 2026-12-31 |
 
@@ -116,6 +116,7 @@ O dono definiu quatro etapas (voz e ações; banco e pesquisa; offline; aprendiz
 | F19 | Aviso quando nenhum trecho responde, sem o modelo e em português (0.14.1) | testes; medição real; celular 0.14.1, aprovada pelo dono |
 | F20 | Datas marcantes do Brasil e do mundo, também sem internet (0.14.2) | testes; medição real; celular 0.14.2, aprovada pelo dono |
 | F21 | 33 explicações de "por que" e "como", também sem internet (0.14.3) | testes; medição real; celular 0.14.3, aprovada pelo dono |
+| F22 | Dia a dia, 33 siglas e os campeões das 23 Copas, também sem internet (0.14.5) | testes; medição real; celular 0.14.5, aprovada pelo dono |
 | F17 | Instalador do Windows em um clique | usado no Windows. A versão Linux só foi testada no WSL |
 
 ### 3.2 Funcionalidades em desenvolvimento
@@ -191,6 +192,7 @@ Executados de novo na auditoria, em `b219cbe`, sem reaproveitar resultados anter
 | pessoal | 141 | 141 | 0 | 0 |
 
 - As duas edições compartilham 126 testes. Só da loja: `FactsTest` (4), `StoreTest` (5) e `StoreImages` (2, que geram imagens). Só da pessoal: `AnswersTest` (15).
+- **0.14.5 (2027-01-01):** loja 150 testes, 149 aprovados e 1 ignorado; pessoal 141 aprovados. Lint da loja: 0 erros e 24 avisos.
 - **0.14.4 (2027-01-01):** loja 149 testes, 148 aprovados e 1 ignorado; pessoal 141 aprovados. Lint da loja: 0 erros e 24 avisos.
 - **0.14.3 (2026-12-31):** loja 146 testes, 145 aprovados e 1 ignorado; pessoal 141 aprovados. Lint da loja: 0 erros e 24 avisos.
 - **0.14.2 (2026-12-31):** loja 144 testes, 143 aprovados e 1 ignorado; pessoal 141 aprovados.
@@ -225,7 +227,8 @@ Executados de novo na auditoria, em `b219cbe`, sem reaproveitar resultados anter
 - **0.14.2:** as mesmas 150 dão 123 / 24 / 3, e os três que sobram são respostas boas. As 24 perguntas de datas, escritas antes do código pela mesma pessoa que fez a lista, dão 24 / 0 / 0.
 - **0.14.3:** as mesmas 150 dão 129 / 18 / 3; as 24 de datas, 24 / 0 / 0. As 30 de "por que" e "como", escritas antes do código, dão 28 / 1 / 1; a contada como "engana" (dia e noite) está certa, o padrão esperado é que era estreito. A lista e as perguntas são da mesma autoria.
 - **0.14.4:** as 204 anteriores dão as mesmas respostas da 0.14.3, com as páginas guardadas. As 12 com o nome digitado de outro jeito dão 12 / 0 / 0; foram escritas junto com o código, e dois padrões esperados foram ajustados depois de ver o resultado.
-- As 50 novas favorecem a lista: metade é de superlativo ou quantidade, e quem as escreveu também escreveu a lista. Dois ajustes (lâmpada, motor elétrico) foram feitos depois de ver o resultado.
+- **0.14.5:** as 150 dão 137 / 10 / 3, e nenhuma das 216 anteriores piorou. As 50 novas, escritas antes do código, dão 50 / 0 / 0; um padrão esperado foi ajustado (a gestação do elefante, que o artigo dá como "cerca de dois anos"). A lista e as perguntas são da mesma autoria.
+- As 50 novas da 0.14.1 favorecem a lista: metade é de superlativo ou quantidade, e quem as escreveu também escreveu a lista. Dois ajustes (lâmpada, motor elétrico) foram feitos depois de ver o resultado.
 
 **Tempo de resposta no S22 (2026-12-31, 0.14.3, Wi-Fi bom), do envio à resposta na tela, pelos eventos do Android**
 
@@ -276,6 +279,7 @@ Não desfaça estas soluções sem um motivo comprovado. Os caminhos curtos são
 - **Cuidados:** cada fato foi procurado no artigo citado em 2026-12-31. Girafa e polvo ficaram de fora, porque o artigo não confirmava. Não inclua o que muda (cargos, recordes, prédios). O país mais populoso, a maior cidade e o total de membros da ONU são os que mais podem mudar: confira de tempos em tempos.
 - **Datas (0.14.2):** 25 datas marcantes entraram na mesma lista, conferidas do mesmo jeito. "Independência", sozinha, não combina: falta dizer de que país.
 - **Por quês (0.14.3):** 33 explicações curtas, escritas a partir do texto dos artigos, na mesma lista. Onde a ciência não tem acordo (bocejo), a resposta diz isso. "Por que a cebola faz chorar?" ficou de fora: nenhum artigo encontrado confirmava. Evite temas de saúde que peçam conselho.
+- **Dia a dia (0.14.5):** 47 respostas (cordas, medidas, esportes, água, Brasil), 33 siglas e um fato por Copa, conferidos no texto dos artigos em janeiro de 2027. "O que significa SUS?" usa a lista; "o que é o SUS?" continua na Wikipédia. **Mudam com o tempo:** o campeão e os títulos do Brasil a cada Copa masculina (a próxima é em 2030) e o número de municípios. O polvo ficou de fora de novo: o artigo não fala dos corações.
 - **Limites:** só em português. Com o modelo baixado, quem julga o trecho é ele.
 
 ### A03. Voz própria no aparelho
@@ -733,3 +737,4 @@ As versões sem commit próprio entraram no commit da versão seguinte indicada.
 | 2026-12-31 | sem versão nova | medição da pontualidade dos lembretes, P08 | `HANDOFF.md` | três lembretes na hora, com a tela apagada e a permissão ligada; depois, o dono relatou mais dois na hora e com som |
 | 2026-12-31 | sem versão nova | medição do tempo de resposta; achado o defeito dos nomes, corrigido na 0.14.4 | `HANDOFF.md` | 0,05 a 2,4 s no celular |
 | 2027-01-01 | 0.14.4, tag `v0.14.4` | acha o artigo com o nome sem acento ou por outro título; capital da Suíça | `Facts`, `FactsTest`, `perguntas.txt` | loja 148 aprovados e 1 ignorado; pessoal 141; 12 de 12 perguntas novas; aprovada no celular |
+| 2027-01-01 | 0.14.5, tag `v0.14.5` | dia a dia, siglas e Copas, sem internet | `Known`, `KnownTest`, `perguntas.txt` | loja 149 aprovados e 1 ignorado; pessoal 141; 50 de 50 perguntas novas; aprovada no celular |

@@ -1,12 +1,12 @@
 package ai.aquila.celular
 
 /**
- * Superlativos, quantidades, datas marcantes e "por quês" que não mudam ou quase não mudam, e que a busca da Wikipédia não acha ("qual o maior país do mundo?").
+ * Superlativos, quantidades, datas marcantes, siglas, Copas e "por quês" que não mudam ou quase não mudam, e que a busca da Wikipédia não acha ("qual o maior país do mundo?").
  * Cada resposta foi conferida no artigo indicado. Não ponha aqui o que muda: cargos, recordes de esporte, prédios, número de luas.
  * A pergunta inteira precisa combinar: "o maior país do mundo em população" não é "o maior país do mundo". Só em português.
  */
 object Known {
-    class Fact(pattern: String, val text: String, val article: String) { val regex = Regex("^$LEAD(?:$pattern)$") }
+    class Fact(pattern: String, val text: String, val article: String, val checked: String = "dezembro de 2026") { val regex = Regex("^$LEAD(?:$pattern)$") }
 
     private const val LEAD = "(?:(?:e|aquila|me (?:diz|diga|fala|fale)|(?:voce |vc )?sabe(?: me dizer)?) )*"
     private const val WHICH = "(?:(?:qual|quais|que)(?: (?:e|sao|foi))? )?(?:o |a |os |as )?"
@@ -32,7 +32,7 @@ object Known {
     private fun why(clause: String, thing: String, text: String, article: String) = Fact(
         "(?:por ?que|pq|como)(?: e)?(?: que)? (?:$clause)" + if (thing.isEmpty()) "" else "|(?:o que (?:causa|provoca)|qual (?:e )?a causa d?|(?:me )?expli(?:ca|que)(?: por ?que| como)?(?: (?:existem?|acontecem?|funcionam?))?) ?(?:$thing)", text, article)
 
-    val FACTS = listOf(
+    private val FIRST = listOf(
         // o mundo
         which("(?:maior pais|pais (?:mais extenso|maior))$WORLD$SIZE", "O maior país do mundo em área é a Rússia.", "Rússia"),
         which("(?:menor pais|pais menor)$WORLD$SIZE", "O menor país do mundo é o Vaticano.", "Vaticano"),
@@ -185,9 +185,127 @@ object Known {
         why("(?:o |um )?(?:forno de )?micro-?ondas (?:funciona|esquenta(?: a comida)?|aquece(?: a comida)?)|funciona (?:o |um )?(?:forno de )?micro-?ondas", "", "O forno cria ondas que fazem as moléculas de água da comida girar bilhões de vezes por segundo. O atrito entre elas gera o calor.", "Forno de micro-ondas"),
     )
 
+    private const val LATER = "janeiro de 2027"
+    private const val IN_A = "(?: (?:em )?(?:um|uma|o|a|num|numa|no|na|cada))?"
+
+    /** "quantas [things] tem [owner]?", nas duas ordens. */
+    private fun many(things: String, owner: String, text: String, article: String) =
+        Fact("quant[ao]s (?:sao (?:as |os )?)?(?:$things)$HAS$IN_A (?:$owner)|quant[ao]s (?:$things)$IN_A (?:$owner) (?:tem|possui)", text, article, LATER)
+
+    private fun fact(pattern: String, text: String, article: String) = Fact(pattern, text, article, LATER)
+
+    /** Só quando a pessoa pergunta o significado: "o que é a ONU?" fica com a Wikipédia, que explica melhor. */
+    private fun letters(name: String, meaning: String, article: String) = fold(name).let { n ->
+        fact("(?:o que (?:significam?|quer(?:em)? dizer)|(?:qual (?:e )?)?(?:o )?significado|o que e(?= (?:a )?sigla))(?: d?[aeo])?(?: (?:sigla|letras))?(?: d?[aeo])? $n|$n (?:significa|quer dizer) (?:o )?que", "$name é a sigla de $meaning.", article)
+    }
+
+    private val CUPS = listOf(
+        1930 to "o Uruguai", 1934 to "a Itália", 1938 to "a Itália", 1950 to "o Uruguai", 1954 to "a Alemanha", 1958 to "o Brasil", 1962 to "o Brasil", 1966 to "a Inglaterra", 1970 to "o Brasil",
+        1974 to "a Alemanha", 1978 to "a Argentina", 1982 to "a Itália", 1986 to "a Argentina", 1990 to "a Alemanha", 1994 to "o Brasil", 1998 to "a França", 2002 to "o Brasil", 2006 to "a Itália",
+        2010 to "a Espanha", 2014 to "a Alemanha", 2018 to "a França", 2022 to "a Argentina", 2026 to "a Espanha",
+    )
+    private const val CUP = "copa(?: do mundo)?(?: de futebol| da fifa)?(?: masculina)?"
+    private const val WON = "(?:ganhou|venceu|conquistou|levou|foi (?:o |a )?(?:campeao|campea|vencedor|vencedora)(?: mundial)?(?: d?[ao])?)"
+
+    /** Cordas, peças, medidas, siglas e Copas: o que se pergunta no dia a dia. */
+    private val DAILY = listOf(
+        many("cordas", "violao", "O violão tem seis cordas.", "Guitarra clássica"),
+        many("cordas", "guitarra(?: eletrica)?", "A guitarra comum tem seis cordas. Existem modelos com mais.", "Guitarra elétrica"),
+        many("cordas", "violino", "O violino tem quatro cordas.", "Violino"),
+        many("cordas", "cavaquinho", "O cavaquinho tem quatro cordas.", "Cavaquinho"),
+        many("cordas", "viola(?: caipira| sertaneja)", "A viola caipira costuma ter dez cordas, em cinco pares.", "Viola caipira"),
+        many("teclas", "piano", "Quase todos os pianos modernos têm 88 teclas.", "Piano"),
+        // o tempo
+        many("semanas", "ano", "Um ano tem 52 semanas e um dia, ou dois dias quando é bissexto.", "Semana"),
+        many("dias", "semana", "A semana tem sete dias.", "Semana"),
+        many("horas", "dia", "Um dia tem 24 horas.", "Dia"),
+        many("segundos", "dia", "Um dia tem 86.400 segundos.", "Dia"),
+        many("anos", "decada", "Uma década tem dez anos.", "Década"),
+        many("anos", "seculo", "Um século tem cem anos.", "Século"),
+        many("anos", "milenio", "Um milênio tem mil anos.", "Milênio"),
+        // jogos e esportes
+        many("pecas", "(?:jogo |partida |tabuleiro )?(?:de |do )?xadrez", "O xadrez tem 32 peças, 16 para cada jogador.", "Xadrez"),
+        many("casas|quadrados|quadradinhos", "(?:jogo |tabuleiro )?(?:de |do )?xadrez", "O tabuleiro de xadrez tem 64 casas.", "Xadrez"),
+        many("cartas", "baralho(?: comum| completo| normal)?", "O baralho mais comum tem 52 cartas, fora os curingas.", "Baralho"),
+        many("jogadores|pessoas", "(?:(?:time|equipe) (?:de |do ))?(?:volei|voleibol)", "Um time de vôlei joga com seis jogadores em quadra.", "Voleibol"),
+        many("jogadores|pessoas", "(?:(?:time|equipe) (?:de |do ))?(?:basquete|basquetebol)", "Um time de basquete joga com cinco jogadores em quadra.", "Basquetebol"),
+        many("jogadores|pessoas", "(?:(?:time|equipe) (?:de |do ))?(?:handebol|andebol)", "Um time de handebol joga com sete jogadores em quadra.", "Andebol"),
+        many("jogadores|pessoas", "(?:(?:time|equipe) (?:de |do ))?(?:futsal|futebol de salao)", "Um time de futsal joga com cinco jogadores em quadra.", "Futebol de salão"),
+        fact("quant(?:o tempo|os minutos) (?:dura|tem|demora)$IN_A (?:jogo|partida)(?: de futebol)?", "Um jogo de futebol dura 90 minutos, em dois tempos de 45, mais os acréscimos.", "Futebol"),
+        // ciência
+        many("cores", "arco-? ?iris", "Por costume, são sete cores: vermelho, laranja, amarelo, verde, azul, anil e violeta.", "Arco-íris"),
+        fact("${WHICH}cores d[oe] arco-? ?iris", "Por costume, são sete cores: vermelho, laranja, amarelo, verde, azul, anil e violeta.", "Arco-íris"),
+        fact("quantos litros de sangue$HAS$IN_A (?:corpo(?: humano)?|pessoa(?: adulta)?|adulto|ser humano)|quantos litros de sangue (?:(?:a gente|o corpo(?: humano)?|uma pessoa|um adulto) tem|temos)", "Um adulto tem, em média, de cinco a seis litros de sangue.", "Sangue"),
+        fact("quant(?:o tempo|os meses|as semanas) (?:dura|tem|demora|leva)$IN_A (?:gravidez|gestacao)(?: humana| de uma mulher)?", "A gravidez dura cerca de nove meses: em média, 40 semanas contadas da última menstruação.", "Gravidez"),
+        fact("quant(?:o tempo|os meses|os anos) (?:dura|tem|demora|leva)$IN_A (?:gravidez|gestacao) d(?:e um|e uma|o|a|e) elefant[ea]s?", "A gestação do elefante dura cerca de dois anos.", "Elefante"),
+        fact("(?:(?:a |em |com )?(?:que|qual|quantos) (?:temperatura|graus) (?:a )?agua (?:ferve|evapora|entra em ebulicao)|(?:a )?agua ferve (?:a|com) (?:quantos graus|que temperatura)|${WHICH}(?:temperatura|ponto) de (?:ebulicao|fervura) da agua)", "Ao nível do mar, a água ferve a 100 graus Celsius. Em lugares altos, ferve com menos.", "Ponto de ebulição"),
+        fact("(?:(?:a |em |com )?(?:que|qual|quantos) (?:temperatura|graus) (?:a )?agua (?:congela|vira gelo)|(?:a )?agua congela (?:a|com) (?:quantos graus|que temperatura)|${WHICH}(?:temperatura|ponto) de congelamento da agua)", "A água costuma congelar a zero grau Celsius, na pressão do nível do mar.", "Ponto de fusão"),
+        fact("(?:${WHICH}velocidade do som|(?:com |a )?que velocidade (?:o som )?(?:viaja|anda)(?: o som)?)(?: no ar)?", "No ar, a 20 graus Celsius, o som viaja a cerca de 343 metros por segundo, ou 1.235 quilômetros por hora.", "Velocidade do som"),
+        fact("${WHICH}formula (?:quimica |molecular )?da agua", "A fórmula química da água é H2O: dois átomos de hidrogênio e um de oxigênio.", "Água"),
+        fact("${WHICH}(?:e )?(?:o )?metal (?:que e )?liquido(?: (?:a|em) temperatura ambiente)?", "O mercúrio é um metal líquido à temperatura ambiente.", "Mercúrio (elemento químico)"),
+        many("lados", "triangulo", "O triângulo tem três lados.", "Triângulo"),
+        many("lados", "pentagono", "O pentágono tem cinco lados.", "Pentágono"),
+        many("lados", "hexagono", "O hexágono tem seis lados.", "Polígono"),
+        fact("quem (?:foi que )?(?:descobriu|inventou|criou) a penicilina", "Alexander Fleming descobriu a penicilina, em 1928.", "Alexander Fleming"),
+        fact("quem (?:foi que )?(?:inventou|criou) a lampada(?: eletrica| incandescente)?", "Vários inventores fizeram lâmpadas antes, mas Thomas Edison criou a primeira que deu para vender, em 1879.", "Lâmpada incandescente"),
+        // o Brasil
+        fact("quantos (?:sao os )?municipios$HAS?(?: (?:o|no|do) brasil)|quantos municipios o brasil tem", "O Brasil tem 5.571 municípios, na contagem do IBGE, que inclui Brasília e Fernando de Noronha.", "Municípios do Brasil"),
+        fact("quantos (?:sao os )?municipios$HAS?(?: (?:o estado de |em |de )?minas(?: gerais)?)|quantos municipios minas gerais tem", "Minas Gerais tem 853 municípios, mais do que qualquer outro estado.", "Minas Gerais"),
+        fact("quem (?:escreveu|fez|compos|criou|e o autor d[ao])(?: a letra d)?(?: ?o)? hino (?:nacional(?: brasileiro| do brasil)?|do brasil|brasileiro)", "A letra do Hino Nacional é de Joaquim Osório Duque-Estrada, e a música é de Francisco Manuel da Silva.", "Hino Nacional Brasileiro"),
+        fact("${WHICH}cores da bandeira (?:do brasil|brasileira|nacional)|quantas cores tem a bandeira (?:do brasil|brasileira)", "A bandeira do Brasil tem quatro cores: verde, amarelo, azul e branco.", "Bandeira do Brasil"),
+        fact("${WHICH}primeira capital (?:do brasil|brasileira)", "A primeira capital do Brasil foi Salvador, fundada em 1549.", "Salvador"),
+        fact("quem (?:foi|era|e) (?:o pai|a mae|os pais) de (?:dom |d )?pedro (?:ii|2|segundo)|(?:dom |d )?pedro (?:ii|segundo) (?:era|foi) filho de quem", "Dom Pedro II era filho de Dom Pedro I e da imperatriz Maria Leopoldina.", "Pedro II do Brasil"),
+        fact("quem (?:pintou|fez|criou) (?:o )?(?:quadro )?abaporu", "Tarsila do Amaral pintou o Abaporu, em 1928.", "Abaporu"),
+        fact("quem (?:compos|escreveu|fez|criou) (?:a )?(?:musica )?garota de ipanema", "Tom Jobim compôs Garota de Ipanema, com letra de Vinicius de Moraes, em 1962.", "Garota de Ipanema"),
+        fact("${WHICH}(?:e )?(?:o )?(?:animal|bicho)(?: que e)?(?: o)? simbolo da australia", "O canguru é símbolo da Austrália, junto com o coala.", "Canguru"),
+        // as Copas
+        fact("quantas (?:copas(?: do mundo)?|vezes) o brasil (?:tem|ganhou|venceu|foi campeao)(?: (?:a |da )?copa(?: do mundo)?| do mundo)?|(?:quando|(?:em )?(?:que|quais) anos?)(?: foi que)? o brasil (?:ganhou|venceu|foi campeao d)(?: ?as?)?(?: copas?)?(?: ?do mundo)?|quantas copas (?:do mundo )?tem o brasil",
+            "O Brasil ganhou cinco Copas do Mundo: 1958, 1962, 1970, 1994 e 2002.", "Seleção Brasileira de Futebol"),
+        fact("(?:quem|(?:que|qual) (?:pais|selecao|time)) $WON (?:a )?$CUP(?: de| em)? 19(?:42|46)|por ?que nao (?:teve|houve) copa(?: do mundo)? (?:de|em) 19(?:42|46)", "Não houve Copa do Mundo em 1942 nem em 1946, por causa da Segunda Guerra Mundial.", "Copa do Mundo FIFA"),
+    ) + CUPS.map { (year, who) ->
+        val y = if (year < 2000) "(?:19)?${year % 100}" else "$year"
+        fact("(?:quem|(?:que|qual)(?: foi)?(?: o| a)? (?:pais|selecao|time)(?: que)?) $WON ?(?:a )?$CUP(?: de| em| do ano de)? $y|(?:qual )?(?:foi )?(?:o )?(?:campeao|vencedor) da $CUP (?:de |em )?$y", "Quem ganhou a Copa do Mundo de $year foi $who.", "Lista de finais da Copa do Mundo FIFA")
+    } + listOf(
+        letters("ONU", "Organização das Nações Unidas", "Organização das Nações Unidas"),
+        letters("OMS", "Organização Mundial da Saúde", "Organização Mundial da Saúde"),
+        letters("UNESCO", "Organização das Nações Unidas para a Educação, a Ciência e a Cultura, em inglês", "Organização das Nações Unidas para a Educação, a Ciência e a Cultura"),
+        letters("OTAN", "Organização do Tratado do Atlântico Norte", "Organização do Tratado do Atlântico Norte"),
+        letters("NASA", "Administração Nacional da Aeronáutica e Espaço, a agência espacial dos Estados Unidos, em inglês", "NASA"),
+        letters("FIFA", "Federação Internacional de Futebol Associação, em francês", "Federação Internacional de Futebol"),
+        letters("CBF", "Confederação Brasileira de Futebol", "Confederação Brasileira de Futebol"),
+        letters("SUS", "Sistema Único de Saúde", "Sistema Único de Saúde"),
+        letters("SAMU", "Serviço de Atendimento Móvel de Urgência", "Serviço de Atendimento Móvel de Urgência"),
+        letters("UTI", "unidade de terapia intensiva", "Unidade de terapia intensiva"),
+        letters("Anvisa", "Agência Nacional de Vigilância Sanitária", "Agência Nacional de Vigilância Sanitária"),
+        letters("IBGE", "Instituto Brasileiro de Geografia e Estatística", "Instituto Brasileiro de Geografia e Estatística"),
+        letters("INSS", "Instituto Nacional do Seguro Social", "Instituto Nacional do Seguro Social"),
+        letters("FGTS", "Fundo de Garantia do Tempo de Serviço", "Fundo de Garantia do Tempo de Serviço"),
+        letters("CLT", "Consolidação das Leis do Trabalho", "Consolidação das Leis do Trabalho"),
+        letters("MEI", "microempreendedor individual", "Microempreendedor individual"),
+        letters("CPF", "Cadastro de Pessoas Físicas", "Cadastro de Pessoas Físicas"),
+        letters("CNPJ", "Cadastro Nacional da Pessoa Jurídica", "Cadastro Nacional da Pessoa Jurídica"),
+        letters("RG", "Registro Geral, o nome antigo da carteira de identidade", "Carteira de Identidade Nacional"),
+        letters("CNH", "Carteira Nacional de Habilitação", "Carteira Nacional de Habilitação"),
+        letters("CEP", "Código de Endereçamento Postal", "Código de Endereçamento Postal"),
+        letters("DDD", "discagem direta a distância", "Discagem direta a distância"),
+        letters("IPVA", "Imposto sobre a Propriedade de Veículos Automotores", "Imposto sobre a Propriedade de Veículos Automotores"),
+        letters("IPTU", "Imposto sobre a Propriedade Predial e Territorial Urbana", "Imposto sobre a Propriedade Predial e Territorial Urbana"),
+        letters("ENEM", "Exame Nacional do Ensino Médio", "Exame Nacional do Ensino Médio"),
+        letters("STF", "Supremo Tribunal Federal", "Supremo Tribunal Federal"),
+        letters("PIB", "produto interno bruto", "Produto interno bruto"),
+        letters("ABNT", "Associação Brasileira de Normas Técnicas", "Associação Brasileira de Normas Técnicas"),
+        letters("DNA", "ácido desoxirribonucleico, em inglês", "Ácido desoxirribonucleico"),
+        letters("GPS", "sistema de posicionamento global, em inglês", "Sistema de posicionamento global"),
+        letters("LED", "diodo emissor de luz, em inglês", "Diodo emissor de luz"),
+        letters("USB", "Universal Serial Bus: porta serial universal, em português", "USB"),
+        letters("PDF", "Portable Document Format, um formato de arquivo criado pela Adobe", "PDF"),
+    )
+
+    val FACTS = FIRST + DAILY
+
     fun answer(question: String): Answer? {
         val f = fold(question).replace(Regex("[?!.,;]+"), " ").replace(Regex("\\s+"), " ").trim()
         val fact = FACTS.find { it.regex.matches(f) } ?: return null
-        return Answer(fact.text, listOf(Source("Wikipédia: ${fact.article}", "https://pt.wikipedia.org/wiki/" + java.net.URLEncoder.encode(fact.article.replace(' ', '_'), "UTF-8"))), "Fato conferido na Wikipédia em dezembro de 2026.")
+        return Answer(fact.text, listOf(Source("Wikipédia: ${fact.article}", "https://pt.wikipedia.org/wiki/" + java.net.URLEncoder.encode(fact.article.replace(' ', '_'), "UTF-8"))), "Fato conferido na Wikipédia em ${fact.checked}.")
     }
 }
