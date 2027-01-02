@@ -46,7 +46,7 @@ fun bestMatch(query: String, labels: List<String>): Int? {
     return scored.minWithOrNull(compareBy({ -it.second }, { it.third }))?.first
 }
 
-private fun distance(a: String, b: String): Int {
+internal fun distance(a: String, b: String): Int {
     var row = IntArray(b.length + 1) { it }
     for (i in 1..a.length) {
         val next = IntArray(b.length + 1)

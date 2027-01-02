@@ -10,6 +10,7 @@ import android.provider.AlarmClock
 import android.provider.MediaStore
 import android.view.KeyEvent
 import java.time.DayOfWeek
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -51,6 +52,9 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
     /** O que a AQUILA acabou de oferecer, como um pedido: "sim" aceita. */
     private var offer: String? = null
 
+    /** Qual lembrete apagar ou mudar: a próxima frase responde. */
+    private var edit: EditWait? = null
+
     private enum class Topic { CHAT, JOKE, SEARCH, WEATHER, REMINDER, CLOCK, MUSIC, NOTE, DAY }
     /** Do que se falou por último, para entender "outra", "cancela" e "e no domingo?". */
     private var topic: Topic? = null
@@ -64,7 +68,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
 
     /** O que falta responder e o assunto atual, para quando o Android recria a tela. */
     var state: Array<String?>
-        get() = arrayOf(pending, pendingWeather, lastQuestion?.text, lastQuestion?.city, offer, topic?.name, topicData, thread?.save())
+        get() = arrayOf(pending, pendingWeather, lastQuestion?.text, lastQuestion?.city, offer, topic?.name, topicData, thread?.save(), edit?.save())
         set(value) {
             pending = value[0]
             pendingWeather = value[1]
@@ -73,6 +77,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
             topic = Topic.entries.find { it.name == value.getOrNull(5) }
             topicData = value.getOrNull(6).orEmpty()
             thread = Conversation.Thread.load(value.getOrNull(7))
+            edit = EditWait.load(value.getOrNull(8))
         }
 
     fun answer(input: String, now: LocalDateTime = LocalDateTime.now()): Reply {
@@ -82,14 +87,21 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         pendingWeather = null
         val offered = offer
         offer = null
+        val editing = edit
+        edit = null
         val short = fold(input).replace(',', ' ').replace(SPACES, " ").trim(' ', '.', '!', '?')
         val before = topic
         val data = topicData
         topic = null
         if (before != Topic.CHAT) thread = null
+        if (editing != null) settle(editing, input, short, now)?.let { return it }
         if (offered != null && (YES.matches(short) || SEARCH.containsMatchIn(offered) && AGAIN.matches(short))) return answer(offered, now)
         val idle = waiting == null && weather == null
-        if (idle && before != null) followUp(input, short, before, data, now)?.let { return it }
+        // "cancela o lembrete", logo depois de criar um, é o que acabou de ser criado
+        if (idle && before == Topic.REMINDER) followUp(input, short, before, data, now)?.let { return it }
+        // com uma pergunta aberta, "cancelar a assinatura" pode ser o texto do lembrete novo
+        Edits.read(input, now)?.let { asked -> if (idle || asked.explicit) edit(asked, detectLang(input, prefs.lang), now)?.let { return it } }
+        if (idle && before != null && before != Topic.REMINDER) followUp(input, short, before, data, now)?.let { return it }
         // "sim" no meio de uma conversa continua a conversa
         if (idle && offered == null && before == Topic.CHAT && short in LOOSE) return chat(input.trim(), detectLang(input, prefs.lang))
         // um "sim" ou "não" solto não é assunto para pesquisar
@@ -179,6 +191,114 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         return Reply(if (pt) text else "Do you want me to do that? ${guess.phrase}", lang, asks = true)
     }
 
+    private fun describe(same: List<Reminder>, lang: Lang, now: LocalDateTime) =
+        "${same[0].text}, " + (if (!same[0].missed(now)) "" else if (lang == Lang.PT) "não avisado: " else "missed: ") + moment(same[0].at, same[0].days, lang, now, same.map { it.at.toLocalTime() })
+
+    /** Apaga ou muda um lembrete que já existe. Devolve null quando a frase não é sobre um deles. */
+    private fun edit(asked: Edit, lang: Lang, now: LocalDateTime): Reply? {
+        val pt = lang == Lang.PT
+        val all = reminders.all()
+        if (!asked.explicit && (!Edits.hasWords(asked.name, now) || asked.delete.not() && asked.target == null && asked.shift == null)) return null
+        if (all.isEmpty()) return if (asked.explicit) Reply(talker.say(Say.NO_REMINDERS, lang), lang) else null
+        val found = Edits.find(asked.name, all, now)
+        if (found.isEmpty()) return if (!asked.explicit) null else Reply(
+            (if (pt) "Não achei esse lembrete. Os que você tem:" else "I couldn't find that reminder. The ones you have:") + Reminders.together(all).joinToString("") { "\n• " + describe(it, lang, now) }, lang)
+        val groups = Reminders.together(found)
+        if (asked.delete && (groups.size == 1 || asked.all)) return confirm(groups, groups.size == Reminders.together(all).size && groups.size > 1, lang, now)
+        // um lembrete com vários horários: para mudar, é preciso saber qual deles
+        val each = if (asked.delete || groups.size > 1) groups else if (asked.target != null && WhenParser(asked.target, now).parse().times.size > 1 || found[0].days.isNotEmpty() && (asked.shift != null || asked.target == null)) groups else found.map(::listOf)
+        if (each.size == 1) return change(each[0], asked.target, asked.shift, lang, now)
+        return pick(EditWait(if (asked.delete) EditWait.Step.PICK_DELETE else EditWait.Step.PICK_CHANGE, each.map { g -> g.map { it.id } }, asked.target, asked.shift), each, "", lang, now)
+    }
+
+    private fun pick(wait: EditWait, groups: List<List<Reminder>>, start: String, lang: Lang, now: LocalDateTime): Reply {
+        edit = wait
+        val pt = lang == Lang.PT
+        val which = if (wait.step == EditWait.Step.PICK_DELETE) (if (pt) "Qual deles devo apagar?" else "Which one should I delete?") else if (pt) "Qual deles devo mudar?" else "Which one should I change?"
+        return Reply(start + which + groups.withIndex().joinToString("") { (i, same) -> "\n${i + 1}. ${describe(same, lang, now)}" }, lang, asks = true)
+    }
+
+    private fun confirm(groups: List<List<Reminder>>, everything: Boolean, lang: Lang, now: LocalDateTime): Reply {
+        val pt = lang == Lang.PT
+        edit = EditWait(EditWait.Step.CONFIRM, groups.map { g -> g.map { it.id } })
+        if (groups.size > 1) return Reply(
+            (if (everything) (if (pt) "Apago todos os seus ${groups.size} lembretes?" else "Delete all ${groups.size} of your reminders?") else if (pt) "Apago estes ${groups.size} lembretes?" else "Delete these ${groups.size} reminders?") +
+                groups.joinToString("") { "\n• " + describe(it, lang, now) }, lang, asks = true)
+        val repeats = if (groups[0][0].days.isEmpty()) "" else if (pt) " Ele se repete, e eu apago todas as vezes." else " It repeats, and I would delete every one."
+        return Reply((if (pt) "Apago este lembrete? " else "Delete this reminder? ") + describe(groups[0], lang, now) + "." + repeats, lang, asks = true)
+    }
+
+    private fun erase(groups: List<List<Reminder>>, lang: Lang): Reply {
+        val pt = lang == Lang.PT
+        groups.flatten().forEach { reminders.delete(it.id) }
+        return Reply(when (groups.size) {
+            0 -> if (pt) "Esse lembrete já não está mais na lista." else "That reminder is no longer on the list."
+            1 -> if (pt) "Apaguei o lembrete: ${groups[0][0].text}." else "I deleted the reminder: ${groups[0][0].text}."
+            else -> if (pt) "Apaguei ${groups.size} lembretes." else "I deleted ${groups.size} reminders."
+        }, lang)
+    }
+
+    private fun change(mine: List<Reminder>, target: String?, shift: Duration?, lang: Lang, now: LocalDateTime): Reply {
+        val pt = lang == Lang.PT
+        val old = mine[0]
+        val fixed = { Reply(if (pt) "\"${old.text}\" se repete, e eu só sei mudar todas as vezes. Diga a nova hora, como \"para as 9\", ou os dias, como \"para toda terça\"." else
+            "\"${old.text}\" repeats, and I can only change every one. Say the new time, like \"to 9\", or the days, like \"to every Tuesday\".", lang, asks = true) }
+        if (target == null && shift == null) {
+            edit = EditWait(EditWait.Step.WHEN, listOf(mine.map { it.id }))
+            return Reply((if (pt) "Mudo para quando? " else "Change it to when? ") + describe(mine, lang, now) + ".", lang, asks = true)
+        }
+        val w = target?.let { WhenParser(it, now).parse() }
+        if (w?.badDate == true) return run(Command.BadDate, target, lang, now)
+        if (w != null && w.times.size > 1 && w.duration == null) return retime(mine, w, lang, now)
+        val new = Edits.moved(old, target, shift, now)
+        if (new == null) { edit = EditWait(EditWait.Step.WHEN, listOf(mine.map { it.id })); return fixed() }
+        if (new.at <= now) return Reply(talker.say(Say.PASSED, lang), lang)
+        val id = reminders.add(new.text, new.at, new.days).id
+        reminders.delete(old.id)
+        about(Topic.REMINDER, "$id")
+        return Reply(if (pt) "Mudei para ${moment(new.at, new.days, lang, now)}: ${old.text}\nAntes era ${moment(old.at, old.days, lang, now)}." else
+            "Changed to ${moment(new.at, new.days, lang, now)}: ${old.text}\nIt was ${moment(old.at, old.days, lang, now)}.", lang, needsNotifications = true)
+    }
+
+    /** Troca os horários por dois ou mais: "para as 8 e as 20". */
+    private fun retime(mine: List<Reminder>, w: When, lang: Lang, now: LocalDateTime): Reply {
+        val old = mine[0]
+        val days = w.days.ifEmpty { old.days }
+        val moments = w.times.map { if (days.isEmpty() && w.date != null) w.date.atTime(it) else nextOccurrence(it, days.ifEmpty { DayOfWeek.entries.toSet() }, now) }.sorted()
+        if (w.badDate || moments.any { it <= now }) { about(Topic.REMINDER, mine.joinToString(",") { "${it.id}" }); return Reply(talker.say(Say.PASSED, lang), lang) }
+        about(Topic.REMINDER, moments.map { reminders.add(old.text, it, days).id }.joinToString(","))
+        mine.forEach { reminders.delete(it.id) }
+        return Reply((if (lang == Lang.PT) "Mudei para " else "Changed to ") + "${moments(Command.RemindAt(old.text, moments, days), lang, now)}: ${old.text}", lang, needsNotifications = true)
+    }
+
+    /** A resposta a "apago?", "qual deles?" ou "para quando?". Null quando a pessoa mudou de assunto, e aí nada muda. */
+    private fun settle(wait: EditWait, input: String, short: String, now: LocalDateTime): Reply? {
+        val lang = detectLang(input, prefs.lang)
+        val pt = lang == Lang.PT
+        // um deles pode ter tocado enquanto isso
+        val all = reminders.all()
+        val groups = wait.groups.map { ids -> all.filter { it.id in ids } }.filter { it.isNotEmpty() }
+        if (wait.step == EditWait.Step.CONFIRM && (YES.matches(short) || Edits.YES.matches(short))) return erase(groups, lang)
+        if (CANCEL.matches(short)) return Reply(if (pt) "Tudo bem, não mexi em nada." else "Okay, I didn't change anything.", lang)
+        if (groups.isEmpty() || wait.step == EditWait.Step.CONFIRM) return null
+        if (wait.step == EditWait.Step.WHEN) {
+            val target = input.trim(' ', '.', '!', '?').replace(Regex("(?i)^(?:(?:muda|mude|change) )?(?:(?:para|pra|pro|to) )?"), "")
+            return if (Edits.isWhen(target, now)) change(groups[0], target, null, lang, now) else null
+        }
+        val delete = wait.step == EditWait.Step.PICK_DELETE
+        if (delete && Edits.ALL.matches(short)) return erase(groups, lang)
+        // a posição é a da lista mostrada, mesmo que um já tenha saído dela
+        val at = Edits.position(input, wait.groups.size)
+        val chosen = if (at != null) groups.filter { g -> g[0].id in wait.groups[at] } else if (!Edits.names(short, now)) emptyList() else {
+            val ids = Edits.find(input.trim(' ', '.', '!', '?'), groups.flatten(), now).map { it.id }
+            groups.filter { g -> g.any { it.id in ids } }
+        }
+        if (chosen.size == 1) return if (delete) erase(chosen, lang) else change(chosen[0], wait.target, wait.shift, lang, now)
+        if (chosen.isEmpty() && !Edits.isPick(input) && !YES.matches(short)) return null
+        val left = chosen.ifEmpty { groups }
+        return pick(EditWait(wait.step, left.map { g -> g.map { it.id } }, wait.target, wait.shift), left, if (chosen.isEmpty()) (if (pt) "Não entendi qual. " else "I didn't get which one. ") else "", lang, now)
+    }
+
     /** Frases que só fazem sentido com o assunto anterior. */
     private fun followUp(input: String, f: String, topic: Topic, data: String, now: LocalDateTime): Reply? {
         val lang = detectLang(input, prefs.lang)
@@ -217,18 +337,11 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
                     mine.forEach { reminders.delete(it.id) }
                     return Reply(if (pt) "Cancelei o lembrete: ${old.text}." else "I cancelled the reminder: ${old.text}.", lang)
                 }
-                if (w.times.size > 1 && w.duration == null) {
-                    val moments = w.times.map { if (old.days.isEmpty() && w.date != null) w.date.atTime(it) else nextOccurrence(it, old.days.ifEmpty { DayOfWeek.entries.toSet() }, now) }.sorted()
-                    if (w.badDate || moments.any { it <= now }) { about(Topic.REMINDER, data); return Reply(talker.say(Say.PASSED, lang), lang) }
-                    val new = Command.RemindAt(old.text, moments, old.days)
-                    about(Topic.REMINDER, moments.map { reminders.add(old.text, it, old.days).id }.joinToString(","))
-                    mine.forEach { reminders.delete(it.id) }
-                    return Reply((if (pt) "Mudei para " else "Changed to ") + "${moments(new, lang, now)}: ${old.text}", lang, needsNotifications = true)
-                }
+                if (w.times.size > 1 && w.duration == null) return retime(mine, w, lang, now)
                 if (mine.size > 1) about(Topic.REMINDER, data)
                 if (mine.size > 1) return Reply(if (pt) "Esse lembrete tem mais de um horário. Apague no menu e peça de novo." else "That reminder has more than one time. Delete it in the menu and ask again.", lang)
                 // "8 da noite" e depois "muda para às 9": continua sendo de noite
-                val time = w.time?.let { if (w.ambiguous && old.at.hour >= 12) it.plusHours(12) else it } ?: old.at.toLocalTime()
+                val time = Edits.time(w, old.at.toLocalTime())
                 val at = when {
                     w.duration != null -> now.plus(w.duration)
                     old.days.isNotEmpty() && w.date == null -> nextOccurrence(time, old.days, now)
@@ -319,7 +432,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
             return ask(Question(input, city = city), lang)
         }
         val search = SEARCH.find(f)
-        if (search == null && UNDO.matches(f)) return Reply(if (lang == Lang.PT) "Não tenho nada para cancelar agora. Os lembretes ficam no menu." else "I have nothing to cancel right now. Reminders are in the menu.", lang)
+        if (search == null && UNDO.matches(f)) return Reply(if (lang == Lang.PT) "Não tenho nada para cancelar agora. Para apagar um lembrete, diga o nome dele, como \"cancela o dentista\"." else "I have nothing to cancel right now. To delete a reminder, say its name, like \"cancel the dentist\".", lang)
         if (search == null && MORE.matches(f)) return Reply(if (lang == Lang.PT) "Mais o quê? Diga, por exemplo, \"conta uma piada\"." else "More of what? Say, for example, \"tell me a joke\".", lang)
         if (search != null) return ask(Question(input.substring(search.range.last + 1), fresh = true), lang)
         if (lang == Lang.PT && (SmallTalk.opens(input) || thread != null && Conversation.continues(input) || Conversation.tells(input))) return chat(input, lang)
@@ -518,7 +631,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
                             val it = same[0]
                             "\n• ${it.text}, ${if (it.missed(now)) say("não avisado: ", "missed: ") else ""}${moment(it.at, it.days, lang, now, same.map { r -> r.at.toLocalTime() })}"
                         } +
-                        say("\nPara apagar, abra o menu.", "\nTo delete one, open the menu."),
+                        all[0].text.replaceFirstChar(Char::lowercase).let { say("\nPara apagar, diga \"apaga o lembrete de $it\". Para mudar, \"muda $it para as 9\".", "\nTo delete one, say \"delete the reminder to $it\". To change it, \"move $it to 9 am\".") },
                     lang,
                 )
             }
@@ -654,9 +767,9 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
     companion object {
         private val HOUR = DateTimeFormatter.ofPattern("HH:mm")
         private const val EXAMPLES_PT = "• abrir aplicativos: \"abre o WhatsApp\"\n• tocar música: \"toca Djavan\", \"pausa\", \"próxima\"\n" +
-            "• alarme e timer: \"me acorda às 7\", \"timer de 10 minutos\"\n• guardar o que você contar: \"lembra que eu não como carne\"\n• lembretes: \"me lembra de pagar a conta amanhã às 9\"\n• dizer a hora e a data\n• resumir o seu dia: \"como está meu dia?\"\n• responder perguntas: \"quem inventou o telefone?\", \"vai chover amanhã?\""
+            "• alarme e timer: \"me acorda às 7\", \"timer de 10 minutos\"\n• guardar o que você contar: \"lembra que eu não como carne\"\n• lembretes: \"me lembra de pagar a conta amanhã às 9\"\n• mudar ou apagar lembretes: \"muda o remédio para as 9\", \"cancela o dentista\"\n• dizer a hora e a data\n• resumir o seu dia: \"como está meu dia?\"\n• responder perguntas: \"quem inventou o telefone?\", \"vai chover amanhã?\""
         private const val EXAMPLES_EN = "• open apps: \"open WhatsApp\"\n• play music: \"play Coldplay\", \"pause\", \"next\"\n" +
-            "• alarms and timers: \"wake me up at 7\", \"set a timer for 10 minutes\"\n• keep what you tell me: \"remember that I don't eat meat\"\n• reminders: \"remind me to call mom tomorrow at 9\"\n• tell the time and date\n• sum up your day: \"how is my day?\"\n• answer questions: \"who invented the telephone?\", \"will it rain tomorrow?\""
+            "• alarms and timers: \"wake me up at 7\", \"set a timer for 10 minutes\"\n• keep what you tell me: \"remember that I don't eat meat\"\n• reminders: \"remind me to call mom tomorrow at 9\"\n• change or delete reminders: \"move the dentist to 10 am\", \"delete the reminder to call mom\"\n• tell the time and date\n• sum up your day: \"how is my day?\"\n• answer questions: \"who invented the telephone?\", \"will it rain tomorrow?\""
 
         private val SPACES = Regex("\\s+")
         private val CANCEL = Regex(

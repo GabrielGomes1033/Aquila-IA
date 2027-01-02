@@ -1,0 +1,119 @@
+# frase|começo da resposta, ou - quando a frase não pode falar de lembrete. Hoje é sábado, 2/1/2027, 10h
+# lembretes: Pagar a conta de luz (hoje 15:00), Ir ao dentista (sexta 8/1 09:30), Tomar remédio (todo dia 08:00 e 20:00),
+# Academia (segunda e quarta 18:00), Ligar para a Ana (amanhã 11:00), Ligar para o banco (segunda 4/1 10:00)
+cancela o lembrete de pagar a conta|Apago este lembrete? Pagar a conta de luz, hoje às 15:00.
+apaga o lembrete da conta de luz|Apago este lembrete? Pagar a conta de luz
+pode cancelar o lembrete do dentista?|Apago este lembrete? Ir ao dentista, sexta, 08/01 às 09:30.
+cancela o dentista|Apago este lembrete? Ir ao dentista
+desmarca o dentista por favor|Apago este lembrete? Ir ao dentista
+Aquila, quero cancelar o lembrete do remédio|Apago este lembrete? Tomar remédio, todo dia às 08:00 e 20:00. Ele se repete
+cancela o remédio das 8 da noite|Apago este lembrete? Tomar remédio, todo dia às 20:00.
+não precisa mais me lembrar do remédio|Apago este lembrete? Tomar remédio
+não me lembra mais de ligar para o banco|Apago este lembrete? Ligar para o banco
+para de me lembrar da academia|Apago este lembrete? Academia
+esquece o lembrete da academia|Apago este lembrete? Academia
+cancela o lembrete das 15h|Apago este lembrete? Pagar a conta de luz
+apaga o lembrete de amanhã|Qual deles devo apagar?
+apaga o lembrete de ligar|Qual deles devo apagar?
+apaga os lembretes de ligar|Apago estes 2 lembretes?
+apaga os lembretes de hoje|Apago estes 2 lembretes?
+apaga todos os lembretes|Apago todos os seus 6 lembretes?
+cancela o lembrete|Qual deles devo apagar?
+apaga o lembrete do mercado|Não achei esse lembrete.
+delete the reminder dentista|Delete this reminder? Ir ao dentista
+muda o dentista para as 10|Mudei para sexta, 08/01 às 10:00: Ir ao dentista
+muda o lembrete do dentista para amanhã às 14h|Mudei para amanhã às 14:00: Ir ao dentista
+passa o dentista para segunda|Mudei para segunda, 04/01 às 09:30: Ir ao dentista
+remarca o dentista de sexta para terça às 16h|Mudei para terça, 05/01 às 16:00: Ir ao dentista
+muda o horário do dentista para as 11 da manhã|Mudei para sexta, 08/01 às 11:00
+muda o lembrete de ligar para a Ana para as 9 da noite|Mudei para amanhã às 21:00: Ligar para a Ana
+muda o remédio das 8 da noite para as 9|Mudei para todo dia às 21:00: Tomar remédio
+muda o remédio para as 9|Qual deles devo mudar?
+muda o remédio para as 7 e as 19|Mudei para todo dia às 07:00 e 19:00: Tomar remédio
+adia a conta de luz 30 minutos|Mudei para hoje às 15:30: Pagar a conta de luz
+adia o lembrete da conta em 1 hora|Mudei para hoje às 16:00: Pagar a conta de luz
+adia a conta de luz para amanhã|Mudei para amanhã às 15:00: Pagar a conta de luz
+adianta a conta de luz em 2 horas|Mudei para hoje às 13:00: Pagar a conta de luz
+muda a conta de luz para daqui a 20 minutos|Mudei para hoje às 10:20: Pagar a conta de luz
+muda a academia para as 19h|Mudei para toda semana: segunda, quarta às 19:00: Academia
+muda a academia para toda terça|Mudei para toda semana: terça às 18:00: Academia
+adia a academia para amanhã|"Academia" se repete
+muda o lembrete do dentista|Mudo para quando? Ir ao dentista
+muda a conta de luz para hoje às 8 da manhã|-
+muda o lembrete de ligar para amanhã às 15h|Qual deles devo mudar?
+cancela a Netflix|-
+como cancelar o dentista?|-
+cancelei o dentista|-
+cancelaram o meu voo|-
+cancela o alarme|-
+apaga a luz|-
+apaga todas as fotos|-
+muda de assunto|-
+muda a reunião para as 9|-
+quero mudar de emprego|-
+coloca o alarme para as 9|-
+passa o sal|-
+não me lembro mais do nome dele|-
+troca a música|-
+muda tudo de lugar|-
+me lembra de cancelar o dentista amanhã às 9|-
+não cancela o dentista|-
+adiantou alguma coisa?|-
+# segundo lote
+cancela o remédio das 8|Apago este lembrete? Tomar remédio, todo dia às 08:00.
+cancela o remédio da noite|Apago este lembrete? Tomar remédio, todo dia às 20:00.
+tira o lembrete da luz|Apago este lembrete? Pagar a conta de luz
+pode apagar o lembrete da Ana|Apago este lembrete? Ligar para a Ana
+bom dia, cancela o dentista|Apago este lembrete? Ir ao dentista
+não preciso mais do lembrete do dentista|Apago este lembrete? Ir ao dentista
+desativa o lembrete do remédio|Apago este lembrete? Tomar remédio
+não quero mais o lembrete da academia|Apago este lembrete? Academia
+cancela o lembrete que eu pedi da luz|Apago este lembrete? Pagar a conta de luz
+você pode mudar o dentista para quarta às 8 da manhã?|Mudei para quarta, 06/01 às 08:00: Ir ao dentista
+consegue passar o lembrete da luz pras 17h?|Mudei para hoje às 17:00: Pagar a conta de luz
+muda o remédio das 20h pras 22h|Mudei para todo dia às 22:00: Tomar remédio
+me lembra do dentista às 8 em vez das 9:30|-
+joga a conta de luz para amanhã de manhã|Mudei para amanhã às 09:00: Pagar a conta de luz
+adia o dentista uma semana|Mudei para sexta, 15/01 às 09:30: Ir ao dentista
+adia o dentista para semana que vem|Mudei para
+atrasa o lembrete da luz em meia hora|Mudei para hoje às 15:30: Pagar a conta de luz
+muda o dentista para dia 20|Mudei para quarta, 20/01 às 09:30: Ir ao dentista
+deixa o dentista para as 10 e meia|Mudei para sexta, 08/01 às 10:30: Ir ao dentista
+cancel the reminder academia|Delete this reminder? Academia
+quero mudar o banco para terça|Mudei para terça, 05/01 às 10:00: Ligar para o banco
+qual é a conta de luz mais barata?|-
+quanto custa um dentista?|-
+passa a receita de bolo para mim|-
+coloca música para academia|-
+não aguento mais o dentista|-
+mudei de dentista|-
+# terceiro lote
+para o lembrete do remédio|Apago este lembrete? Tomar remédio
+exclui o lembrete de segunda|Qual deles devo apagar?
+cancela o lembrete da manhã|Qual deles devo apagar?
+muda a conta de luz para a noite|Mudei para hoje às 20:00: Pagar a conta de luz
+apaga meus lembretes|Apago todos os seus 6 lembretes?
+apaga aquele lembrete do banco|Apago este lembrete? Ligar para o banco
+por favor cancela a academia|Apago este lembrete? Academia
+não precisa me lembrar do dentista|Apago este lembrete? Ir ao dentista
+não me avisa mais da conta de luz|Apago este lembrete? Pagar a conta de luz
+pode tirar o lembrete da academia|Apago este lembrete? Academia
+muda a hora do lembrete da luz pras 4 da tarde|Mudei para hoje às 16:00: Pagar a conta de luz
+muda o lembrete da academia para terça e quinta|Mudei para
+muda o lembrete do banco para meio dia|Mudei para segunda, 04/01 às 12:00: Ligar para o banco
+coloca o dentista para quinta às 15h|Mudei para quinta, 07/01 às 15:00: Ir ao dentista
+adia o banco por 2 dias|Mudei para quarta, 06/01 às 10:00: Ligar para o banco
+adianta o dentista para as 8|Mudei para sexta, 08/01 às 08:00: Ir ao dentista
+muda o dentista para 10h15|Mudei para sexta, 08/01 às 10:15: Ir ao dentista
+troca o remédio da noite para as 9|Mudei para todo dia às 21:00: Tomar remédio
+altera o lembrete do dentista|Mudo para quando?
+adia o lembrete do dentista|Mudo para quando?
+para a música|-
+não quero mais falar disso|-
+deixa para lá|-
+tira uma foto|-
+desliga a tv|-
+joga uma moeda|-
+para de falar|-
+não preciso mais de você|-
+muda para inglês|-
