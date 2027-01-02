@@ -126,6 +126,7 @@ class MainActivity : Activity(), Voice.Events {
             out.putBoolean("chat", question.chat)
             out.putBoolean("newCity", question.newCity)
             out.putString("aside", question.aside)
+            out.putString("lead", question.lead)
         }
     }
 
@@ -143,7 +144,7 @@ class MainActivity : Activity(), Voice.Events {
         state.getStringArrayList("recent")?.let { answers.recent = it }
         idle()
         // a pesquisa que estava em andamento recomeça
-        state.getStringArray("asking")?.let { (text, city, lang) -> research(Question(text!!, state.getBoolean("fresh"), city, state.getBoolean("chat"), state.getBoolean("newCity"), aside = state.getString("aside")), Lang.valueOf(lang!!), false) }
+        state.getStringArray("asking")?.let { (text, city, lang) -> research(Question(text!!, state.getBoolean("fresh"), city, state.getBoolean("chat"), state.getBoolean("newCity"), aside = state.getString("aside"), lead = state.getString("lead")), Lang.valueOf(lang!!), false) }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -391,7 +392,8 @@ class MainActivity : Activity(), Voice.Events {
                 if (isDestroyed || mine <= stoppedUpTo) return@runOnUiThread
                 if (asking === job) asking = null
                 // a lembrança entra só na tela e na fala: não vai para o serviço nem para as respostas salvas
-                val full = if (question.aside == null) answer else Answer("${answer.text}\n\n${question.aside}", answer.sources, answer.note, answer.about)
+                val full = if (question.aside == null && question.lead == null) answer
+                else Answer(listOfNotNull(question.lead, answer.text + question.aside?.let { "\n\n$it" }.orEmpty()).joinToString("\n"), answer.sources, answer.note, answer.about)
                 bubble(full.text, false, full, heard)
                 if (mine == request && !voice.listening) finish(full.text, lang, spoken, long = true) else announce(full.text)
             }

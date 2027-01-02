@@ -1,6 +1,7 @@
 package ai.aquila.celular
 
 import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 
@@ -37,6 +38,8 @@ sealed interface Command {
     /** "toca algo que eu gosto" */
     data object PlayFavorite : Command
     data object TellHabits : Command
+    /** "como está meu dia?" */
+    data class TellDay(val day: LocalDate) : Command
     /** "lembra que eu não como carne" */
     data class Remember(val text: String) : Command
     data class Forget(val text: String) : Command
@@ -63,6 +66,8 @@ class CommandParser(private val now: LocalDateTime) {
         val whole = clean(input)
         if (whole.isEmpty()) return null
         if (CRISIS.containsMatchIn(fold(whole))) return Command.Greet(Courtesy.CRISIS)
+        // "como está" sairia da frase como um cumprimento
+        Day.asked(whole, now)?.let { return Command.TellDay(it) }
         // antes de clean(), que tira o "oi" do começo de "oi minha linda"
         (Talk.courtesy(input) ?: Talk.courtesy(whole))?.let { return Command.Greet(it) }
         // o cumprimento na frente não muda o pedido que vem depois

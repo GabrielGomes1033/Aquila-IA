@@ -35,7 +35,9 @@ class Reply(
 /** [fresh] ignora o que está salvo; [city] só vale para previsão do tempo; [chat] é conversa, sem pesquisa; [newCity] guarda a cidade se ela existir; [ready] é a fala para quando não há uma IA. */
 class Question(val text: String, val fresh: Boolean = false, val city: String? = null, val chat: Boolean = false, val newCity: Boolean = false, val ready: String? = null,
     /** Uma lembrança que ajuda, mostrada depois da resposta. Não vai para nenhum serviço. */
-    val aside: String? = null)
+    val aside: String? = null,
+    /** O começo da resposta, que já está pronto: o resumo do dia, antes da previsão. */
+    val lead: String? = null)
 
 class InstalledApp(val label: String, val packageName: String, val component: ComponentName)
 
@@ -49,7 +51,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
     /** O que a AQUILA acabou de oferecer, como um pedido: "sim" aceita. */
     private var offer: String? = null
 
-    private enum class Topic { CHAT, JOKE, SEARCH, WEATHER, REMINDER, CLOCK, MUSIC, NOTE }
+    private enum class Topic { CHAT, JOKE, SEARCH, WEATHER, REMINDER, CLOCK, MUSIC, NOTE, DAY }
     /** Do que se falou por último, para entender "outra", "cancela" e "e no domingo?". */
     private var topic: Topic? = null
     /** A frase da conversa ou os números dos lembretes criados. */
@@ -190,6 +192,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         val last = lastQuestion
         if (REPEAT.matches(f) && last != null && (topic == Topic.SEARCH || topic == Topic.WEATHER)) return ask(Question(last.text, city = last.city), detectLang(last.text, lang))
         when (topic) {
+            Topic.DAY -> return Day.another(input, now)?.let { run(Command.TellDay(it), input, lang, now) }
             Topic.NOTE -> {
                 if (!UNDO.matches(f) && !FORGET.matches(f)) return null
                 val note = notes.all().find { it.id == data.toLongOrNull() } ?: return null
@@ -386,6 +389,26 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
                     )
                 }
             }
+            is Command.TellDay -> {
+                about(Topic.DAY)
+                val known = notes.all()
+                val start = GREETINGS.entries.firstOrNull { fold(input).trim().removePrefix("aquila").trim(' ', ',').startsWith(it.key) }?.let { "${it.value}! " }.orEmpty()
+                val told = start + Day.tell(command.day, now, lang, reminders.all(), known, nextAlarm())
+                val city = prefs.city ?: Memory.home(known)
+                when {
+                    // a previsão vai até 7 dias e precisa da internet
+                    prefs.localOnly || command.day > now.toLocalDate().plusDays(6) -> Reply(told, lang)
+                    city == null -> Reply(told + say("\nPara eu incluir o tempo, diga \"lembra que eu moro em\" e a sua cidade.", "\nTo include the weather, ask me for the forecast and say your city."), lang)
+                    else -> {
+                        val day = when (command.day) {
+                            now.toLocalDate() -> say("hoje", "today")
+                            now.toLocalDate().plusDays(1) -> say("amanhã", "tomorrow")
+                            else -> say("dia ${command.day.dayOfMonth}/${command.day.monthValue}", "on " + command.day.dayOfWeek.getDisplayName(TextStyle.FULL, locale(lang)))
+                        }
+                        Reply("", lang, question = Question(say("previsão do tempo $day", "weather $day"), city = city, newCity = prefs.city == null, lead = told))
+                    }
+                }
+            }
             is Command.Remember -> if (Memory.isSecret(command.text)) reply("Senhas e códigos eu prefiro não guardar, para a sua segurança. Use um gerenciador de senhas.", "I'd rather not keep passwords or codes, for your safety. Use a password manager.") else {
                 val old = notes.add(command.text, now)
                 // quem mudou de cidade quer a previsão da nova
@@ -500,8 +523,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
                 )
             }
             Command.NextAlarm -> {
-                val next = context.getSystemService(AlarmManager::class.java).nextAlarmClock?.triggerTime
-                    ?.let { LocalDateTime.ofInstant(Instant.ofEpochMilli(it), ZoneId.systemDefault()) }
+                val next = nextAlarm()
                 if (next == null) reply("Não há nenhum alarme ligado no celular.", "No alarms are set on this phone.")
                 else reply("O próximo alarme é ${moment(next, emptySet(), lang, now)}.", "Your next alarm is ${moment(next, emptySet(), lang, now)}.")
             }
@@ -516,6 +538,9 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
             Command.Help -> reply("Eu posso:\n$EXAMPLES_PT", "I can:\n$EXAMPLES_EN")
         }
     }
+
+    private fun nextAlarm() = context.getSystemService(AlarmManager::class.java).nextAlarmClock?.triggerTime
+        ?.let { LocalDateTime.ofInstant(Instant.ofEpochMilli(it), ZoneId.systemDefault()) }
 
     private fun greet(kind: Courtesy, f: String, usual: Lang, now: LocalDateTime): Reply {
         val lang = when {
@@ -629,9 +654,9 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
     companion object {
         private val HOUR = DateTimeFormatter.ofPattern("HH:mm")
         private const val EXAMPLES_PT = "• abrir aplicativos: \"abre o WhatsApp\"\n• tocar música: \"toca Djavan\", \"pausa\", \"próxima\"\n" +
-            "• alarme e timer: \"me acorda às 7\", \"timer de 10 minutos\"\n• guardar o que você contar: \"lembra que eu não como carne\"\n• lembretes: \"me lembra de pagar a conta amanhã às 9\"\n• dizer a hora e a data\n• responder perguntas: \"quem inventou o telefone?\", \"vai chover amanhã?\""
+            "• alarme e timer: \"me acorda às 7\", \"timer de 10 minutos\"\n• guardar o que você contar: \"lembra que eu não como carne\"\n• lembretes: \"me lembra de pagar a conta amanhã às 9\"\n• dizer a hora e a data\n• resumir o seu dia: \"como está meu dia?\"\n• responder perguntas: \"quem inventou o telefone?\", \"vai chover amanhã?\""
         private const val EXAMPLES_EN = "• open apps: \"open WhatsApp\"\n• play music: \"play Coldplay\", \"pause\", \"next\"\n" +
-            "• alarms and timers: \"wake me up at 7\", \"set a timer for 10 minutes\"\n• keep what you tell me: \"remember that I don't eat meat\"\n• reminders: \"remind me to call mom tomorrow at 9\"\n• tell the time and date\n• answer questions: \"who invented the telephone?\", \"will it rain tomorrow?\""
+            "• alarms and timers: \"wake me up at 7\", \"set a timer for 10 minutes\"\n• keep what you tell me: \"remember that I don't eat meat\"\n• reminders: \"remind me to call mom tomorrow at 9\"\n• tell the time and date\n• sum up your day: \"how is my day?\"\n• answer questions: \"who invented the telephone?\", \"will it rain tomorrow?\""
 
         private val SPACES = Regex("\\s+")
         private val CANCEL = Regex(

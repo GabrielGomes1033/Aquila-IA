@@ -30,9 +30,9 @@ Documento de transferência de contexto para qualquer IA ou pessoa que assuma o 
 | Público-alvo | Falantes de português do Brasil; o inglês é atendido em parte. A declaração sugerida para a loja é 18 anos ou mais |
 | Tecnologias | Kotlin, Android Views (sem Compose), SQLite, espeak-ng (C, via NDK), ONNX Runtime, LiteRT-LM, libkiwix |
 | Plataforma | Android 8.0 ou mais novo (minSdk 26, targetSdk 36), só arm64-v8a |
-| Versão atual | 0.18.0 (versionCode 36), testada e instalada no celular em 2027-01-02; o dono autorizou salvar e enviar |
-| Branch atual | `fix/conversa-vs-pesquisa`, igual a `main`. O código da 0.18.0 está na tag `v0.18.0`. A 0.14.6 e a 0.15.0 não têm commit próprio: estão na `v0.15.1` |
-| Repositório público | endereço em `loja.properties`, campo `codigo`. A 0.18.0 é o commit "AQUILA 0.18.0", com a mesma árvore de arquivos da tag `v0.18.0` |
+| Versão atual | 0.19.0 (versionCode 37), testada e instalada no celular em 2027-01-02; o dono autorizou salvar e enviar |
+| Branch atual | `fix/conversa-vs-pesquisa`, igual a `main`. O código da 0.19.0 está na tag `v0.19.0`. A 0.14.6 e a 0.15.0 não têm commit próprio: estão na `v0.15.1` |
+| Repositório público | endereço em `loja.properties`, campo `codigo`. A 0.19.0 é o commit "AQUILA 0.19.0", com a mesma árvore de arquivos da tag `v0.19.0` |
 | Licença | GPL-3.0, exigida pela `libkiwix` |
 | Última auditoria | 2026-12-31 |
 
@@ -122,6 +122,7 @@ O dono definiu quatro etapas (voz e ações; banco e pesquisa; offline; aprendiz
 | F25 | Sabe de quem é a notícia e percebe alívio (0.16.0) | testes; celular 0.16.0, aprovada pelo dono |
 | F26 | Botão "Não era isso": a pessoa marca a resposta errada, diz o que queria, e a frase fica no menu (0.17.0) | testes; celular 0.17.0 (2027-01-02); envio aprovado pelo dono |
 | F27 | Memória sobre a pessoa: guarda, responde, usa e esquece o que ela pede para lembrar (0.18.0) | testes; celular 0.18.0 (2027-01-02); envio aprovado pelo dono |
+| F28 | Resumo do dia: data, datas especiais, lembretes, próximo alarme e tempo (0.19.0) | testes; celular 0.19.0 (2027-01-02); envio aprovado pelo dono |
 | F17 | Instalador do Windows em um clique | usado no Windows. A versão Linux só foi testada no WSL |
 
 ### 3.2 Funcionalidades em desenvolvimento
@@ -198,6 +199,7 @@ Executados de novo na auditoria, em `b219cbe`, sem reaproveitar resultados anter
 | pessoal | 141 | 141 | 0 | 0 |
 
 - As duas edições compartilham 126 testes. Só da loja: `FactsTest` (4), `StoreTest` (5) e `StoreImages` (2, que geram imagens). Só da pessoal: `AnswersTest` (15).
+- **0.19.0 (2027-01-02):** loja 181 testes, 180 aprovados e 1 ignorado; pessoal 171 aprovados. Lint da loja: 0 erros e 24 avisos. As 266 perguntas deram respostas idênticas.
 - **0.18.0 (2027-01-02):** loja 177 testes, 176 aprovados e 1 ignorado; pessoal 167 aprovados. Lint da loja: 0 erros e 24 avisos. As 266 perguntas deram respostas idênticas.
 - **0.17.1 (2027-01-02):** loja 169 testes, 168 aprovados e 1 ignorado; pessoal 159 aprovados. Lint da loja: 0 erros e 24 avisos. As 266 perguntas deram respostas idênticas.
 - **0.17.0 (2027-01-02):** loja 166 testes, 165 aprovados e 1 ignorado; pessoal 157 aprovados. Lint da loja: 0 erros e 24 avisos. As 266 perguntas deram respostas idênticas. Depois disso só o título da janela mudou, e os testes da loja foram repetidos.
@@ -294,6 +296,13 @@ Não desfaça estas soluções sem um motivo comprovado. Os caminhos curtos são
 - **Por quês (0.14.3):** 33 explicações curtas, escritas a partir do texto dos artigos, na mesma lista. Onde a ciência não tem acordo (bocejo), a resposta diz isso. "Por que a cebola faz chorar?" ficou de fora: nenhum artigo encontrado confirmava. Evite temas de saúde que peçam conselho.
 - **Dia a dia (0.14.5):** 47 respostas (cordas, medidas, esportes, água, Brasil), 33 siglas e um fato por Copa, conferidos no texto dos artigos em janeiro de 2027. "O que significa SUS?" usa a lista; "o que é o SUS?" continua na Wikipédia. **Mudam com o tempo:** o campeão e os títulos do Brasil a cada Copa masculina (a próxima é em 2030) e o número de municípios. O polvo ficou de fora de novo: o artigo não fala dos corações.
 - **Limites:** só em português. Com o modelo baixado, quem julga o trecho é ele.
+
+### A16. Resumo do dia (0.19.0)
+- **Como:** `Day.kt` reconhece o pedido (`asked`) e monta o texto (`tell`), sem IA. "Como está meu dia?" vale para hoje, amanhã e dias da semana; "e amanhã?" continua.
+- **De onde vem:** lembretes, próximo alarme do celular e aniversários contados à memória. A previsão usa a cidade guardada ou a de "moro em...", e entra no fim. O texto pronto vai em `Question.lead`, que **não sai do celular**.
+- **Sem a previsão:** com "Usar só o celular" ou depois de 7 dias, o resumo vem sem ela. Sem internet, o resumo aparece com o aviso do erro. Sem cidade, ele ensina a dizer qual é.
+- **Limites:** não lê a agenda do Google nem a do celular, e só conhece o **próximo** alarme, porque o Android não mostra os outros.
+- **No celular (0.19.0):** sem cidade, com cidade, data especial, lembrete, próximo alarme, previsão, "e amanhã?", agenda de segunda e "bom dia, como está meu dia?" funcionaram, digitando e sem acentos. O texto continua inteiro ao sair e voltar ao app. **Sem internet e por voz: NÃO VERIFICADO no celular.** Visto no teste, e já era assim: "cancela o lembrete de…" só lista os lembretes e manda apagar pelo menu.
 
 ### A15. Memória sobre a pessoa (0.18.0)
 - **Como:** `Notes.kt`. `Notes` é o banco; `Memory` são as regras, sem IA. "Lembra que eu não como carne" guarda a frase com as palavras da pessoa. **Nada é guardado sem o pedido.** Até 300.
@@ -617,7 +626,7 @@ Fora do Git: `*.apk`, `*.aab`, `voz.onnx`, `build/`, chaves. As pastas `.vscode/
 
 | Assunto | Arquivos |
 | --- | --- |
-| Decisão | `Brain`, `Command`, `WhenParser`, `Rephrase`, `Sorter`, `FollowUp` |
+| Decisão | `Brain`, `Command`, `Day`, `WhenParser`, `Rephrase`, `Sorter`, `FollowUp` |
 | Conversa | `Talk`, `SmallTalk`, `Conversation`, `Mind`, `Style`, `QuizActivity` |
 | Respostas | `Answers`, `Known`, `Facts`, `Direct`, `Article`, `Weather`, `Calc`, `SavedAnswers`, `Report` |
 | Offline | `Packs`, `PhoneOffline` |
@@ -816,3 +825,4 @@ As versões sem commit próprio entraram no commit da versão seguinte indicada.
 | 2027-01-02 | 0.17.0, tag `v0.17.0` | botão "Não era isso", com lista, apagar e compartilhar | `Misses`, `Database`, `MainActivity`, `MenuActivity`, `AppTest` | loja 165 aprovados e 1 ignorado; pessoal 157; 266 perguntas sem mudança; testada no celular |
 | 2027-01-02 | 0.17.1, tag `v0.17.1` | P25; aviso inteiro na janela de denúncia | `Reminders`, `MainActivity`, `AppTest`, `StoreTest` | loja 168 aprovados e 1 ignorado; pessoal 159; 266 perguntas sem mudança; instalada no celular |
 | 2027-01-02 | 0.18.0, tag `v0.18.0` | memória sobre a pessoa | `Notes`, `Brain`, `Command`, `Database`, `MenuActivity`, `MemoryTest` | loja 176 aprovados e 1 ignorado; pessoal 167; 266 perguntas sem mudança; testada no celular |
+| 2027-01-02 | 0.19.0, tag `v0.19.0` | resumo do dia | `Day`, `Brain`, `Command`, `MainActivity`, `DayTest` | loja 180 aprovados e 1 ignorado; pessoal 171; 266 perguntas sem mudança; testada no celular |
