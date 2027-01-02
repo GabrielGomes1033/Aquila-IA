@@ -30,9 +30,9 @@ Documento de transferência de contexto para qualquer IA ou pessoa que assuma o 
 | Público-alvo | Falantes de português do Brasil; o inglês é atendido em parte. A declaração sugerida para a loja é 18 anos ou mais |
 | Tecnologias | Kotlin, Android Views (sem Compose), SQLite, espeak-ng (C, via NDK), ONNX Runtime, LiteRT-LM, libkiwix |
 | Plataforma | Android 8.0 ou mais novo (minSdk 26, targetSdk 36), só arm64-v8a |
-| Versão atual | 0.21.1 (versionCode 40), testada e instalada no celular em 2027-01-02; o dono autorizou salvar e enviar |
-| Branch atual | `fix/conversa-vs-pesquisa`, igual a `main`. O código da 0.21.1 está na tag `v0.21.1`. A 0.14.6 e a 0.15.0 não têm commit próprio: estão na `v0.15.1` |
-| Repositório público | endereço em `loja.properties`, campo `codigo`. A 0.21.1 é o commit "AQUILA 0.21.1", com a mesma árvore de arquivos da tag `v0.21.1` |
+| Versão atual | 0.22.0 (versionCode 41), testada e instalada no celular em 2027-01-02; o dono autorizou salvar e enviar |
+| Branch atual | `fix/conversa-vs-pesquisa`, igual a `main`. O código da 0.22.0 está na tag `v0.22.0`. A 0.14.6 e a 0.15.0 não têm commit próprio: estão na `v0.15.1` |
+| Repositório público | endereço em `loja.properties`, campo `codigo`. A 0.22.0 é o commit "AQUILA 0.22.0", com a mesma árvore de arquivos da tag `v0.22.0` |
 | Licença | GPL-3.0, exigida pela `libkiwix` |
 | Última auditoria | 2026-12-31 |
 
@@ -125,6 +125,7 @@ O dono definiu quatro etapas (voz e ações; banco e pesquisa; offline; aprendiz
 | F28 | Resumo do dia: data, datas especiais, lembretes, próximo alarme e tempo (0.19.0) | testes; celular 0.19.0 (2027-01-02); envio aprovado pelo dono |
 | F29 | Apagar e mudar lembretes pela conversa, com confirmação para apagar (0.20.0) | testes; celular 0.20.0 (2027-01-02); envio aprovado pelo dono |
 | F30 | Botões "Feito" e "Adiar 10 min" no aviso; pular ou mudar só uma vez o que se repete (0.21.0) | testes; celular 0.21.0 (2027-01-02); envio aprovado pelo dono. Correções da 0.21.1: testes; celular 0.21.1 (2027-01-02); envio aprovado pelo dono |
+| F31 | "Já fiz" tira ou pula o lembrete; "adia mais 10 minutos" sem perguntar qual (0.22.0) | testes; celular 0.22.0 (2027-01-02); envio aprovado pelo dono |
 | F17 | Instalador do Windows em um clique | usado no Windows. A versão Linux só foi testada no WSL |
 
 ### 3.2 Funcionalidades em desenvolvimento
@@ -201,6 +202,7 @@ Executados de novo na auditoria, em `b219cbe`, sem reaproveitar resultados anter
 | pessoal | 141 | 141 | 0 | 0 |
 
 - As duas edições compartilham 126 testes. Só da loja: `FactsTest` (4), `StoreTest` (5) e `StoreImages` (2, que geram imagens). Só da pessoal: `AnswersTest` (15).
+- **0.22.0 (2027-01-02):** loja 192 testes, 191 aprovados e 1 ignorado; pessoal 182 aprovados. Lint da loja: 0 erros e 24 avisos. As 266 perguntas deram respostas idênticas.
 - **0.21.1 (2027-01-02):** loja 190 testes, 189 aprovados e 1 ignorado; pessoal 180 aprovados. Lint da loja: 0 erros e 24 avisos. As 266 perguntas deram respostas idênticas.
 - **0.21.0 (2027-01-02):** loja 188 testes, 187 aprovados e 1 ignorado; pessoal 178 aprovados. Lint da loja: 0 erros e 24 avisos. As 266 perguntas deram respostas idênticas.
 - **0.20.0 (2027-01-02):** loja 186 testes, 185 aprovados e 1 ignorado; pessoal 176 aprovados. Lint da loja: 0 erros e 24 avisos. As 266 perguntas deram respostas idênticas.
@@ -302,6 +304,15 @@ Não desfaça estas soluções sem um motivo comprovado. Os caminhos curtos são
 - **Dia a dia (0.14.5):** 47 respostas (cordas, medidas, esportes, água, Brasil), 33 siglas e um fato por Copa, conferidos no texto dos artigos em janeiro de 2027. "O que significa SUS?" usa a lista; "o que é o SUS?" continua na Wikipédia. **Mudam com o tempo:** o campeão e os títulos do Brasil a cada Copa masculina (a próxima é em 2030) e o número de municípios. O polvo ficou de fora de novo: o artigo não fala dos corações.
 - **Limites:** só em português. Com o modelo baixado, quem julga o trecho é ele.
 
+### A19. "Já paguei a conta" e "adia mais 10 minutos" (0.22.0)
+- **Como:** `Finished.kt` lê a frase no passado (`read`), acha o lembrete (`find`) e decide qual das vezes de hoje foi feita (`turn`). O verbo precisa ser o do lembrete ("já comprei o remédio" não é "Tomar remédio"); lembrete sem verbo ("Dentista") exige "já". Pergunta ("já paguei?") e "ainda não" não contam.
+- **De uma vez só:** pede confirmação e sai da lista. **Que se repete:** no máximo a vez de hoje é pulada, sem confirmação, e a resposta diz qual e quando é a próxima.
+- **Cuidado com remédio:** se um aviso de hoje já tocou, o próximo só é pulado quando faltam até 2 horas e ele está mais perto. Às 8h05 ou às 14h30, com avisos às 8h e às 20h, "já tomei" mantém o das 20h. Pular por engano é pior que avisar à toa. Não mude isso sem pensar nesse caso.
+- **"Adia mais 10 minutos", sem nome:** vale o lembrete de que se falava, o que tocou há menos de 1 hora ou o adiado que toca em até 1 hora. Se não houver, ela pergunta qual. Depois de falar de alarme ou timer, a frase continua sendo do relógio.
+- **Frases:** em 44 novas, escritas antes de testar, acertou 41; as três ("acabei de pagar…", "aquela conta") foram corrigidas.
+- **No celular (0.22.0):** tirar com confirmação, manter o das 20h, pular o de hoje, adiar um aviso real de 12:30 para 12:40, 12:50 e 12:55 e dar como feito funcionaram, digitando; os alarmes do Android mudaram junto e o aviso saiu da tela. **Voz: NÃO VERIFICADO.**
+- **A melhorar:** "já paguei a conta?" vai para a Wikipédia, que não tem como saber. O certo é responder no celular, sem enviar a frase.
+
 ### A18. Botões no aviso e "só desta vez" (0.21.0)
 - **Botões:** `Reminders.notify` põe "Feito" e "Adiar 10 min". O toque chega ao `ReminderReceiver` com o texto e o perfil, porque o lembrete de uma vez só já saiu do banco. "Feito" só fecha o aviso. Funcionam sem abrir o app e sem PIN.
 - **Só uma vez:** o banco guarda apenas a **próxima** vez (`at`) do que se repete. Pular é avançar `at` (`Reminders.skip`); adiar é pular e criar um aviso único. Por isso só dá para mexer na próxima, e ela diz isso quando pedem outra. O banco não mudou.
@@ -311,7 +322,7 @@ Não desfaça estas soluções sem um motivo comprovado. Os caminhos curtos são
 - **Frases:** em 14 novas, escritas antes de testar, acertou 12; as outras duas foram corrigidas.
 - **No celular (0.21.0):** dois lembretes tocaram até 0,5 s depois da hora, com os botões. "Adiar 10 min", tocado às 11:11:39, avisou às 11:21:39. "Feito" fechou o aviso e manteve o do dia seguinte. Adiar, mudar só hoje e pular amanhã funcionaram pela conversa. **Com a tela bloqueada e por voz: NÃO VERIFICADO** (houve tentativas na 0.21.0 e na 0.21.1, mas o celular estava em uso e era desbloqueado antes do toque).
 - **Corrigido na 0.21.1:** depois de "muda a vitamina só hoje para as 22h", "hoje pula a vitamina" perguntava qual apagar; agora tira o aviso único e mantém o de todo dia. Aberto, o aviso mostrava o texto duas vezes; agora, até 30 letras ele fica no título, e acima disso o título é "Lembrete" e o corpo mostra tudo.
-- **A melhorar:** com um aviso adiado esperando, "adia o remédio mais 10 minutos" ainda pergunta qual dos dois.
+- **Resolvido na 0.22.0:** com um aviso adiado esperando, "adia o remédio mais 10 minutos" perguntava qual dos dois.
 
 ### A17. Apagar e mudar lembretes pela conversa (0.20.0)
 - **Como:** `Edits.kt` lê o pedido (`read`) e acha o lembrete (`find`), sem IA. `Brain` pergunta e mexe no banco. A pergunta aberta fica em `EditWait`, guardada no `state` quando o Android recria a tela.
@@ -651,7 +662,7 @@ Fora do Git: `*.apk`, `*.aab`, `voz.onnx`, `build/`, chaves. As pastas `.vscode/
 
 | Assunto | Arquivos |
 | --- | --- |
-| Decisão | `Brain`, `Command`, `Day`, `Edits`, `WhenParser`, `Rephrase`, `Sorter`, `FollowUp` |
+| Decisão | `Brain`, `Command`, `Day`, `Edits`, `Finished`, `WhenParser`, `Rephrase`, `Sorter`, `FollowUp` |
 | Conversa | `Talk`, `SmallTalk`, `Conversation`, `Mind`, `Style`, `QuizActivity` |
 | Respostas | `Answers`, `Known`, `Facts`, `Direct`, `Article`, `Weather`, `Calc`, `SavedAnswers`, `Report` |
 | Offline | `Packs`, `PhoneOffline` |
@@ -854,3 +865,4 @@ As versões sem commit próprio entraram no commit da versão seguinte indicada.
 | 2027-01-02 | 0.20.0, tag `v0.20.0` | apagar e mudar lembretes pela conversa | `Edits`, `Brain`, `EditsTest` | loja 185 aprovados e 1 ignorado; pessoal 176; 266 perguntas sem mudança; testada no celular |
 | 2027-01-02 | 0.21.0, tag `v0.21.0` | botões no aviso; pular ou mudar só uma vez | `Reminders`, `Edits`, `Brain`, `strings.xml`, `EditsTest` | loja 187 aprovados e 1 ignorado; pessoal 178; 266 perguntas sem mudança; testada no celular |
 | 2027-01-02 | 0.21.1, tag `v0.21.1` | pular o que foi mudado só hoje; aviso sem texto repetido | `Brain`, `Reminders`, `strings.xml`, `EditsTest` | loja 189 aprovados e 1 ignorado; pessoal 180; 266 perguntas sem mudança; testada no celular |
+| 2027-01-02 | 0.22.0, tag `v0.22.0` | "já fiz" e "adia mais" | `Finished`, `Edits`, `Brain`, `Reminders`, `EditsTest` | loja 191 aprovados e 1 ignorado; pessoal 182; 266 perguntas sem mudança; testada no celular |

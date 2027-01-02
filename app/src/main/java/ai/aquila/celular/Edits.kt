@@ -50,7 +50,7 @@ object Edits {
     private val OTHER = Regex("^(?:alarmes?|despertador|timer|temporizador|luz|luzes|fotos?|mensagem|mensagens|musicas?|som|tudo|isso|alarms?|lights?|photos?|messages?)\\b")
     private val FILLER = setOf(
         "o", "a", "os", "as", "um", "uma", "de", "do", "da", "dos", "das", "que", "para", "pra", "pro", "em", "no", "na", "com", "e", "eu", "me", "meu", "minha", "meus", "minhas", "todo", "toda", "todos", "todas", "sobre",
-        "lembrete", "lembretes", "pedi", "criei", "marquei", "fiz", "tenho", "tinha", "mais", "esse", "este", "aquele", "the", "to", "of", "my", "about", "for", "at", "on", "reminder", "reminders", "all", "lembrar",
+        "lembrete", "lembretes", "pedi", "criei", "marquei", "fiz", "tenho", "tinha", "mais", "esse", "este", "aquele", "essa", "esta", "aquela", "the", "to", "of", "my", "about", "for", "at", "on", "reminder", "reminders", "all", "lembrar",
     )
 
     private val ONCE = Regex(" (?:so|somente|apenas|por)(?: por)? (?:(hoje|amanha)|(?:n?essa|n?esta|dessa|desta|uma) vez)\\b| (?:dessa|desta) vez\\b| (?:just|only) (today|tomorrow|this time|once)\\b")
@@ -124,7 +124,7 @@ object Edits {
         (w.badDate || w.time != null || w.date != null || w.duration != null || w.days.isNotEmpty() || w.part != null) && words(w.rest).isEmpty() && w.interval == null
     }
 
-    private fun words(text: String) = fold(text).split(Regex("[^a-z0-9]+")).filter { it.isNotEmpty() && it !in FILLER }
+    internal fun words(text: String) = fold(text).split(Regex("[^a-z0-9]+")).filter { it.isNotEmpty() && it !in FILLER }
 
     private fun same(a: String, b: String) = a == b || a.trimEnd('s') == b.trimEnd('s') && a.length > 2 || a.length > 4 && b.length > 4 && distance(a, b) <= 1
 
@@ -138,6 +138,8 @@ object Edits {
 
     private fun inPart(hour: Int, part: Part) = when (part) { Part.DAWN -> hour < 6; Part.MORNING -> hour in 5..11; Part.AFTERNOON -> hour in 12..18; Part.NIGHT -> hour >= 18 }
 
+    internal fun hasAll(said: List<String>, r: Reminder) = words(r.text).let { has -> said.all { w -> has.any { same(w, it) } } }
+
     /** O pedido diz qual lembrete, pelo nome ou pelo horário? */
     fun names(name: String, now: LocalDateTime) = words(name).isNotEmpty() || whenIn(name, now).let { it.time != null || it.date != null || it.days.isNotEmpty() || it.part != null }
 
@@ -146,7 +148,7 @@ object Edits {
 
     /** Os lembretes que combinam com [name]. Todas as palavras ditas precisam estar no lembrete. */
     fun find(name: String, all: List<Reminder>, now: LocalDateTime): List<Reminder> {
-        fun named(words: List<String>, from: List<Reminder>) = from.filter { r -> words(r.text).let { has -> words.all { w -> has.any { same(w, it) } } } }
+        fun named(words: List<String>, from: List<Reminder>) = from.filter { hasAll(words, it) }
         words(name).let { if (it.isNotEmpty()) named(it, all).let { found -> if (found.isNotEmpty()) return found } else if (!names(name, now)) return all }
         val w = whenIn(name, now)
         if (w.time == null && w.date == null && w.days.isEmpty() && w.part == null) return emptyList()
@@ -176,7 +178,7 @@ object Edits {
     }
 
     val ALL = Regex("(?:(?:apaga|cancela|pode apagar) )?(?:todos(?: eles)?|tudo|os dois|as duas|os tres|ambos|all(?: of them)?|both)")
-    val YES = Regex("(?:(?:sim|isso|pode|claro|quero|yes|ok)[, ]+)*(?:apag(?:a|ar|ue)|delet(?:a|ar|e)|pode cancelar|sim cancela|delete|remove)(?: (?:sim|ele|eles|isso|todos|tudo|it|them))?")
+    val YES = Regex("(?:(?:sim|isso|pode|claro|quero|yes|ok)[, ]+)*(?:apag(?:a|ar|ue)|tir(?:a|ar|e)|delet(?:a|ar|e)|pode cancelar|sim cancela|delete|remove)(?: (?:sim|ele|eles|isso|todos|tudo|it|them))?")
     /** Parece uma escolha, e não outro assunto. */
     fun isPick(said: String) = '?' !in said && fold(said).trim().let { Regex("^(?:o|a|os|as|do|da|das|de|esse|numero|the|\\d{1,2})\\b").containsMatchIn(it) && it.split(' ').size <= 4 }
 
@@ -218,7 +220,7 @@ object Edits {
 
 /** O que a AQUILA espera ouvir sobre os lembretes que mostrou. Cada grupo é um lembrete, com um ou mais horários. */
 class EditWait(val step: Step, val groups: List<List<Long>>, val target: String? = null, val shift: Duration? = null, val once: Boolean = false, val day: LocalDate? = null) {
-    enum class Step { CONFIRM, PICK_DELETE, PICK_CHANGE, WHEN }
+    enum class Step { CONFIRM, PICK_DELETE, PICK_CHANGE, PICK_DONE, WHEN }
 
     fun save() = listOf(step.name, groups.joinToString(";") { it.joinToString(",") }, target.orEmpty(), shift?.seconds?.toString().orEmpty(), if (once) "1" else "", day?.toString().orEmpty()).joinToString("|")
 

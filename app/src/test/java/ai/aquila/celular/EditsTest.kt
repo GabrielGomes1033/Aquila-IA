@@ -46,7 +46,7 @@ class EditsTest {
             val before = reminders.all().map { it.copy(id = 0) }.toSet()
             val got = say(said)
             val touched = reminders.all().map { it.copy(id = 0) }.toSet() != before
-            val right = if (want == "-") !(Regex("^(?:Apag|Mud|Qual deles|Não achei)").containsMatchIn(got)) && (!touched || said.startsWith("me lembra")) else got.startsWith(want) && touched == Regex("^(?:Mudei|Só desta|Não vou|I won)").containsMatchIn(want)
+            val right = if (want == "-") !(Regex("^(?:Apag|Mud|Qual deles|Não achei|Boa!)").containsMatchIn(got)) && (!touched || said.startsWith("me lembra")) else got.startsWith(want) && touched == Regex("^(?:Mudei|Só desta|Não vou|I won|Boa! Então)").containsMatchIn(want)
             if (right) null else "$said => $got"
         }
         assertTrue("${wrong.size} de ${lines.size}:\n${wrong.joinToString("\n")}", wrong.isEmpty())
@@ -131,6 +131,39 @@ class EditsTest {
         assertTrue(say("hoje pula o lembrete de tomar").startsWith("Qual deles devo pular?\n"))
         assertEquals("Não vou avisar hoje às 20:00: Tomar vitamina.\nO próximo aviso é amanhã às 20:00.", say("o da vitamina"))
         assertEquals(setOf(tomorrow to 7), pills())
+    }
+
+    @Test fun whatIsDoneStopsRemindingToday() {
+        fun pills() = reminders.all().filter { it.text == "Tomar remédio" }.map { it.at }.toSet()
+        fun at(hour: Int, minute: Int, text: String) = brain.answer(text, now.withHour(hour).withMinute(minute)).text
+        val night = now.withHour(20); val morning = now.plusDays(1).withHour(8)
+        // logo depois do aviso das 8, o das 20 tem de continuar
+        for ((h, m) in listOf(8 to 5, 10 to 0, 14 to 30, 17 to 50)) { fill(); assertEquals("Boa! O próximo aviso continua hoje às 20:00: Tomar remédio.", at(h, m, "já tomei o remédio")); assertEquals(setOf(night, morning), pills()) }
+        fill(); assertEquals("Boa! Então não aviso hoje às 20:00: Tomar remédio.\nO próximo aviso é amanhã às 08:00.", at(19, 30, "já tomei o remédio"))
+        assertEquals(setOf(night.plusDays(1), morning), pills()); assertEquals(7, alarms())
+        assertEquals("repetir não pula outro", "Boa! O próximo aviso continua amanhã às 08:00: Tomar remédio.", at(19, 31, "já tomei o remédio"))
+        // adiado, e depois feito
+        fill(); at(20, 0, "oi"); reminders.all().filter { it.at == night }.forEach { reminders.skip(it) }; reminders.snooze("Tomar remédio", night)
+        assertTrue(at(20, 5, "já tomei o remédio").startsWith("Boa! Então não aviso hoje às 20:10")); assertEquals(setOf(night.plusDays(1), morning), pills())
+        fill(); say("já paguei a conta de luz"); assertEquals("Apaguei o lembrete: Pagar a conta de luz.", say("sim")); assertEquals(6, reminders.all().size)
+        fill(); say("já paguei a conta de luz"); say("não"); assertEquals(7, reminders.all().size)
+        fill(); reminders.add("Ligar para a Ana Paula", now.withHour(17), emptySet()); assertTrue(say("já liguei para a Ana").startsWith("Boa! Qual deles você já fez?"))
+        assertTrue(say("a Ana Paula").startsWith("Boa! Tiro este lembrete da lista? Ligar para a Ana Paula")); say("pode tirar"); assertEquals(7, reminders.all().size)
+    }
+
+    @Test fun postponesAgain() {
+        reminders.add("Água", now.plusDays(1).withHour(9).withMinute(55), DayOfWeek.entries.toSet())
+        // adiado pelo botão do aviso
+        reminders.snooze("Água", now)
+        for (phrase in listOf("adia a água mais 10 minutos", "adia mais 10 minutos", "adia 10 minutos")) {
+            val before = reminders.all().single { it.text == "Água" && it.days.isEmpty() }.at
+            assertTrue(phrase + say(phrase), reminders.all().single { it.text == "Água" && it.days.isEmpty() }.at == before.plusMinutes(10))
+        }
+        assertEquals("o de todo dia não muda", now.plusDays(1).withHour(9).withMinute(55), reminders.all().single { it.text == "Água" && it.days.isNotEmpty() }.at)
+        fill(); say("me lembra de sair às 16h"); assertTrue(say("adia mais 10 minutos").startsWith("Mudei para hoje às 16:10: Sair"))
+        fill(); assertTrue("sem saber qual, pergunta", say("adia 10 minutos").startsWith("Qual deles devo mudar?")); assertTrue(say("o da luz").startsWith("Mudei para hoje às 15:10"))
+        // um que acabou de tocar
+        fill(); assertTrue(brain.answer("adia 10 minutos", now.withHour(8).withMinute(2)).text.startsWith("Só desta vez, aviso hoje às 08:12: Tomar remédio"))
     }
 
     @Test fun theNotificationSaysItOnce() {

@@ -157,3 +157,49 @@ pula o dentista|Apago este lembrete? Ir ao dentista
 muda o remédio das 8 da noite para as 9 só hoje|Só desta vez, aviso hoje às 21:00: Tomar remédio
 pula corda queima quantas calorias?|-
 pular refeição faz mal?|-
+# ja feito, escrito antes de testar
+já paguei a conta de luz|Boa! Tiro este lembrete da lista? Pagar a conta de luz, hoje às 15:00.
+paguei a conta de luz|Boa! Tiro este lembrete da lista? Pagar a conta de luz
+pronto, já paguei a luz|Boa! Tiro este lembrete da lista? Pagar a conta de luz
+eu já fui no dentista|Boa! Tiro este lembrete da lista? Ir ao dentista
+já fui ao dentista hoje|Boa! Tiro este lembrete da lista? Ir ao dentista
+já liguei pra Ana|Boa! Tiro este lembrete da lista? Ligar para a Ana
+liguei para o banco agora|Boa! Tiro este lembrete da lista? Ligar para o banco
+a conta de luz já foi paga|Boa! Tiro este lembrete da lista? Pagar a conta de luz
+a conta de luz já tá paga|Boa! Tiro este lembrete da lista? Pagar a conta de luz
+já resolvi a conta de luz|Boa! Tiro este lembrete da lista? Pagar a conta de luz
+já tomei o remédio|Boa! O próximo aviso continua hoje às 20:00: Tomar remédio.
+tomei o remédio|Boa! O próximo aviso continua hoje às 20:00
+já tomei meu remédio hoje|Boa! O próximo aviso continua hoje às 20:00
+já fui na academia|Boa! O próximo aviso continua segunda
+já paguei a conta de luz?|-
+ainda não paguei a conta de luz|-
+esqueci o remédio|-
+já comprei o remédio|-
+já marquei o dentista|-
+paguei caro no dentista|-
+fui no dentista e doeu muito|-
+já fui|-
+já comi|-
+já tomei banho|-
+tomei um susto|-
+liguei para o meu pai|-
+já cansei do banco|-
+paguei a conta do restaurante|-
+# ja feito, outro lote escrito antes de testar
+acabei de pagar a conta de luz|Boa! Tiro este lembrete da lista? Pagar a conta de luz
+acabei de tomar o remédio|Boa! O próximo aviso continua hoje às 20:00
+aquila eu já paguei aquela conta de luz|Boa! Tiro este lembrete da lista? Pagar a conta de luz
+tá pago a conta de luz|-
+já falei com o banco|-
+oi, já liguei para o banco|Boa! Tiro este lembrete da lista? Ligar para o banco
+i already went to the dentista|-
+já treinei na academia|Boa! O próximo aviso continua segunda
+já liguei|Boa! Qual deles você já fez?
+já paguei|Boa! Tiro este lembrete da lista? Pagar a conta de luz
+já paguei a conta de água|-
+já tomei remédio demais na vida|-
+eu já liguei para a Ana ontem e ela não atendeu|-
+terminei a academia|-
+já terminei a academia|Boa! O próximo aviso continua segunda
+já tomei uma decisão|-

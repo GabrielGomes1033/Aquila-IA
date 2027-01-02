@@ -58,6 +58,12 @@ class Reminders(context: Context, private val user: Int = Profiles.active(contex
         return next.also(::schedule)
     }
 
+    /** Fecha o aviso deste lembrete, se ele ainda está na tela. */
+    fun dismiss(text: String) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.activeNotifications.filter { n -> n.id / RANGE == user - 1 && listOf(Notification.EXTRA_TITLE, Notification.EXTRA_TEXT).any { n.notification.extras.getCharSequence(it)?.toString() == text } }.forEach { manager.cancel(it.id) }
+    }
+
     /** O botão "Adiar" do aviso. O que se repete não muda: é um aviso a mais, só desta vez. */
     fun snooze(text: String, now: LocalDateTime = LocalDateTime.now()) = add(text, now.plusMinutes(SNOOZE_MINUTES), emptySet())
 

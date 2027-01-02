@@ -99,9 +99,13 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
         if (offered != null && (YES.matches(short) || SEARCH.containsMatchIn(offered) && AGAIN.matches(short))) return answer(offered, now)
         val idle = waiting == null && weather == null
         // "cancela o lembrete", logo depois de criar um, é o que acabou de ser criado
+        val asked = Edits.read(input, now)
+        // "adia mais 10 minutos", sem dizer qual
+        if (idle && before != Topic.CLOCK && asked?.shift != null && !asked.explicit && !Edits.names(asked.name, now)) postpone(asked.shift, if (before == Topic.REMINDER) data else "", detectLang(input, prefs.lang), now)?.let { return it }
         if (idle && before == Topic.REMINDER) followUp(input, short, before, data, now)?.let { return it }
         // com uma pergunta aberta, "cancelar a assinatura" pode ser o texto do lembrete novo
-        Edits.read(input, now)?.let { asked -> if (idle || asked.explicit) edit(asked, detectLang(input, prefs.lang), now)?.let { return it } }
+        if (asked != null && (idle || asked.explicit)) edit(asked, detectLang(input, prefs.lang), now)?.let { return it }
+        if (idle) Finished.read(input)?.let { said -> finish(said, detectLang(input, prefs.lang), now)?.let { return it } }
         if (idle && before != null && before != Topic.REMINDER) followUp(input, short, before, data, now)?.let { return it }
         // "sim" no meio de uma conversa continua a conversa
         if (idle && offered == null && before == Topic.CHAT && short in LOOSE) return chat(input.trim(), detectLang(input, prefs.lang))
@@ -206,15 +210,15 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
             (if (pt) "Não achei esse lembrete. Os que você tem:" else "I couldn't find that reminder. The ones you have:") + Reminders.together(all).joinToString("") { "\n• " + describe(it, lang, now) }, lang)
         // "hoje pula a vitamina", já adiada só hoje: o aviso único e o de todo dia são o mesmo lembrete
         val skips = asked.delete && asked.once && found.any { it.days.isNotEmpty() }
-        val groups = if (skips) found.groupBy { it.text }.values.toList() else Reminders.together(found)
-        val repeats = skips || found.all { it.days.isNotEmpty() }
+        val groups = if (skips) found.groupBy { it.text }.values.toList() else if (asked.shift != null) found.groupBy { it.text }.values.map { same -> Reminders.together(pending(same)) }.flatten() else Reminders.together(found)
+        val repeats = skips || groups.flatten().all { it.days.isNotEmpty() }
         val day = asked.day ?: if (repeats) Edits.dayIn(asked.name, now) else null
         // "só hoje" em um lembrete de uma vez só não muda nada no pedido
         val once = repeats && (asked.once || !asked.delete && Edits.isOnce(asked.target, asked.shift, now))
         if (asked.delete && once && (groups.size == 1 || asked.all)) return skip(groups, day, lang, now)
         if (asked.delete && (groups.size == 1 || asked.all)) return confirm(groups, groups.size == Reminders.together(all).size && groups.size > 1, lang, now)
         // um lembrete com vários horários: para mudar todas as vezes, é preciso saber qual deles
-        val whole = asked.delete || groups.size > 1 || once || found[0].days.isNotEmpty() && asked.target == null || asked.target != null && WhenParser(asked.target, now).parse().times.size > 1
+        val whole = asked.delete || groups.size > 1 || once || asked.shift != null || found[0].days.isNotEmpty() && asked.target == null || asked.target != null && WhenParser(asked.target, now).parse().times.size > 1
         val each = if (whole) groups else found.map(::listOf)
         if (each.size == 1) return change(each[0], asked.target, asked.shift, once, day, lang, now)
         return pick(EditWait(if (asked.delete) EditWait.Step.PICK_DELETE else EditWait.Step.PICK_CHANGE, each.map { g -> g.map { it.id } }, asked.target, asked.shift, if (asked.delete) skips else asked.once, day), each, "", lang, now)
@@ -265,21 +269,57 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
             "Just this once, I'll remind you ${moment(at, emptySet(), lang, now)}: ${old.text}\nAfter that it stays ${moment(old.at, old.days, lang, now)}.", lang, needsNotifications = true)
     }
 
+    /** Vale para o lembrete de que se falou, o que acabou de tocar ou o que já foi adiado e está para tocar. */
+    private fun postpone(shift: Duration, data: String, lang: Lang, now: LocalDateTime): Reply? {
+        val all = reminders.all()
+        if (all.isEmpty()) return null
+        val ids = data.split(',').mapNotNull(String::toLongOrNull)
+        val near = all.filter { it.id in ids }.ifEmpty { all.filter { if (it.days.isEmpty()) it.at <= now.plusHours(1) else Edits.justFired(it, now) } }.ifEmpty { all }
+        val groups = near.groupBy { it.text }.values.map(::pending)
+        if (groups.size == 1) return change(groups[0], null, shift, groups[0].all { it.days.isNotEmpty() }, null, lang, now)
+        return pick(EditWait(EditWait.Step.PICK_CHANGE, groups.map { g -> g.map { it.id } }, shift = shift), groups, "", lang, now)
+    }
+
+    /** O mesmo lembrete, com um aviso adiado à espera: "adia mais" é sobre esse aviso. */
+    private fun pending(same: List<Reminder>) = same.filter { it.days.isEmpty() }.minByOrNull { it.at }?.let(::listOf) ?: same
+
+    /** "Já tomei o remédio": tira o que é de uma vez só, com confirmação, ou pula só a vez de hoje. */
+    private fun finish(said: Finished, lang: Lang, now: LocalDateTime): Reply? {
+        val groups = Finished.find(said, reminders.all()).groupBy { it.text }.values.toList()
+        if (groups.size > 1) return pick(EditWait(EditWait.Step.PICK_DONE, groups.map { g -> g.map { it.id } }), groups, "", lang, now)
+        return groups.firstOrNull()?.let { finish(it, lang, now) }
+    }
+
+    private fun finish(same: List<Reminder>, lang: Lang, now: LocalDateTime): Reply {
+        val pt = lang == Lang.PT
+        val (once, repeats) = same.partition { it.days.isEmpty() }
+        if (repeats.isEmpty()) return confirm(listOf(listOf(once.minBy { it.at })), false, lang, now, if (pt) "Boa! Tiro este lembrete da lista? " else "Nice! Should I take this reminder off the list? ")
+        reminders.dismiss(same[0].text)
+        // adiado só hoje, ou a vez que está para avisar
+        val put = once.filter { it.at.toLocalDate() <= now.toLocalDate() }.minByOrNull { it.at }
+        val turn = put ?: Finished.turn(repeats, now)
+        if (put != null) reminders.delete(put.id) else if (turn != null) reminders.skip(turn)
+        val next = moment(reminders.all().filter { it.text == same[0].text }.minOf { it.at }, emptySet(), lang, now)
+        if (turn == null) return Reply(if (pt) "Boa! O próximo aviso continua $next: ${same[0].text}." else "Nice! The next one is still $next: ${same[0].text}.", lang)
+        val skipped = moment(turn.at, emptySet(), lang, now)
+        return Reply(if (pt) "Boa! Então não aviso $skipped: ${same[0].text}.\nO próximo aviso é $next." else "Nice! I won't remind you $skipped, then: ${same[0].text}.\nThe next one is $next.", lang)
+    }
+
     private fun pick(wait: EditWait, groups: List<List<Reminder>>, start: String, lang: Lang, now: LocalDateTime): Reply {
         edit = wait
         val pt = lang == Lang.PT
-        val which = if (wait.step == EditWait.Step.PICK_DELETE && wait.once) (if (pt) "Qual deles devo pular?" else "Which one should I skip?") else if (wait.step == EditWait.Step.PICK_DELETE) (if (pt) "Qual deles devo apagar?" else "Which one should I delete?") else if (pt) "Qual deles devo mudar?" else "Which one should I change?"
+        val which = if (wait.step == EditWait.Step.PICK_DONE) (if (pt) "Boa! Qual deles você já fez?" else "Nice! Which one did you do?") else if (wait.step == EditWait.Step.PICK_DELETE && wait.once) (if (pt) "Qual deles devo pular?" else "Which one should I skip?") else if (wait.step == EditWait.Step.PICK_DELETE) (if (pt) "Qual deles devo apagar?" else "Which one should I delete?") else if (pt) "Qual deles devo mudar?" else "Which one should I change?"
         return Reply(start + which + groups.withIndex().joinToString("") { (i, same) -> "\n${i + 1}. ${describe(same, lang, now)}" }, lang, asks = true)
     }
 
-    private fun confirm(groups: List<List<Reminder>>, everything: Boolean, lang: Lang, now: LocalDateTime): Reply {
+    private fun confirm(groups: List<List<Reminder>>, everything: Boolean, lang: Lang, now: LocalDateTime, start: String? = null): Reply {
         val pt = lang == Lang.PT
         edit = EditWait(EditWait.Step.CONFIRM, groups.map { g -> g.map { it.id } })
         if (groups.size > 1) return Reply(
             (if (everything) (if (pt) "Apago todos os seus ${groups.size} lembretes?" else "Delete all ${groups.size} of your reminders?") else if (pt) "Apago estes ${groups.size} lembretes?" else "Delete these ${groups.size} reminders?") +
                 groups.joinToString("") { "\n• " + describe(it, lang, now) }, lang, asks = true)
         val repeats = if (groups[0][0].days.isEmpty()) "" else if (pt) " Ele se repete, e eu apago todas as vezes." else " It repeats, and I would delete every one."
-        return Reply((if (pt) "Apago este lembrete? " else "Delete this reminder? ") + describe(groups[0], lang, now) + "." + repeats, lang, asks = true)
+        return Reply((start ?: if (pt) "Apago este lembrete? " else "Delete this reminder? ") + describe(groups[0], lang, now) + "." + repeats, lang, asks = true)
     }
 
     private fun erase(groups: List<List<Reminder>>, lang: Lang): Reply {
@@ -346,6 +386,7 @@ class Brain(private val context: Context, private val prefs: Prefs, private val 
             val ids = Edits.find(input.trim(' ', '.', '!', '?'), groups.flatten(), now).map { it.id }
             groups.filter { g -> g.any { it.id in ids } }
         }
+        if (chosen.size == 1 && wait.step == EditWait.Step.PICK_DONE) return finish(chosen[0], lang, now)
         if (chosen.size == 1) return if (delete) gone(chosen) else change(chosen[0], wait.target, wait.shift, wait.once, wait.day, lang, now)
         if (chosen.isEmpty() && !Edits.isPick(input) && !YES.matches(short)) return null
         val left = chosen.ifEmpty { groups }
